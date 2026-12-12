@@ -17,13 +17,13 @@ Hecho con React, Three.js y React Three Fiber.
 
 ## Controles
 
-- **Órbita** (modo por defecto): arrastrar para rotar, rueda para zoom; el
-  movimiento se suaviza y la cámara sigue deslizándose al soltar.
-  Clic o tap en un cuerpo o en su marcador para viajar hasta él (la cámara
-  llega siempre por el lado iluminado por el Sol). Las lunas tienen un
-  marcador más chico, que aparece cuando su órbita se distingue en pantalla.
-- **Órbita automática**: clic en el cuerpo enfocado para que la cámara gire
-  sola a su alrededor; otro clic o arrastrar la detiene.
+- **Órbita** (modo por defecto): clic o tap en un cuerpo o en su marcador
+  para viajar hasta él (la cámara llega siempre por el lado iluminado por el
+  Sol). Al llegar, la cámara gira sola alrededor del cuerpo hasta que la
+  movés a mano (arrastrar con el mouse o el dedo); clic en el cuerpo para que
+  vuelva a girar. Arrastrar rota y la rueda hace zoom, con movimiento suave
+  que sigue deslizándose al soltar. Las lunas tienen un marcador más chico,
+  que aparece cuando su órbita se distingue en pantalla.
 - **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` para moverse,
   `Space` / `Ctrl` para subir o bajar, `Shift` para acelerar.
 - **Tiempo** (panel inferior): pausa, más rápido o más lento (hasta ±1 año

@@ -24,8 +24,8 @@ export const MIN_ORBIT_DISTANCE_IN_RADII = 1.2;
 export const ORBIT_DRAGGING_SMOOTH_TIME = 0.15;
 /** Seconds the camera keeps gliding after releasing the pointer or a wheel step. */
 export const ORBIT_SMOOTH_TIME = 0.35;
-/** Automatic orbit: one full turn around the focused body every 60 s. */
-export const AUTO_ORBIT_SPEED = (Math.PI * 2) / 60;
+/** Automatic orbit: one full turn around the focused body every 90 s. */
+export const AUTO_ORBIT_SPEED = (Math.PI * 2) / 90;
 /** How fast the automatic orbit eases in and out (1/s). */
 export const AUTO_ORBIT_EASING = 1.5;
 

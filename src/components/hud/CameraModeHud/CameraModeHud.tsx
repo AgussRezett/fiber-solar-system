@@ -13,22 +13,17 @@ const FREE_CAMERA_CONTROLS = [
 const ORBIT_CAMERA_CONTROLS = [
   ['Arrastrar', 'Rotar'],
   ['Rueda', 'Zoom'],
-  ['Clic en el cuerpo', 'Órbita automática'],
+  ['Clic en el cuerpo', 'Volver a girar'],
   ['Esc', 'Cámara libre'],
 ] as const;
 
 const CameraModeHud = () => {
   const mode = useCameraStore((state) => state.mode);
-  const autoOrbit = useCameraStore((state) => state.autoOrbit);
   const isFree = mode === CAMERA_MODE.FREE;
   const controls = isFree ? FREE_CAMERA_CONTROLS : ORBIT_CAMERA_CONTROLS;
 
   // A transition always ends in orbit mode, so it is shown as such.
-  const modeLabel = isFree
-    ? 'Libre'
-    : autoOrbit
-      ? 'Órbita automática'
-      : 'Órbita';
+  const modeLabel = isFree ? 'Libre' : 'Órbita';
 
   return (
     <div className={`${styles.container} ${styles.containerVisible}`}>

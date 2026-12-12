@@ -5,13 +5,17 @@ import { getRegisteredBody } from './bodyRegistry';
 interface CameraStore {
   mode: CameraMode;
   focusTargetId: string | null;
-  /** In orbit mode, the camera circles the focused body on its own. */
+  /**
+   * Orbit mode starts circling the focused body on its own, until the user
+   * moves the camera by hand (or leaves for the free camera).
+   */
   autoOrbit: boolean;
 
   setMode: (mode: CameraMode) => void;
   /**
-   * Starts the transition towards a registered body. Selecting the body that
-   * is already focused toggles the automatic orbit instead, like NASA Eyes.
+   * Starts the transition towards a registered body; the orbit around it
+   * starts circling on arrival. Selecting the body that is already focused
+   * resumes the circling instead.
    */
   focusBody: (id: string) => void;
   setAutoOrbit: (autoOrbit: boolean) => void;
@@ -29,12 +33,12 @@ export const useCameraStore = create<CameraStore>((set, get) => ({
   focusBody: (id) => {
     if (!getRegisteredBody(id)) return;
 
-    const { mode, focusTargetId, autoOrbit } = get();
+    const { mode, focusTargetId } = get();
     if (mode === CAMERA_MODE.ORBIT && focusTargetId === id) {
-      set({ autoOrbit: !autoOrbit });
+      set({ autoOrbit: true });
       return;
     }
-    set({ focusTargetId: id, mode: CAMERA_MODE.TRANSITION, autoOrbit: false });
+    set({ focusTargetId: id, mode: CAMERA_MODE.TRANSITION, autoOrbit: true });
   },
 
   setAutoOrbit: (autoOrbit) => set({ autoOrbit }),

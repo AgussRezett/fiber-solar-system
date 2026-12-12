@@ -76,8 +76,9 @@ const createControls = (
  * in orbit mode; transitions and the free camera own the camera otherwise.
  * On entering orbit mode it takes over from wherever the camera is.
  *
- * Also keeps the pivot on the (moving) body and drives the automatic orbit,
- * which stops as soon as the user drags.
+ * Also keeps the pivot on the (moving) body, and circles it slowly on its own
+ * until the user moves the camera by hand (mouse or finger; the wheel does
+ * not count).
  */
 export const useOrbitControls = () => {
   const camera = useThree((state) => state.camera);

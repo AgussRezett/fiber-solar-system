@@ -12,8 +12,8 @@ interface TapPointerEvent {
  * Fires `onTap` when the pointer is pressed and released on the same element
  * without dragging.
  *
- * Built on pointerdown/pointerup instead of `click` because TrackballControls
- * calls preventDefault() on touchstart, and mobile browsers then never emit a
+ * Built on pointerdown/pointerup instead of `click`: camera controls call
+ * preventDefault() on touch moves, and mobile browsers then may never emit a
  * click on the canvas. The drag threshold keeps a camera rotation that ends
  * over a body from navigating to it.
  */

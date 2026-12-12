@@ -15,6 +15,7 @@ import { getRegisteredBody } from '../../../store/bodyRegistry';
 import { SUN_ID } from '../../../data/celestialBodies';
 import {
   BODY_SCREEN_FRACTION,
+  CAMERA_TRANSITION_FRAME_PRIORITY,
   MAX_ARRIVAL_PHASE_ANGLE,
 } from '../consts/camera.constants';
 
@@ -168,5 +169,5 @@ export const useCameraTransition = () => {
       transitionRef.current = null;
       setMode(CAMERA_MODE.ORBIT);
     }
-  });
+  }, CAMERA_TRANSITION_FRAME_PRIORITY);
 };

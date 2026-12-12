@@ -17,12 +17,18 @@ Hecho con React, Three.js y React Three Fiber.
 
 ## Controles
 
-- **Órbita** (modo por defecto): arrastrar para rotar, rueda para zoom.
+- **Órbita** (modo por defecto): arrastrar para rotar, rueda para zoom; el
+  movimiento se suaviza y la cámara sigue deslizándose al soltar.
   Clic o tap en un cuerpo o en su marcador para viajar hasta él (la cámara
   llega siempre por el lado iluminado por el Sol). Las lunas tienen un
   marcador más chico, que aparece cuando su órbita se distingue en pantalla.
+- **Órbita automática**: clic en el cuerpo enfocado para que la cámara gire
+  sola a su alrededor; otro clic o arrastrar la detiene.
 - **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` para moverse,
   `Space` / `Ctrl` para subir o bajar, `Shift` para acelerar.
+- **Tiempo** (panel inferior): pausa, más rápido o más lento (hasta ±1 año
+  por segundo) y "Ahora" para volver a la fecha actual. Los planetas se
+  mueven por sus órbitas y giran sobre su eje según el reloj de simulación.
 
 ## Cómo está organizado
 
@@ -35,6 +41,7 @@ src/
   visuals/        Configuración visual por cuerpo: texturas, nubes, anillos...
   consts/         Escala de la escena (km → unidades)
   loading/        Descarga, caché, niveles de detalle y subida a GPU de texturas
+  simulation/     Reloj de simulación: fecha, velocidad y tiempo de cada frame
   store/          Estado global (zustand) y registro de objetos de la escena
   types/          Tipos compartidos
   components/

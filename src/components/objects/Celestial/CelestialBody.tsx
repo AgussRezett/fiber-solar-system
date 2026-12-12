@@ -4,9 +4,9 @@ import type { CelestialBodyData } from '../../../types/celestialBody.type';
 import { getCelestialVisuals } from '../../../visuals/celestialVisuals';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { registerBody } from '../../../store/bodyRegistry';
-import { SIMULATION_DATE } from './consts/simulationTime';
 import { KM_TO_UNITS } from '../../../consts/scales';
-import { getScenePositionAt, getVisualRadius } from './utils/visualScale';
+import { getVisualRadius } from './utils/visualScale';
+import { useOrbitalMotion } from './hooks/useOrbitalMotion';
 import { useTextureDetail } from './hooks/useTextureDetail';
 import CelestialPlanetMesh from './CelestialPlanetMesh';
 import PlanetLabel from './components/PlanetLabel/PlanetLabel';
@@ -26,10 +26,7 @@ const CelestialBody = ({ data, children }: Props) => {
   const radius = getVisualRadius(data);
   const textureDetail = useTextureDetail(bodyRef, radius);
   const axialTilt = MathUtils.degToRad(data.rotation.axialTiltDeg);
-  const position = useMemo(
-    () => getScenePositionAt(data, SIMULATION_DATE),
-    [data]
-  );
+  useOrbitalMotion(bodyRef, data.orbit);
   const labelOrbit = useMemo(
     () =>
       data.orbit && data.parentId
@@ -59,7 +56,7 @@ const CelestialBody = ({ data, children }: Props) => {
         />
       )}
 
-      <group ref={bodyRef} position={position}>
+      <group ref={bodyRef}>
         <CelestialPlanetMesh
           visuals={visuals}
           radius={radius}

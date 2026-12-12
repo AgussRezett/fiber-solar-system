@@ -154,8 +154,8 @@ const CameraSettings = () => {
               label="Velocidad de Rotación"
               value={rotateSpeed}
               onChange={setRotateSpeed}
-              min={0.5}
-              max={10}
+              min={0.2}
+              max={3}
               step={0.1}
               tooltip="Velocidad de rotación alrededor del objetivo"
             />

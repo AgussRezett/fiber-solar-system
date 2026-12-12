@@ -6,6 +6,7 @@ import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import { getRegisteredBodies } from '../../../store/bodyRegistry';
 import {
+  LOOK_DAMPING,
   MIN_MOVE_SPEED,
   WHEEL_SPEED_SENSITIVITY,
 } from '../consts/camera.constants';
@@ -19,6 +20,9 @@ interface DragState {
 
 const isFreeMode = () => useCameraStore.getState().mode === CAMERA_MODE.FREE;
 const getSettings = () => useCameraSettingsStore.getState();
+
+/** Below this (rad) the view has caught up with the mouse. */
+const LOOK_EPSILON = 1e-5;
 
 /** Largest fraction of the distance to the nearest surface covered per frame. */
 const MAX_STEP_FRACTION = 0.5;
@@ -53,7 +57,9 @@ export const useFreeCamera = () => {
 
   const pressedKeys = useRef(new Set<string>());
   const drag = useRef<DragState | null>(null);
+  /** Where the mouse wants the view; the camera eases towards it. */
   const look = useRef({ yaw: 0, pitch: 0 });
+  const easingLook = useRef(false);
   const speedFactor = useRef(getSettings().speedFactor);
 
   useEffect(
@@ -83,7 +89,10 @@ export const useFreeCamera = () => {
       drag.current = { x: event.clientX, y: event.clientY, active: false };
       // Read yaw/pitch in the same order they are written, or the view jumps.
       camera.rotation.reorder('YXZ');
-      look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
+      // Still easing from the last drag: keep aiming where it was heading.
+      if (!easingLook.current) {
+        look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
+      }
     };
 
     const onMouseUp = () => {
@@ -112,10 +121,7 @@ export const useFreeCamera = () => {
         -maxPitch,
         maxPitch
       );
-
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = look.current.yaw;
-      camera.rotation.x = look.current.pitch;
+      easingLook.current = true;
 
       state.x = event.clientX;
       state.y = event.clientY;
@@ -152,7 +158,31 @@ export const useFreeCamera = () => {
   }, [camera, domElement]);
 
   useFrame((state, delta) => {
-    if (!isFreeMode()) return;
+    if (!isFreeMode()) {
+      easingLook.current = false;
+      return;
+    }
+
+    if (easingLook.current) {
+      // Ease towards the mouse instead of snapping to it.
+      const { rotation } = state.camera;
+      rotation.order = 'YXZ';
+      rotation.y = MathUtils.damp(
+        rotation.y,
+        look.current.yaw,
+        LOOK_DAMPING,
+        delta
+      );
+      rotation.x = MathUtils.damp(
+        rotation.x,
+        look.current.pitch,
+        LOOK_DAMPING,
+        delta
+      );
+      easingLook.current =
+        Math.abs(rotation.y - look.current.yaw) > LOOK_EPSILON ||
+        Math.abs(rotation.x - look.current.pitch) > LOOK_EPSILON;
+    }
 
     const keys = pressedKeys.current;
     const axis = (positive: string, negative: string) =>

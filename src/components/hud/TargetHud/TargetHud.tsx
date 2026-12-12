@@ -2,9 +2,16 @@ import { useState } from 'react';
 import styles from './TargetHud.module.css';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { getBodyById } from '../../../data/celestialBodies';
+import type { CelestialBodyType } from '../../../types/celestialBody.type';
+
+const BODY_TYPE_LABELS: Record<CelestialBodyType, string> = {
+  star: 'Estrella',
+  planet: 'Planeta',
+  satellite: 'Satélite',
+};
 
 const formatKm = (value: number) =>
-  value.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  value.toLocaleString('es-AR', { maximumFractionDigits: 0 });
 
 const TargetHud = () => {
   const focusTargetId = useCameraStore((state) => state.focusTargetId);
@@ -24,12 +31,14 @@ const TargetHud = () => {
       {shownBody && (
         <div className={styles.content}>
           <div className={styles.title}>{shownBody.name}</div>
-          <div className={styles.subtitle}>{shownBody.type}</div>
+          <div className={styles.subtitle}>
+            {BODY_TYPE_LABELS[shownBody.type]}
+          </div>
 
           <div className={styles.separator} />
 
           <div className={styles.row}>
-            <span>Radius</span>
+            <span>Radio</span>
             <span>{formatKm(shownBody.radiusKm)} km</span>
           </div>
         </div>

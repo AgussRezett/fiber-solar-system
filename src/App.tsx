@@ -5,6 +5,7 @@ import SunLight from './components/effects/SunLight/SunLight';
 import SolarSystem from './components/systems/SolarSystem';
 import LabelLayoutSystem from './components/objects/Celestial/labels/LabelLayoutSystem';
 import SceneWarmup from './loading/SceneWarmup';
+import SimulationClockTicker from './simulation/SimulationClockTicker';
 
 const BACKGROUND_COLOR = '#01010a';
 
@@ -12,6 +13,7 @@ const BACKGROUND_COLOR = '#01010a';
 const App = () => (
   <>
     <color attach="background" args={[BACKGROUND_COLOR]} />
+    <SimulationClockTicker />
     <SunLight />
     <CameraController />
     {/*

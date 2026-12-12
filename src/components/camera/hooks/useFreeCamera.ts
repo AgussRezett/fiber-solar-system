@@ -7,6 +7,7 @@ import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import { getRegisteredBodies } from '../../../store/bodyRegistry';
 import {
   LOOK_DAMPING,
+  MAX_CAMERA_DISTANCE,
   MIN_MOVE_SPEED,
   WHEEL_SPEED_SENSITIVITY,
 } from '../consts/camera.constants';
@@ -208,6 +209,8 @@ export const useFreeCamera = () => {
     );
 
     moveDirection.normalize().applyQuaternion(state.camera.quaternion);
-    state.camera.position.addScaledVector(moveDirection, step);
+    state.camera.position
+      .addScaledVector(moveDirection, step)
+      .clampLength(0, MAX_CAMERA_DISTANCE);
   });
 };

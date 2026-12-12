@@ -22,8 +22,9 @@ Hecho con React, Three.js y React Three Fiber.
   Sol). Al llegar, la cámara gira sola alrededor del cuerpo hasta que la
   movés a mano (arrastrar con el mouse o el dedo); clic en el cuerpo para que
   vuelva a girar. Arrastrar rota y la rueda hace zoom, con movimiento suave
-  que sigue deslizándose al soltar. Las lunas tienen un marcador más chico,
-  que aparece cuando su órbita se distingue en pantalla.
+  que sigue deslizándose al soltar (hasta ~134 UA del Sol). Las lunas tienen
+  un marcador más chico, que aparece cuando su órbita se distingue en
+  pantalla. El cuerpo que estás orbitando no muestra su marcador.
 - **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` para moverse,
   `Space` / `Ctrl` para subir o bajar, `Shift` para acelerar.
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año

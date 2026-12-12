@@ -20,6 +20,7 @@ import { getRegisteredBody } from '../../../store/bodyRegistry';
 import {
   AUTO_ORBIT_EASING,
   AUTO_ORBIT_SPEED,
+  MAX_CAMERA_DISTANCE,
   MIN_ORBIT_DISTANCE_IN_RADII,
   ORBIT_CONTROLS_FRAME_PRIORITY,
   ORBIT_DRAGGING_SMOOTH_TIME,
@@ -54,6 +55,8 @@ const createControls = (
   const controls = new CameraControlsImpl(camera);
   controls.smoothTime = ORBIT_SMOOTH_TIME;
   controls.draggingSmoothTime = ORBIT_DRAGGING_SMOOTH_TIME;
+  // Bodies are far inside this radius, so the camera stays near the system.
+  controls.maxDistance = MAX_CAMERA_DISTANCE;
   // Rotate and zoom only: panning would move the pivot off the body.
   controls.mouseButtons.left = ACTION.ROTATE;
   controls.mouseButtons.middle = ACTION.DOLLY;

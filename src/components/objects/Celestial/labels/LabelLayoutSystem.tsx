@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3, type Camera } from 'three';
 import { useCameraStore } from '../../../../store/useCameraStore';
+import { CAMERA_MODE } from '../../../../types/cameraModes.type';
 import {
   getRegisteredBodies,
   getRegisteredBody,
@@ -127,7 +128,8 @@ const applyOpacity = (
  * Decides every frame which body labels are shown, the way NASA Eyes does:
  * labels are placed by priority (focused body first, then the biggest
  * bodies), and a label (marker and name together) is hidden when its name
- * would overlap the name of one already placed,
+ * would overlap the name of one already placed, when its body is the one the
+ * camera is orbiting,
  * when its body is behind a closer body, when its body is big enough on
  * screen to not need it, or when its orbit is too small to tell it apart from
  * its parent (moons seen from afar). Changes fade smoothly.
@@ -135,7 +137,10 @@ const applyOpacity = (
 const LabelLayoutSystem = () => {
   useFrame(({ camera, size }, delta) => {
     const { width, height } = size;
-    const focusTargetId = useCameraStore.getState().focusTargetId;
+    const { focusTargetId, mode } = useCameraStore.getState();
+    // While orbiting a body its marker is in the way of what you are looking
+    // at (and the HUD already names it), so it fades out.
+    const hiddenId = mode === CAMERA_MODE.ORBIT ? focusTargetId : null;
 
     const discs: ScreenDisc[] = [];
     for (const [id, body] of getRegisteredBodies()) {
@@ -196,6 +201,7 @@ const LabelLayoutSystem = () => {
       let target = 0;
 
       if (
+        candidate.entry.id !== hiddenId &&
         candidate.onScreen &&
         candidate.sizeOpacity > 0 &&
         !isOccluded(candidate, discs)

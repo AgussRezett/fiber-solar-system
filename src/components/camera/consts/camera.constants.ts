@@ -1,3 +1,13 @@
+import { KM_TO_UNITS } from '../../../consts/scales';
+
+/**
+ * Farthest the camera may get from the Sun, in scene units: ~134 AU, past the
+ * heliopause, where the whole Solar System is already a point. Without a
+ * limit the zoom runs off to infinity, past the sky sphere and the far plane,
+ * and the screen goes black.
+ */
+export const MAX_CAMERA_DISTANCE = 2e10 * KM_TO_UNITS;
+
 // Free camera. Speed is relative to the distance to the nearest surface, so
 // the same keys cross the Solar System or skim a moon.
 /** Fraction of the distance to the nearest surface travelled per second. */

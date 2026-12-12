@@ -5,6 +5,11 @@ import './index.css';
 import App from './App';
 import CameraHud from './components/hud/CameraHud/CameraHud';
 import LoadingScreen from './components/scenes/LoadingScreen/LoadingScreen';
+import { textureCache } from './loading/textureCache';
+import { getSceneTextureUrls } from './loading/textureManifest';
+
+// Start every download before React even renders.
+textureCache.preload(getSceneTextureUrls());
 
 /**
  * near/far span ~11 orders of magnitude (from Phobos up close to the sky
@@ -20,7 +25,9 @@ createRoot(document.getElementById('root')!).render(
   <>
     <CameraHud />
     <LoadingScreen />
+    {/* Nothing is rendered until SceneWarmup has the GPU ready. */}
     <Canvas
+      frameloop="never"
       camera={CAMERA}
       gl={{
         logarithmicDepthBuffer: true,

@@ -54,6 +54,8 @@ const OrbitPath = ({
     },
   });
 
+  // Visibility is driven only through the ref: drei's <Line> forwards its
+  // props to the material too, so `visible={false}` would hide it for good.
   return (
     <Line
       ref={lineRef}
@@ -62,7 +64,6 @@ const OrbitPath = ({
       lineWidth={LINE_WIDTH}
       transparent
       opacity={0}
-      visible={false}
     />
   );
 };

@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
-import { useTexture } from '@react-three/drei';
 import { DoubleSide, Vector2, type Group, type Texture } from 'three';
 import type { CloudsVisual } from '../../../../visuals/celestialVisuals';
+import { useTextureAsset } from '../../../../loading/useTextureAsset';
 
 const CLOUD_SEGMENTS = 96;
 const DEFAULT_CLOUD_SCALE = 1.01;
@@ -14,8 +14,8 @@ interface Props {
   ref?: Ref<Group>;
   radius: number;
   clouds: CloudsVisual;
-  normalMap?: Texture;
-  displacementMap?: Texture;
+  normalMap: Texture | null;
+  displacementMap: Texture | null;
   displacementScale: number;
 }
 
@@ -27,7 +27,8 @@ const Clouds = ({
   displacementMap,
   displacementScale,
 }: Props) => {
-  const cloudTexture = useTexture(clouds.map);
+  const cloudTexture = useTextureAsset(clouds.map);
+  if (!cloudTexture) return null;
 
   return (
     <group ref={ref}>

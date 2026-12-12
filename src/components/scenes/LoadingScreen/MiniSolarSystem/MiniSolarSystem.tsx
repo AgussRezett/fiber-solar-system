@@ -1,89 +1,65 @@
-import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
-import * as THREE from 'three';
+import type { CSSProperties } from 'react';
+import styles from './MiniSolarSystem.module.css';
 
-type PlanetProps = {
+/** 1 scene unit of the original design, in px. */
+const UNIT_PX = 84;
+
+interface MiniPlanet {
   radius: number;
   distance: number;
+  /** Angular speed, rad/s. */
   speed: number;
-  initialAngle: number;
-};
+}
 
-const Planet = ({ radius, distance, speed, initialAngle }: PlanetProps) => {
-  const ref = useRef<THREE.Mesh>(null);
-
-  useFrame(({ clock }) => {
-    const t = clock.getElapsedTime() * speed + initialAngle;
-    ref.current?.position.set(
-      Math.cos(t) * distance,
-      Math.sin(t) * distance,
-      0
-    );
-  });
-
-  return (
-    <mesh ref={ref}>
-      <circleGeometry args={[radius, 32]} />
-      <meshBasicMaterial color="#ffffff" />
-    </mesh>
-  );
-};
-
-const Orbit = ({ radius }: { radius: number }) => (
-  <mesh>
-    <ringGeometry args={[radius - 0.002, radius + 0.002, 128]} />
-    <meshBasicMaterial color="#ffffff" transparent opacity={0.3} />
-  </mesh>
-);
-
-// Definimos planetas con posición y velocidad aleatoria
-const planets = [
-  {
-    radius: 0.06,
-    distance: 0.9,
-    speed: 0.9,
-    initialAngle: Math.random() * Math.PI * 2,
-  },
-  {
-    radius: 0.08,
-    distance: 1.4,
-    speed: 0.6,
-    initialAngle: Math.random() * Math.PI * 2,
-  },
-  {
-    radius: 0.07,
-    distance: 1.9,
-    speed: 0.4,
-    initialAngle: Math.random() * Math.PI * 2,
-  },
+const PLANETS: MiniPlanet[] = [
+  { radius: 0.06, distance: 0.9, speed: 0.9 },
+  { radius: 0.08, distance: 1.4, speed: 0.6 },
+  { radius: 0.07, distance: 1.9, speed: 0.4 },
 ];
 
-const MiniSolarSystem = () => {
-  return (
-    <group>
-      {/* Sol */}
-      <mesh>
-        <circleGeometry args={[0.25, 32]} />
-        <meshBasicMaterial color="#ffffff" />
-      </mesh>
+const SUN_RADIUS = 0.25;
 
-      {/* Órbitas */}
-      {planets.map((p, i) => (
-        <Orbit key={i} radius={p.distance} />
-      ))}
+// Random starting angle per planet, decided once per page load.
+const ORBITS = PLANETS.map((planet) => {
+  const periodS = (2 * Math.PI) / planet.speed;
+  return {
+    ...planet,
+    periodS,
+    // A negative delay starts the animation part-way through the orbit.
+    delayS: -Math.random() * periodS,
+  };
+});
 
-      {/* Planetas */}
-      {planets.map((p, i) => (
-        <Planet
-          key={i}
-          radius={p.radius}
-          distance={p.distance}
-          speed={p.speed}
-          initialAngle={p.initialAngle}
+const px = (units: number) => `${units * UNIT_PX}px`;
+
+/**
+ * Pure CSS: the orbits animate `transform` only, which the browser runs on
+ * the compositor thread. It keeps moving even while the main thread is busy
+ * decoding or uploading textures, which a WebGL canvas cannot do.
+ */
+const MiniSolarSystem = () => (
+  <div className={styles.system} aria-hidden>
+    <div className={styles.sun} style={{ width: px(SUN_RADIUS * 2) }} />
+
+    {ORBITS.map((orbit) => (
+      <div
+        key={orbit.distance}
+        className={styles.orbit}
+        style={
+          {
+            width: px(orbit.distance * 2),
+            '--period': `${orbit.periodS}s`,
+            '--delay': `${orbit.delayS}s`,
+          } as CSSProperties
+        }
+      >
+        <div
+          className={styles.planet}
+          style={{ width: px(orbit.radius * 2) }}
         />
-      ))}
-    </group>
-  );
-};
+      </div>
+    ))}
+  </div>
+);
 
 export default MiniSolarSystem;

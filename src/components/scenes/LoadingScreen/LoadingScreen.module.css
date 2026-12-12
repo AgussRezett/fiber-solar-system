@@ -15,7 +15,7 @@
   pointer-events: none;
 }
 
-.canvasWrapper {
+.animationWrapper {
   width: 350px;
   height: 350px;
   position: relative;
@@ -29,4 +29,21 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.85);
+}
+
+.progressTrack {
+  width: 160px;
+  height: 2px;
+  margin-top: 1rem;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.progressBar {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.85);
+  transform-origin: left;
+  transition: transform 300ms ease-out;
 }

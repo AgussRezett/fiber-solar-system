@@ -1,0 +1,38 @@
+import type { RefObject } from 'react';
+import type { Object3D } from 'three';
+
+export interface LabelEntry {
+  /** Same id as the body it labels. */
+  id: string;
+  /**
+   * Refs, not elements: drei's <Html> renders its content in a separate React
+   * root, later than the label's own effects, so the DOM nodes appear a bit
+   * after registration. Entries whose refs are still empty are skipped.
+   */
+  /** Object at the body's centre. */
+  anchorRef: RefObject<Object3D | null>;
+  /** Element whose opacity and pointer events are driven by the layout. */
+  elementRef: RefObject<HTMLElement | null>;
+  /** Element whose width defines the label's footprint (the name). */
+  textRef: RefObject<HTMLElement | null>;
+  /** Radius of the body, in scene units. */
+  bodyRadius: number;
+  /** Higher wins when labels overlap. */
+  priority: number;
+  /** Current, smoothed opacity. Owned by the layout system. */
+  opacity: number;
+  /** Width of the name in px, measured once (0 = not measured yet). */
+  textWidth: number;
+}
+
+const labels = new Map<string, LabelEntry>();
+
+/** Registers a label and returns the function that unregisters it. */
+export const registerLabel = (entry: LabelEntry) => {
+  labels.set(entry.id, entry);
+  return () => {
+    if (labels.get(entry.id) === entry) labels.delete(entry.id);
+  };
+};
+
+export const getLabels = () => labels.values();

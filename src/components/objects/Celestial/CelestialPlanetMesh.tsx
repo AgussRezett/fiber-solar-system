@@ -1,5 +1,5 @@
-import { Suspense, useRef } from 'react';
-import type { Group, Material, Mesh } from 'three';
+import { useRef } from 'react';
+import type { Group, Mesh } from 'three';
 import type { CelestialVisual } from '../../../visuals/celestialVisuals';
 import { usePlanetTextures } from './hooks/usePlanetTexture';
 import { useCelestialHover } from './hooks/useCelestialHover';
@@ -11,21 +11,12 @@ const SPHERE_SEGMENTS = 32;
 const DEFAULT_SHININESS = 30;
 
 interface Props {
-  bodyId: string;
   visuals: CelestialVisual;
   radius: number;
   axialTilt: number;
   rotationPeriodHours: number;
   onTap: () => void;
 }
-
-/**
- * Textures arrive asynchronously; adding a map changes the shader defines,
- * so the material must be recompiled whenever its props change.
- */
-const recompileMaterial = (material: Material) => {
-  material.needsUpdate = true;
-};
 
 const setCursor = (cursor: 'pointer' | 'default') => {
   document.body.style.cursor = cursor;
@@ -36,7 +27,6 @@ const setCursor = (cursor: 'pointer' | 'default') => {
  * group and spins around its local Y axis, so the pole stays fixed.
  */
 const CelestialPlanetMesh = ({
-  bodyId,
   visuals,
   radius,
   axialTilt,
@@ -46,7 +36,8 @@ const CelestialPlanetMesh = ({
   const meshRef = useRef<Mesh>(null);
   const cloudRef = useRef<Group>(null);
 
-  const textures = usePlanetTextures(bodyId, visuals);
+  // Suspends until ready, so the material is compiled once, with its maps.
+  const textures = usePlanetTextures(visuals);
   const hover = useCelestialHover(
     meshRef,
     visuals.shininess ?? DEFAULT_SHININESS
@@ -72,36 +63,31 @@ const CelestialPlanetMesh = ({
         <sphereGeometry args={[radius, SPHERE_SEGMENTS, SPHERE_SEGMENTS]} />
         {visuals.material === 'basic' ? (
           <meshBasicMaterial
-            map={textures.map ?? null}
+            map={textures.map}
             toneMapped={visuals.toneMapped ?? true}
-            onUpdate={recompileMaterial}
           />
         ) : (
           <meshPhongMaterial
-            map={textures.map ?? null}
-            normalMap={textures.normalMap ?? null}
-            specularMap={textures.specularMap ?? null}
-            displacementMap={textures.displacementMap ?? null}
+            map={textures.map}
+            normalMap={textures.normalMap}
+            specularMap={textures.specularMap}
+            displacementMap={textures.displacementMap}
             displacementScale={visuals.displacementScale ?? 0}
             shininess={visuals.shininess ?? DEFAULT_SHININESS}
             emissive={visuals.emissive ?? '#000000'}
             toneMapped={visuals.toneMapped ?? true}
-            onUpdate={recompileMaterial}
           />
         )}
       </mesh>
 
       {visuals.features && (
-        // Features load their own textures; don't hide the planet meanwhile.
-        <Suspense fallback={null}>
-          <CelestialFeatures
-            features={visuals.features}
-            radius={radius}
-            cloudRef={cloudRef}
-            textures={textures}
-            displacementScale={visuals.displacementScale ?? 0}
-          />
-        </Suspense>
+        <CelestialFeatures
+          features={visuals.features}
+          radius={radius}
+          cloudRef={cloudRef}
+          textures={textures}
+          displacementScale={visuals.displacementScale ?? 0}
+        />
       )}
     </group>
   );

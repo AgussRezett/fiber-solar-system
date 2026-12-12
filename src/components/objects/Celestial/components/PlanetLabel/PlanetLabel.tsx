@@ -1,43 +1,59 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Group } from 'three';
 import { useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
-import { useApparentSizeFade } from '../../hooks/useApparentSizeFade';
+import { registerLabel } from '../../labels/labelRegistry';
 import { useTap } from '../../hooks/useTap';
 import styles from './PlanetLabel.module.css';
 
-/** The label only takes clicks once it is clearly visible. */
-const INTERACTIVE_OPACITY = 0.1;
 const WRAPPER_STYLE = { pointerEvents: 'none', userSelect: 'none' } as const;
 
 interface Props {
+  bodyId: string;
   name: string;
   color: string;
   /** Radius of the body in scene units. */
   bodyRadius: number;
+  /** Higher wins when labels overlap. */
+  priority: number;
   onTap: () => void;
 }
 
-const PlanetLabel = ({ name, color, bodyRadius, onTap }: Props) => {
+/**
+ * Marker and name of a body. Its visibility is decided by LabelLayoutSystem,
+ * which looks at every label at once to avoid overlaps.
+ */
+const PlanetLabel = ({
+  bodyId,
+  name,
+  color,
+  bodyRadius,
+  priority,
+  onTap,
+}: Props) => {
   const anchorRef = useRef<Group>(null);
   const labelRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
   const tap = useTap(onTap);
   // drei's <Html> mounts into R3F's event container, which is only connected
   // after the first render. Mounting earlier makes it recreate its root
   // mid-commit ("synchronously unmount a root" error), so wait for it.
   const eventsConnected = useThree((state) => state.events.connected != null);
 
-  useApparentSizeFade({
-    targetRef: anchorRef,
-    radius: bodyRadius,
-    onOpacityChange: (opacity) => {
-      const label = labelRef.current;
-      if (!label) return;
-      label.style.opacity = String(opacity);
-      label.style.pointerEvents =
-        opacity > INTERACTIVE_OPACITY ? 'auto' : 'none';
-    },
-  });
+  useEffect(
+    () =>
+      registerLabel({
+        id: bodyId,
+        anchorRef,
+        elementRef: labelRef,
+        textRef,
+        bodyRadius,
+        priority,
+        opacity: 0,
+        textWidth: 0,
+      }),
+    [bodyId, bodyRadius, priority]
+  );
 
   if (!eventsConnected) return null;
 
@@ -61,7 +77,9 @@ const PlanetLabel = ({ name, color, bodyRadius, onTap }: Props) => {
             className={styles.orientationCircle}
             style={{ borderColor: color }}
           />
-          <span className={styles.labelText}>{name}</span>
+          <span ref={textRef} className={styles.labelText}>
+            {name}
+          </span>
         </div>
       </Html>
     </group>

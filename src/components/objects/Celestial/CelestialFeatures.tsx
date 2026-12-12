@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import type { Group } from 'three';
 import type { CelestialFeaturesVisual } from '../../../visuals/celestialVisuals';
-import type { TextureSet } from './utils/textureLoader';
+import type { SurfaceTextures } from './hooks/usePlanetTexture';
 import Clouds from './components/Clouds';
 import Atmosphere from './components/Atmosphere';
 import PlanetRings from './components/PlanetRings';
@@ -11,7 +11,7 @@ interface Props {
   radius: number;
   cloudRef: RefObject<Group | null>;
   /** Surface textures, reused to give relief to the clouds. */
-  textures: TextureSet;
+  textures: SurfaceTextures;
   displacementScale: number;
 }
 

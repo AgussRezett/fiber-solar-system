@@ -55,7 +55,6 @@ const CelestialBody = ({ data, children }: Props) => {
 
       <group ref={bodyRef} position={position}>
         <CelestialPlanetMesh
-          bodyId={data.id}
           visuals={visuals}
           radius={radius}
           axialTilt={axialTilt}
@@ -65,9 +64,11 @@ const CelestialBody = ({ data, children }: Props) => {
 
         {LABELLED_TYPES.has(data.type) && (
           <PlanetLabel
+            bodyId={data.id}
             name={data.name}
             color={data.color}
             bodyRadius={radius}
+            priority={data.radiusKm}
             onTap={handleTap}
           />
         )}

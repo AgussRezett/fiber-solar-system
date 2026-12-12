@@ -1,27 +1,30 @@
-import { useEffect } from 'react';
+import { Suspense } from 'react';
 import GalaxyBackground from './components/scenes/GalaxyBackground/GalaxyBackground';
 import CameraController from './components/camera/CameraController';
 import SunLight from './components/effects/SunLight/SunLight';
 import SolarSystem from './components/systems/SolarSystem';
-import { textureLoader } from './components/objects/Celestial/utils/textureLoader';
+import LabelLayoutSystem from './components/objects/Celestial/labels/LabelLayoutSystem';
+import SceneWarmup from './loading/SceneWarmup';
 
 const BACKGROUND_COLOR = '#01010a';
 
 /** 3D scene. Rendered inside the main <Canvas>. */
-const App = () => {
-  useEffect(() => {
-    textureLoader.preloadAllTextures();
-  }, []);
-
-  return (
-    <>
-      <color attach="background" args={[BACKGROUND_COLOR]} />
+const App = () => (
+  <>
+    <color attach="background" args={[BACKGROUND_COLOR]} />
+    <SunLight />
+    <CameraController />
+    {/*
+      One boundary for the whole scene: it appears at once, with every texture
+      in place, and SceneWarmup runs only after all of it has mounted.
+    */}
+    <Suspense fallback={null}>
       <SolarSystem />
-      <SunLight />
-      <CameraController />
       <GalaxyBackground />
-    </>
-  );
-};
+      <LabelLayoutSystem />
+      <SceneWarmup />
+    </Suspense>
+  </>
+);
 
 export default App;

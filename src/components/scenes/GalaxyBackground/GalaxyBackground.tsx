@@ -1,14 +1,15 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { BackSide, TextureLoader, type Mesh } from 'three';
+import { BackSide, type Mesh } from 'three';
 import { GALAXY_RADIUS_UNITS } from '../../../consts/scales';
+import { SKY_TEXTURE } from '../../../visuals/skyVisuals';
+import { useTextureAsset } from '../../../loading/useTextureAsset';
 
-const GALAXY_TEXTURE = '/assets/stars_milky_way.jpg';
 const GALAXY_SEGMENTS = 64;
 
 /** Sky sphere centred on the camera, so it never gets closer. */
 const GalaxyBackground = () => {
-  const texture = useMemo(() => new TextureLoader().load(GALAXY_TEXTURE), []);
+  const texture = useTextureAsset(SKY_TEXTURE);
   const galaxyRef = useRef<Mesh>(null);
 
   useFrame(({ camera }) => {

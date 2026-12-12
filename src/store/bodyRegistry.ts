@@ -22,3 +22,5 @@ export const registerBody = (id: string, body: RegisteredBody) => {
 
 export const getRegisteredBody = (id: string | null) =>
   id ? registry.get(id) : undefined;
+
+export const getRegisteredBodies = () => registry.entries();

@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
-import { useTexture } from '@react-three/drei';
 import { DoubleSide, RingGeometry } from 'three';
+import { useTextureAsset } from '../../../../loading/useTextureAsset';
 
 const RING_SEGMENTS = 256;
 const ALPHA_TEST = 0.05;
@@ -41,7 +41,8 @@ const PlanetRings = ({
   alphaMap,
   opacity = 1,
 }: Props) => {
-  const textures = useTexture({ map: colorMap, alphaMap });
+  const map = useTextureAsset(colorMap);
+  const alpha = useTextureAsset(alphaMap);
 
   const geometry = useMemo(
     () =>
@@ -57,7 +58,8 @@ const PlanetRings = ({
   return (
     <mesh geometry={geometry} rotation={[Math.PI / 2, 0, 0]}>
       <meshStandardMaterial
-        {...textures}
+        map={map}
+        alphaMap={alpha}
         transparent
         side={DoubleSide}
         depthWrite={false}

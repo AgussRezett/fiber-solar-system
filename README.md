@@ -42,13 +42,24 @@ src/
 
 `solarSystem.json` guarda **valores reales** (km, días, grados; elementos
 keplerianos J2000). La conversión a unidades de escena ocurre en un único lugar
-(`consts/scales.ts` + `Celestial/utils/visualScale.ts`). Como la escala real
-volvería invisibles a los planetas, algunos ejes se comprimen a propósito:
+(`consts/scales.ts` + `Celestial/utils/visualScale.ts`), con **un solo factor
+para radios y distancias: 1 unidad = 1.000 km**. Es el Sistema Solar real a
+escala 1:1.000.000, como en Eyes on the Solar System.
 
-- Radios de planetas y lunas: 1 unidad = 1.000 km.
-- Radio del Sol: reducido 10×.
-- Órbitas alrededor del Sol: comprimidas 100×.
-- Órbitas de las lunas: a escala real respecto de los radios.
+Esa escala abarca unas 13 órdenes de magnitud (de 1 km junto a Fobos a la
+esfera del cielo), así que la escena se apoya en:
+
+- **Depth buffer logarítmico**, para que no haya z-fighting.
+- **Shaders en espacio de vista**: las coordenadas de mundo llegan a millones
+  de unidades y pierden precisión en float32 en la GPU, mientras que
+  `modelViewMatrix` se compone en la CPU en doble precisión.
+- **Cámara libre relativa**: la velocidad es una fracción de la distancia a la
+  superficie más cercana (rueda del mouse mientras arrastrás para ajustarla).
+- **Transiciones logarítmicas**: la distancia se interpola como
+  `d0 · (d1/d0)^t`, así un viaje del Sol a Fobos no se arrastra por el vacío.
+- **Órbitas que se desvanecen** cuando su cuerpo ya es un disco visible o
+  cuando la órbita misma es demasiado chica en pantalla (las lunas vistas
+  desde lejos).
 
 Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.

@@ -5,11 +5,7 @@ import { getCelestialVisuals } from '../../../visuals/celestialVisuals';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { registerBody } from '../../../store/bodyRegistry';
 import { SIMULATION_DATE } from './consts/simulationTime';
-import {
-  getOrbitDistanceScale,
-  getScenePositionAt,
-  getVisualRadius,
-} from './utils/visualScale';
+import { getScenePositionAt, getVisualRadius } from './utils/visualScale';
 import CelestialPlanetMesh from './CelestialPlanetMesh';
 import PlanetLabel from './components/PlanetLabel/PlanetLabel';
 import OrbitPath from './components/OrbitPath';
@@ -46,7 +42,6 @@ const CelestialBody = ({ data, children }: Props) => {
       {data.orbit && (
         <OrbitPath
           orbit={data.orbit}
-          distanceScale={getOrbitDistanceScale(data)}
           bodyRef={bodyRef}
           bodyRadius={radius}
           color={data.color}

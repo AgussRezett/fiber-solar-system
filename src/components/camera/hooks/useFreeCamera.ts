@@ -4,7 +4,11 @@ import { MathUtils, Vector3 } from 'three';
 import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
-import { WHEEL_SPEED_STEP } from '../consts/camera.constants';
+import { getRegisteredBodies } from '../../../store/bodyRegistry';
+import {
+  MIN_MOVE_SPEED,
+  WHEEL_SPEED_SENSITIVITY,
+} from '../consts/camera.constants';
 
 interface DragState {
   x: number;
@@ -16,11 +20,29 @@ interface DragState {
 const isFreeMode = () => useCameraStore.getState().mode === CAMERA_MODE.FREE;
 const getSettings = () => useCameraSettingsStore.getState();
 
+/** Largest fraction of the distance to the nearest surface covered per frame. */
+const MAX_STEP_FRACTION = 0.5;
+
 const moveDirection = new Vector3();
+const bodyPosition = new Vector3();
+
+/** Distance from `point` to the closest body surface, in scene units. */
+const getDistanceToNearestSurface = (point: Vector3) => {
+  let nearest = Infinity;
+  for (const [, body] of getRegisteredBodies()) {
+    body.object.getWorldPosition(bodyPosition);
+    nearest = Math.min(nearest, point.distanceTo(bodyPosition) - body.radius);
+  }
+  return Math.max(nearest, 0);
+};
 
 /**
  * Fly camera: drag to look around (pointer lock), WASD / Space / Ctrl to move,
  * Shift to boost, wheel while dragging to change speed. Escape enters this mode.
+ *
+ * At real scale a fixed speed is either useless near a moon or endless between
+ * planets, so the speed is a fraction of the distance to the nearest surface:
+ * it slows down when approaching a body and never goes through it.
  *
  * Listeners are bound once and read the stores at event time, so they never
  * hold stale values and never need to be re-bound.
@@ -32,13 +54,13 @@ export const useFreeCamera = () => {
   const pressedKeys = useRef(new Set<string>());
   const drag = useRef<DragState | null>(null);
   const look = useRef({ yaw: 0, pitch: 0 });
-  const moveSpeed = useRef(getSettings().baseMoveSpeed);
+  const speedFactor = useRef(getSettings().speedFactor);
 
   useEffect(
     () =>
       useCameraSettingsStore.subscribe((settings, previous) => {
-        if (settings.baseMoveSpeed !== previous.baseMoveSpeed) {
-          moveSpeed.current = settings.baseMoveSpeed;
+        if (settings.speedFactor !== previous.speedFactor) {
+          speedFactor.current = settings.speedFactor;
         }
       }),
     []
@@ -102,11 +124,11 @@ export const useFreeCamera = () => {
     const onWheel = (event: WheelEvent) => {
       if (!isFreeMode() || !drag.current?.active) return;
 
-      const { minSpeed, maxSpeed } = getSettings();
-      moveSpeed.current = MathUtils.clamp(
-        moveSpeed.current - event.deltaY * WHEEL_SPEED_STEP,
-        minSpeed,
-        maxSpeed
+      const { minSpeedFactor, maxSpeedFactor } = getSettings();
+      speedFactor.current = MathUtils.clamp(
+        speedFactor.current * Math.exp(-event.deltaY * WHEEL_SPEED_SENSITIVITY),
+        minSpeedFactor,
+        maxSpeedFactor
       );
     };
 
@@ -144,10 +166,18 @@ export const useFreeCamera = () => {
     if (moveDirection.lengthSq() === 0) return;
 
     const boost = keys.has('ShiftLeft') ? getSettings().fastMultiplier : 1;
-    moveDirection.normalize().applyQuaternion(state.camera.quaternion);
-    state.camera.position.addScaledVector(
-      moveDirection,
-      moveSpeed.current * boost * delta
+    const distance = getDistanceToNearestSurface(state.camera.position);
+    const speed = Math.max(
+      distance * speedFactor.current * boost,
+      MIN_MOVE_SPEED
     );
+    // A long frame (or a high factor) must not jump through a surface.
+    const step = Math.min(
+      speed * delta,
+      Math.max(distance * MAX_STEP_FRACTION, MIN_MOVE_SPEED * delta)
+    );
+
+    moveDirection.normalize().applyQuaternion(state.camera.quaternion);
+    state.camera.position.addScaledVector(moveDirection, step);
   });
 };

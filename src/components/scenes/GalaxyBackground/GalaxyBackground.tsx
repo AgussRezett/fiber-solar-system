@@ -7,7 +7,10 @@ import { useTextureAsset } from '../../../loading/useTextureAsset';
 
 const GALAXY_SEGMENTS = 64;
 
-/** Sky sphere centred on the camera, so it never gets closer. */
+/**
+ * Sky sphere centred on the camera, so it never gets closer. It does not write
+ * depth and is drawn first, so everything else always lands in front of it.
+ */
 const GalaxyBackground = () => {
   const texture = useTextureAsset(SKY_TEXTURE);
   const galaxyRef = useRef<Mesh>(null);
@@ -17,7 +20,7 @@ const GalaxyBackground = () => {
   });
 
   return (
-    <mesh ref={galaxyRef}>
+    <mesh ref={galaxyRef} renderOrder={-1}>
       <sphereGeometry
         args={[GALAXY_RADIUS_UNITS, GALAXY_SEGMENTS, GALAXY_SEGMENTS]}
       />

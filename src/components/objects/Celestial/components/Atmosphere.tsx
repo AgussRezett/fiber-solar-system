@@ -4,20 +4,23 @@ import { AdditiveBlending, Color, FrontSide } from 'three';
 const ATMOSPHERE_SEGMENTS = 96;
 const FRESNEL_POWER = 4;
 
-// Normal and view direction are both in world space. The logdepthbuf chunks
-// keep the shader working with the renderer's logarithmic depth buffer.
+// Normal and view direction are in view space: world coordinates reach
+// millions of units at real scale and lose too much float32 precision on the
+// GPU, while modelViewMatrix is composed on the CPU in double precision.
+// The logdepthbuf chunks keep the shader working with the logarithmic depth
+// buffer.
 const vertexShader = /* glsl */ `
   #include <common>
   #include <logdepthbuf_pars_vertex>
 
-  varying vec3 vWorldNormal;
-  varying vec3 vWorldPosition;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
 
   void main() {
-    vWorldNormal = normalize(mat3(modelMatrix) * normal);
-    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-    vWorldPosition = worldPosition.xyz;
-    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+    vViewNormal = normalize(normalMatrix * normal);
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    vViewPosition = -mvPosition.xyz;
+    gl_Position = projectionMatrix * mvPosition;
 
     #include <logdepthbuf_vertex>
   }
@@ -30,14 +33,14 @@ const fragmentShader = /* glsl */ `
   uniform float intensity;
   uniform float fresnelPower;
 
-  varying vec3 vWorldNormal;
-  varying vec3 vWorldPosition;
+  varying vec3 vViewNormal;
+  varying vec3 vViewPosition;
 
   void main() {
     #include <logdepthbuf_fragment>
 
-    vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
-    float facing = clamp(dot(viewDirection, normalize(vWorldNormal)), 0.0, 1.0);
+    vec3 viewDirection = normalize(vViewPosition);
+    float facing = clamp(dot(viewDirection, normalize(vViewNormal)), 0.0, 1.0);
     float fresnel = pow(1.0 - facing, fresnelPower);
     gl_FragColor = vec4(glowColor, fresnel * intensity);
   }

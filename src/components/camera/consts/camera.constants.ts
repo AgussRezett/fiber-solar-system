@@ -1,12 +1,17 @@
-// Free camera
-export const BASE_MOVE_SPEED = 600;
+// Free camera. Speed is relative to the distance to the nearest surface, so
+// the same keys cross the Solar System or skim a moon.
+/** Fraction of the distance to the nearest surface travelled per second. */
+export const SPEED_FACTOR = 0.5;
+export const MIN_SPEED_FACTOR = 0.02;
+export const MAX_SPEED_FACTOR = 5;
+/** Floor in scene units per second (1 unit = 1,000 km), so the camera never stalls. */
+export const MIN_MOVE_SPEED = 0.001;
 export const FAST_MULTIPLIER = 6;
 export const SENSITIVITY = 0.004;
 export const MAX_PITCH = Math.PI / 2 - 0.01;
-export const MIN_SPEED = 10;
-export const MAX_SPEED = 5_000;
 export const DRAG_THRESHOLD = 5;
-export const WHEEL_SPEED_STEP = 0.1;
+/** Wheel delta → exponent of the speed factor change (multiplicative). */
+export const WHEEL_SPEED_SENSITIVITY = 0.001;
 
 // Orbit camera
 export const ROTATE_SPEED = 3;

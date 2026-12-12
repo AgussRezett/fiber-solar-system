@@ -3,8 +3,8 @@ import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import styles from './CameraSettings.module.css';
 import {
   MAX_PITCH,
-  MAX_SPEED,
-  MIN_SPEED,
+  MAX_SPEED_FACTOR,
+  MIN_SPEED_FACTOR,
 } from '../../camera/consts/camera.constants';
 
 const SliderControl = ({
@@ -44,22 +44,22 @@ const SliderControl = ({
 const CameraSettings = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const {
-    baseMoveSpeed,
+    speedFactor,
     fastMultiplier,
     sensitivity,
     maxPitch,
-    minSpeed,
-    maxSpeed,
+    minSpeedFactor,
+    maxSpeedFactor,
     dragThreshold,
     rotateSpeed,
     zoomSpeed,
     transitionSpeed,
-    setBaseMoveSpeed,
+    setSpeedFactor,
     setFastMultiplier,
     setSensitivity,
     setMaxPitch,
-    setMinSpeed,
-    setMaxSpeed,
+    setMinSpeedFactor,
+    setMaxSpeedFactor,
     setDragThreshold,
     setRotateSpeed,
     setZoomSpeed,
@@ -85,12 +85,12 @@ const CameraSettings = () => {
             <h4 className={styles.sectionTitle}>Cámara Libre</h4>
             <SliderControl
               label="Velocidad Base"
-              value={baseMoveSpeed}
-              onChange={setBaseMoveSpeed}
-              min={MIN_SPEED}
-              max={MAX_SPEED}
-              step={1}
-              tooltip="Velocidad de movimiento base de la cámara libre"
+              value={speedFactor}
+              onChange={setSpeedFactor}
+              min={minSpeedFactor}
+              max={maxSpeedFactor}
+              step={0.01}
+              tooltip="Fracción de la distancia a la superficie más cercana recorrida por segundo"
             />
             <SliderControl
               label="Multiplicador Rápido"
@@ -121,21 +121,21 @@ const CameraSettings = () => {
             />
             <SliderControl
               label="Velocidad Mínima"
-              value={minSpeed}
-              onChange={setMinSpeed}
-              min={1}
-              max={50}
-              step={1}
-              tooltip="Velocidad mínima de movimiento"
+              value={minSpeedFactor}
+              onChange={setMinSpeedFactor}
+              min={MIN_SPEED_FACTOR / 2}
+              max={1}
+              step={0.01}
+              tooltip="Límite inferior de la velocidad al usar la rueda"
             />
             <SliderControl
               label="Velocidad Máxima"
-              value={maxSpeed}
-              onChange={setMaxSpeed}
-              min={100}
-              max={MAX_SPEED * 2}
-              step={10}
-              tooltip="Velocidad máxima de movimiento"
+              value={maxSpeedFactor}
+              onChange={setMaxSpeedFactor}
+              min={1}
+              max={MAX_SPEED_FACTOR * 2}
+              step={0.1}
+              tooltip="Límite superior de la velocidad al usar la rueda"
             />
             <SliderControl
               label="Umbral de Arrastre"

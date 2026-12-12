@@ -12,13 +12,14 @@ import { getSceneTextureUrls } from './loading/textureManifest';
 textureCache.preload(getSceneTextureUrls());
 
 /**
- * near/far span ~11 orders of magnitude (from Phobos up close to the sky
- * sphere), so a logarithmic depth buffer is needed to avoid z-fighting.
+ * Real scale (1 unit = 1,000 km): near/far span 13 orders of magnitude, from
+ * 1 km off Phobos to the sky sphere, so a logarithmic depth buffer is needed
+ * to avoid z-fighting. The camera starts above the Sun and flies in.
  */
 const CAMERA = {
-  position: [0, 50, 200] as const,
+  position: [0, 4_000, 16_000] as const,
   near: 0.001,
-  far: 100_000_000,
+  far: 1e10,
 };
 
 createRoot(document.getElementById('root')!).render(

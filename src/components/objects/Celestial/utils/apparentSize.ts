@@ -6,6 +6,10 @@ const FALLBACK_FOV_DEG = 50;
 const OVERLAY_VISIBLE_BELOW_PX = 5;
 /** Above this on-screen size (px) overlays are hidden. */
 const OVERLAY_HIDDEN_ABOVE_PX = 25;
+/** Below this on-screen diameter (px) an orbit is too small to draw. */
+const ORBIT_HIDDEN_BELOW_PX = 10;
+/** Above this on-screen diameter (px) an orbit is fully visible. */
+const ORBIT_VISIBLE_ABOVE_PX = 30;
 
 /** Size in pixels that an object of the given diameter occupies on screen. */
 export const getApparentSizePx = (
@@ -31,6 +35,19 @@ export const getOverlayOpacityForSize = (sizePx: number) =>
   MathUtils.clamp(
     (sizePx - OVERLAY_VISIBLE_BELOW_PX) /
       (OVERLAY_HIDDEN_ABOVE_PX - OVERLAY_VISIBLE_BELOW_PX),
+    0,
+    1
+  );
+
+/**
+ * Opacity for an orbit line that spans this many pixels: hidden while it is a
+ * blob around its parent (a moon's orbit seen from the outer planets),
+ * visible once it opens up.
+ */
+export const getOrbitOpacityForSize = (sizePx: number) =>
+  MathUtils.clamp(
+    (sizePx - ORBIT_HIDDEN_BELOW_PX) /
+      (ORBIT_VISIBLE_ABOVE_PX - ORBIT_HIDDEN_BELOW_PX),
     0,
     1
   );

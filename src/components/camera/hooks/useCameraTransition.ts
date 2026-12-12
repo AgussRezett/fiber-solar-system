@@ -15,15 +15,16 @@ import { getRegisteredBody } from '../../../store/bodyRegistry';
 import { BODY_SCREEN_FRACTION } from '../consts/camera.constants';
 
 interface Transition {
-  startPosition: Vector3;
   startQuaternion: Quaternion;
-  /** Unit vector from the target to the final camera position. */
+  /** Unit vector from the target to the camera; the approach is radial. */
   direction: Vector3;
-  distance: number;
+  startDistance: number;
+  endDistance: number;
+  /** Multiplies the base duration: long trips take a little longer. */
+  durationScale: number;
 }
 
 const targetPosition = new Vector3();
-const endPosition = new Vector3();
 const endQuaternion = new Quaternion();
 const lookAtMatrix = new Matrix4();
 
@@ -38,8 +39,22 @@ const getFramingDistance = (radius: number, camera: Camera) => {
  * transition is still visible instead of finishing in a single jump. */
 const MAX_FRAME_DELTA = 1 / 30;
 
+/** Extra duration per e-fold of distance change (Sun → Neptune ≈ 10 e-folds). */
+const DURATION_PER_LOG_DISTANCE = 0.1;
+const MAX_DURATION_SCALE = 2.5;
+/** Share of the transition spent turning towards the target. */
+const TURN_FRACTION = 0.3;
+
 const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
+/**
+ * Flies to the focused body. The distance is interpolated geometrically
+ * (d0 · (d1/d0)^t), so every moment shrinks it by the same ratio: a trip from
+ * the Sun to a moon of Neptune spans ~6 orders of magnitude and a linear lerp
+ * would spend almost all of it crawling through empty space at full speed and
+ * then snap at the end. The camera turns towards the target early, while it
+ * is still far away.
+ */
 export const useCameraTransition = () => {
   const camera = useThree((state) => state.camera);
   const mode = useCameraStore((state) => state.mode);
@@ -57,14 +72,25 @@ export const useCameraTransition = () => {
     if (mode !== CAMERA_MODE.TRANSITION || !target) return;
 
     target.object.getWorldPosition(targetPosition);
-    const direction = camera.position.clone().sub(targetPosition).normalize();
+    const direction = camera.position.clone().sub(targetPosition);
+    const endDistance = getFramingDistance(target.radius, camera);
+    // Starting inside (or at the centre of) the target: leave from its surface.
+    const startDistance = Math.max(direction.length(), target.radius);
     if (direction.lengthSq() === 0) direction.set(0, 0, 1);
+    direction.normalize();
 
     transitionRef.current = {
-      startPosition: camera.position.clone(),
       startQuaternion: camera.quaternion.clone(),
       direction,
-      distance: getFramingDistance(target.radius, camera),
+      startDistance,
+      endDistance,
+      durationScale: MathUtils.clamp(
+        1 +
+          Math.abs(Math.log(startDistance / endDistance)) *
+            DURATION_PER_LOG_DISTANCE,
+        1,
+        MAX_DURATION_SCALE
+      ),
     };
     progressRef.current = 0;
   }, [mode, focusTargetId, camera]);
@@ -75,29 +101,30 @@ export const useCameraTransition = () => {
     if (mode !== CAMERA_MODE.TRANSITION || !transition || !target) return;
 
     const progress = Math.min(
-      progressRef.current + Math.min(delta, MAX_FRAME_DELTA) * transitionSpeed,
+      progressRef.current +
+        (Math.min(delta, MAX_FRAME_DELTA) * transitionSpeed) /
+          transition.durationScale,
       1
     );
     progressRef.current = progress;
-    const eased = smoothstep(progress);
 
-    // The end pose is recomputed every frame so a moving target is tracked.
+    const { startDistance, endDistance, direction } = transition;
+    const distance =
+      startDistance * (endDistance / startDistance) ** smoothstep(progress);
+
+    // Positions are rebuilt from the target every frame, so a moving target
+    // is tracked.
     target.object.getWorldPosition(targetPosition);
-    endPosition
+    state.camera.position
       .copy(targetPosition)
-      .addScaledVector(transition.direction, transition.distance);
-    lookAtMatrix.lookAt(endPosition, targetPosition, state.camera.up);
-    endQuaternion.setFromRotationMatrix(lookAtMatrix);
+      .addScaledVector(direction, distance);
 
-    state.camera.position.lerpVectors(
-      transition.startPosition,
-      endPosition,
-      eased
-    );
+    lookAtMatrix.lookAt(state.camera.position, targetPosition, state.camera.up);
+    endQuaternion.setFromRotationMatrix(lookAtMatrix);
     state.camera.quaternion.slerpQuaternions(
       transition.startQuaternion,
       endQuaternion,
-      eased
+      smoothstep(Math.min(progress / TURN_FRACTION, 1))
     );
 
     if (progress === 1) {

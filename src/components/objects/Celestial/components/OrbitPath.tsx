@@ -1,6 +1,7 @@
 import { useMemo, useRef, type ComponentRef, type RefObject } from 'react';
 import { Line } from '@react-three/drei';
 import { Vector3, type Object3D } from 'three';
+import { KM_TO_UNITS } from '../../../../consts/scales';
 import type { CelestialOrbit } from '../../../../types/celestialBody.type';
 import { eclipticToScene, getEclipticPosition } from '../utils/orbitPosition';
 import { useApparentSizeFade } from '../hooks/useApparentSizeFade';
@@ -12,8 +13,6 @@ const VISIBILITY_EPSILON = 0.02;
 
 interface Props {
   orbit: CelestialOrbit;
-  /** km → scene units factor of this orbit. */
-  distanceScale: number;
   /** The orbiting body; the line fades with its apparent size. */
   bodyRef: RefObject<Object3D | null>;
   bodyRadius: number;
@@ -23,7 +22,6 @@ interface Props {
 
 const OrbitPath = ({
   orbit,
-  distanceScale,
   bodyRef,
   bodyRadius,
   color = '#ffffff',
@@ -36,16 +34,20 @@ const OrbitPath = ({
       Array.from({ length: segments + 1 }, (_, i) =>
         eclipticToScene(
           getEclipticPosition(orbit, (i / segments) * Math.PI * 2),
-          distanceScale,
+          KM_TO_UNITS,
           new Vector3()
         )
       ),
-    [orbit, distanceScale, segments]
+    [orbit, segments]
   );
+  // Apoapsis to periapsis: the major axis.
+  const diameter = orbit.semiMajorAxisKm * 2 * KM_TO_UNITS;
 
   useApparentSizeFade({
     targetRef: bodyRef,
     radius: bodyRadius,
+    // The line lives in the parent's frame, so its origin is the orbit focus.
+    orbit: { centerRef: lineRef, diameter },
     onOpacityChange: (opacity) => {
       const line = lineRef.current;
       if (!line) return;

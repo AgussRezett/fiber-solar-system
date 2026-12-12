@@ -1,0 +1,128 @@
+.panel {
+  position: fixed;
+  z-index: var(--z-hud);
+  width: 220px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  background: rgba(6, 10, 18, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: rgba(220, 230, 245, 0.95);
+  font-family: 'Inter', system-ui, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 250ms ease-out,
+    background 250ms ease-out;
+}
+
+.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.topLeft {
+  top: 20px;
+  left: 20px;
+}
+
+.bottomLeft {
+  bottom: 20px;
+  left: 20px;
+}
+
+/* Collapsed: just a slim header, almost part of the scene. */
+.collapsed {
+  background: rgba(6, 10, 18, 0.2);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 14px;
+}
+
+.headerContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(220, 230, 245, 0.7);
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(2px) rotate(-135deg);
+  transition: transform 250ms ease;
+}
+
+.collapsed .chevron {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 250ms ease;
+}
+
+.collapsed .body {
+  grid-template-rows: 0fr;
+}
+
+.bodyInner {
+  overflow: hidden;
+  padding: 0 14px;
+  transition:
+    padding 250ms ease,
+    opacity 200ms ease;
+}
+
+.panel:not(.collapsed) .bodyInner {
+  padding-bottom: 12px;
+}
+
+.collapsed .bodyInner {
+  opacity: 0;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    width: 180px;
+  }
+
+  .topLeft {
+    top: 12px;
+    left: 12px;
+  }
+
+  /* The clock takes the bottom of a narrow screen. */
+  .bottomLeft {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+    left: auto;
+  }
+}

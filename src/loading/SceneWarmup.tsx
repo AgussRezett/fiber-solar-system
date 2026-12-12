@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import type { Material, Object3D, Texture } from 'three';
 import { useLoadingStore } from '../store/useLoadingStore';
+import { getSceneRenderTarget } from '../components/effects/lens/lensPass';
 
 /** Frames rendered behind the loading screen before revealing the scene. */
 const FRAMES_BEFORE_REVEAL = 3;
@@ -56,7 +57,12 @@ const SceneWarmup = () => {
       }
       setStageProgress('upload', 1);
 
+      // Programs depend on the render target (tone mapping only happens on
+      // the screen), so compile them for the one the scene is drawn into.
+      const previousTarget = gl.getRenderTarget();
+      gl.setRenderTarget(getSceneRenderTarget());
       await gl.compileAsync(scene, camera);
+      gl.setRenderTarget(previousTarget);
       if (cancelled) return;
       setStageProgress('compile', 1);
 

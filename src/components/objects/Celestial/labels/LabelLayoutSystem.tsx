@@ -15,9 +15,11 @@ import {
   OPACITY_SNAP_EPSILON,
 } from '../hooks/useApparentSizeFade';
 import { getLabels, type LabelEntry } from './labelRegistry';
+import { projectToScreenPx } from '../../../effects/lens/lensProjection';
 
-// Footprint of a label around its anchor, in px (see PlanetLabel.module.css):
-// the marker ring centred on the body and the name 4 px below it.
+// Footprint of a label's name, in px (see PlanetLabel.module.css): it sits
+// 4 px below the marker ring, which is centred on the body. Only names are
+// tested against each other: a marker may overlap another body's name.
 const TEXT_GAP_PX = 4;
 const TEXT_HEIGHT_PX = 14;
 /** Extra space kept between two labels. */
@@ -56,7 +58,6 @@ interface Candidate {
 
 const worldPosition = new Vector3();
 const parentPosition = new Vector3();
-const projected = new Vector3();
 
 /** 0..1 visibility of a label from the size of its orbit on screen. */
 const getOrbitVisibility = (
@@ -79,20 +80,6 @@ const getOrbitVisibility = (
   );
 };
 
-/** Projects a world position to px. Returns false if it is behind the camera. */
-const projectToScreen = (
-  position: Vector3,
-  camera: Camera,
-  width: number,
-  height: number,
-  out: { x: number; y: number }
-) => {
-  projected.copy(position).project(camera);
-  out.x = ((projected.x + 1) / 2) * width;
-  out.y = ((1 - projected.y) / 2) * height;
-  return projected.z >= -1 && projected.z <= 1;
-};
-
 /**
  * Measured once and cached: reading layout every frame, between style writes,
  * would force a reflow per label.
@@ -102,20 +89,15 @@ const getTextWidth = ({ entry, textElement }: Candidate) => {
   return entry.textWidth;
 };
 
-const getLabelRect = (candidate: Candidate): ScreenRect => {
-  const textWidth = getTextWidth(candidate);
-  const ringSize = candidate.entry.markerSizePx;
-  const halfWidth = Math.max(ringSize, textWidth) / 2 + LABEL_PADDING_PX;
+/** Rectangle of the name, which is what must not overlap another name. */
+const getTextRect = (candidate: Candidate): ScreenRect => {
+  const halfWidth = getTextWidth(candidate) / 2 + LABEL_PADDING_PX;
+  const top = candidate.y + candidate.entry.markerSizePx / 2 + TEXT_GAP_PX;
   return {
     left: candidate.x - halfWidth,
     right: candidate.x + halfWidth,
-    top: candidate.y - ringSize / 2 - LABEL_PADDING_PX,
-    bottom:
-      candidate.y +
-      ringSize / 2 +
-      TEXT_GAP_PX +
-      TEXT_HEIGHT_PX +
-      LABEL_PADDING_PX,
+    top: top - LABEL_PADDING_PX,
+    bottom: top + TEXT_HEIGHT_PX + LABEL_PADDING_PX,
   };
 };
 
@@ -144,7 +126,8 @@ const applyOpacity = (
 /**
  * Decides every frame which body labels are shown, the way NASA Eyes does:
  * labels are placed by priority (focused body first, then the biggest
- * bodies), and a label is hidden when it would overlap one already placed,
+ * bodies), and a label (marker and name together) is hidden when its name
+ * would overlap the name of one already placed,
  * when its body is behind a closer body, when its body is big enough on
  * screen to not need it, or when its orbit is too small to tell it apart from
  * its parent (moons seen from afar). Changes fade smoothly.
@@ -158,7 +141,7 @@ const LabelLayoutSystem = () => {
     for (const [id, body] of getRegisteredBodies()) {
       body.object.getWorldPosition(worldPosition);
       const point = { x: 0, y: 0 };
-      if (!projectToScreen(worldPosition, camera, width, height, point)) {
+      if (!projectToScreenPx(worldPosition, camera, width, height, point)) {
         continue;
       }
       const distance = camera.position.distanceTo(worldPosition);
@@ -180,7 +163,7 @@ const LabelLayoutSystem = () => {
 
       anchor.getWorldPosition(worldPosition);
       const point = { x: 0, y: 0 };
-      const onScreen = projectToScreen(
+      const onScreen = projectToScreenPx(
         worldPosition,
         camera,
         width,
@@ -217,7 +200,7 @@ const LabelLayoutSystem = () => {
         candidate.sizeOpacity > 0 &&
         !isOccluded(candidate, discs)
       ) {
-        const rect = getLabelRect(candidate);
+        const rect = getTextRect(candidate);
         if (!placed.some((other) => overlaps(rect, other))) {
           target = candidate.sizeOpacity;
           if (target >= RESERVING_OPACITY) placed.push(rect);

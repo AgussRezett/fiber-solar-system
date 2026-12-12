@@ -4,9 +4,15 @@ import { useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { registerLabel } from '../../labels/labelRegistry';
 import { useTap } from '../../hooks/useTap';
+import { getLabelScreenPosition } from '../../../../effects/lens/lensProjection';
 import styles from './PlanetLabel.module.css';
 
 const WRAPPER_STYLE = { pointerEvents: 'none', userSelect: 'none' } as const;
+/**
+ * drei stacks <Html> by distance with z-indexes of up to ~16.7 million, which
+ * puts labels on top of the HUD. Kept below --z-hud instead.
+ */
+const LABEL_Z_INDEX_RANGE: [number, number] = [5, 0];
 
 /**
  * Major: stars and planets. Minor: moons, with a smaller marker so they read
@@ -86,7 +92,12 @@ const PlanetLabel = ({
         (Without `transform`, drei only applies `style`, not `pointerEvents`.)
         The label enables itself once it is visible.
       */}
-      <Html center style={WRAPPER_STYLE}>
+      <Html
+        center
+        style={WRAPPER_STYLE}
+        zIndexRange={LABEL_Z_INDEX_RANGE}
+        calculatePosition={getLabelScreenPosition}
+      >
         <div
           ref={labelRef}
           className={`${styles.labelContainer} ${styles[variant]}`}

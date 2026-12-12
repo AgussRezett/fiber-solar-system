@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, events as createPointerEvents } from '@react-three/fiber';
 import { ACESFilmicToneMapping } from 'three';
 import './index.css';
 import App from './App';
@@ -7,6 +7,7 @@ import CameraHud from './components/hud/CameraHud/CameraHud';
 import LoadingScreen from './components/scenes/LoadingScreen/LoadingScreen';
 import { textureCache } from './loading/textureCache';
 import { getStartupTextureUrls } from './loading/textureManifest';
+import { computeLensPointer } from './components/effects/lens/lensProjection';
 
 // Start every download before React even renders.
 textureCache.preload(getStartupTextureUrls());
@@ -30,6 +31,11 @@ createRoot(document.getElementById('root')!).render(
     <Canvas
       frameloop="never"
       camera={CAMERA}
+      // Picking goes through the same lens distortion as the image.
+      events={(store) => ({
+        ...createPointerEvents(store),
+        compute: computeLensPointer,
+      })}
       gl={{
         logarithmicDepthBuffer: true,
         toneMapping: ACESFilmicToneMapping,

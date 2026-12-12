@@ -1,114 +1,179 @@
-.container {
+/* No panel: text straight over the scene, made legible by its shadow and by
+   the vignette darkening the bottom of the screen. */
+.bar {
   position: fixed;
-  bottom: 24px;
+  bottom: 18px;
   left: 50%;
-  transform: translateX(-50%);
   z-index: var(--z-hud);
-  border-radius: 8px;
-  min-width: 240px;
-  color: rgba(220, 230, 245, 0.95);
+  display: grid;
+  grid-template-columns: auto auto auto auto;
+  align-items: center;
+  gap: 28px;
+  transform: translateX(-50%);
+  color: rgba(235, 240, 250, 0.92);
   font-family: 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
   user-select: none;
 }
 
-.blurBackground {
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  background: rgba(6, 10, 18, 0.45);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-.content {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-}
-
-.clock {
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
-
-.date {
-  font-size: 14px;
+.date,
+.time {
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .time {
-  margin-top: 2px;
+  min-width: 130px;
+}
+
+.date {
+  min-width: 120px;
+  text-align: right;
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(200, 210, 225, 0.55);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-shadow: inherit;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    background 200ms ease;
+}
+
+.live:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.liveDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.isLive {
+  color: rgb(110, 225, 145);
+  cursor: default;
+}
+
+.isLive .liveDot {
+  box-shadow: 0 0 8px rgb(110, 225, 145);
+}
+
+.rate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.rateLabel {
   font-size: 12px;
-  color: #9aa4b2;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.realRate {
+  color: rgb(110, 225, 145);
+}
+
+.pausedRate {
+  color: rgb(245, 200, 110);
 }
 
 .controls {
   display: flex;
-  gap: 6px;
+  gap: 2px;
 }
 
-.button,
-.liveButton {
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-  color: #ffffff;
-  font: inherit;
+.control {
+  width: 30px;
+  height: 22px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(235, 240, 250, 0.75);
+  font-size: 10px;
+  letter-spacing: -0.1em;
+  text-shadow: inherit;
   cursor: pointer;
   transition:
     background 150ms ease,
-    border-color 150ms ease,
+    color 150ms ease,
     opacity 150ms ease;
 }
 
-.button {
-  width: 40px;
-  height: 28px;
-  font-size: 11px;
-  letter-spacing: -0.1em;
+.control:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
 }
 
-.button:hover:not(:disabled),
-.liveButton:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
-.button:disabled {
-  opacity: 0.35;
+.control:disabled {
+  opacity: 0.3;
   cursor: default;
 }
 
-.footer {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
+@media (max-width: 720px) {
+  .bar {
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    transform: none;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'date time'
+      'live rate';
+    justify-content: center;
+    gap: 6px 20px;
+    letter-spacing: 0.06em;
+  }
 
-.rate {
-  min-width: 96px;
-  text-align: right;
-  color: #cbd5e1;
-}
+  .date,
+  .time {
+    min-width: 0;
+    font-size: 13px;
+  }
 
-.liveButton {
-  padding: 3px 10px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
+  .date {
+    grid-area: date;
+  }
 
-/* Already live: shown as a status light rather than a button. */
-.live {
-  border-color: rgba(120, 220, 150, 0.5);
-  color: rgb(140, 230, 165);
-  cursor: default;
+  .time {
+    grid-area: time;
+  }
+
+  .live {
+    grid-area: live;
+    justify-self: end;
+    font-size: 11px;
+  }
+
+  .rate {
+    grid-area: rate;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .rateLabel {
+    font-size: 11px;
+  }
 }

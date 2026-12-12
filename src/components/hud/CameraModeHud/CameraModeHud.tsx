@@ -1,4 +1,5 @@
 import styles from './CameraModeHud.module.css';
+import HudPanel from '../HudPanel/HudPanel';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { CAMERA_MODE } from '../../../types/cameraModes.type';
 
@@ -17,36 +18,33 @@ const ORBIT_CAMERA_CONTROLS = [
   ['Esc', 'Cámara libre'],
 ] as const;
 
+/** Camera mode, with its controls folded away until asked for. */
 const CameraModeHud = () => {
   const mode = useCameraStore((state) => state.mode);
   const isFree = mode === CAMERA_MODE.FREE;
   const controls = isFree ? FREE_CAMERA_CONTROLS : ORBIT_CAMERA_CONTROLS;
 
-  // A transition always ends in orbit mode, so it is shown as such.
-  const modeLabel = isFree ? 'Libre' : 'Órbita';
-
   return (
-    <div className={`${styles.container} ${styles.containerVisible}`}>
-      <div className={styles.blurBackground} />
-      <div className={styles.content}>
-        <section className={styles.section}>
-          <div className={styles.label}>Cámara</div>
-          <div className={styles.value}>{modeLabel}</div>
-        </section>
-
-        <section className={styles.section}>
-          <div className={styles.label}>Controles</div>
-
-          <ul className={styles.controls}>
-            {controls.map(([key, action]) => (
-              <li key={key}>
-                <span>{key}</span> {action}
-              </li>
-            ))}
-          </ul>
-        </section>
-      </div>
-    </div>
+    <HudPanel
+      position="bottomLeft"
+      defaultCollapsed
+      contentLabel="controles"
+      header={
+        <div className={styles.mode}>
+          <span className={styles.label}>Cámara</span>
+          {/* A transition always ends in orbit mode, so it is shown as such. */}
+          <span className={styles.value}>{isFree ? 'Libre' : 'Órbita'}</span>
+        </div>
+      }
+    >
+      <ul className={styles.controls}>
+        {controls.map(([key, action]) => (
+          <li key={key}>
+            <span>{key}</span> {action}
+          </li>
+        ))}
+      </ul>
+    </HudPanel>
   );
 };
 

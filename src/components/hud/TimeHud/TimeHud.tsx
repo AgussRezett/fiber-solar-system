@@ -5,7 +5,10 @@ import {
   selectIsLive,
   useSimulationClock,
 } from '../../../simulation/useSimulationClock';
-import { TIME_RATES } from '../../../simulation/timeRates';
+import {
+  REAL_TIME_RATE_INDEX,
+  TIME_RATES,
+} from '../../../simulation/timeRates';
 
 const DATE_FORMAT = new Intl.DateTimeFormat('es-AR', {
   day: '2-digit',
@@ -21,9 +24,10 @@ const TIME_FORMAT = new Intl.DateTimeFormat('es-AR', {
 });
 
 /**
- * Date of the simulation and its speed controls. The date changes every
- * frame, so it is written straight to the DOM from an animation-frame loop
- * instead of going through React state (no re-render per frame).
+ * Simulation date and speed, laid over the bottom of the scene without a
+ * panel (like NASA Eyes). The date changes every frame, so it is written
+ * straight to the DOM from an animation-frame loop instead of going through
+ * React state (no re-render per frame).
  */
 const TimeHud = () => {
   const rateIndex = useSimulationClock((state) => state.rateIndex);
@@ -33,8 +37,8 @@ const TimeHud = () => {
   const togglePause = useSimulationClock((state) => state.togglePause);
   const goLive = useSimulationClock((state) => state.goLive);
 
-  const dateRef = useRef<HTMLDivElement>(null);
-  const timeRef = useRef<HTMLDivElement>(null);
+  const dateRef = useRef<HTMLSpanElement>(null);
+  const timeRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -60,21 +64,40 @@ const TimeHud = () => {
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  const isRealRate = !paused && rateIndex === REAL_TIME_RATE_INDEX;
   const rateLabel = paused ? 'En pausa' : TIME_RATES[rateIndex].label;
 
   return (
-    <div className={styles.container}>
-      <div className={styles.blurBackground} />
-      <div className={styles.content}>
-        <div className={styles.clock}>
-          <div ref={dateRef} className={styles.date} />
-          <div ref={timeRef} className={styles.time} />
-        </div>
+    <div className={styles.bar}>
+      <button
+        type="button"
+        className={`${styles.live} ${isLive ? styles.isLive : ''}`}
+        onClick={goLive}
+        disabled={isLive}
+        title={
+          isLive ? 'Mostrando el momento actual' : 'Volver al momento actual'
+        }
+      >
+        <span className={styles.liveDot} aria-hidden />
+        En vivo
+      </button>
 
+      <span ref={dateRef} className={styles.date} />
+
+      <div className={styles.rate}>
+        <span
+          className={[
+            styles.rateLabel,
+            isRealRate ? styles.realRate : '',
+            paused ? styles.pausedRate : '',
+          ].join(' ')}
+        >
+          {rateLabel}
+        </span>
         <div className={styles.controls}>
           <button
             type="button"
-            className={styles.button}
+            className={styles.control}
             onClick={() => setRateIndex(rateIndex - 1)}
             disabled={rateIndex === 0}
             title="Más lento / hacia atrás"
@@ -84,7 +107,7 @@ const TimeHud = () => {
           </button>
           <button
             type="button"
-            className={styles.button}
+            className={styles.control}
             onClick={togglePause}
             title={paused ? 'Reanudar' : 'Pausar'}
             aria-label={paused ? 'Reanudar' : 'Pausar'}
@@ -93,7 +116,7 @@ const TimeHud = () => {
           </button>
           <button
             type="button"
-            className={styles.button}
+            className={styles.control}
             onClick={() => setRateIndex(rateIndex + 1)}
             disabled={rateIndex === TIME_RATES.length - 1}
             title="Más rápido"
@@ -102,20 +125,9 @@ const TimeHud = () => {
             ▶▶
           </button>
         </div>
-
-        <div className={styles.footer}>
-          <span className={styles.rate}>{rateLabel}</span>
-          <button
-            type="button"
-            className={`${styles.liveButton} ${isLive ? styles.live : ''}`}
-            onClick={goLive}
-            disabled={isLive}
-            title="Volver a la fecha y hora actuales"
-          >
-            Ahora
-          </button>
-        </div>
       </div>
+
+      <span ref={timeRef} className={styles.time} />
     </div>
   );
 };

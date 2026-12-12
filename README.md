@@ -26,9 +26,11 @@ Hecho con React, Three.js y React Three Fiber.
   que aparece cuando su órbita se distingue en pantalla.
 - **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` para moverse,
   `Space` / `Ctrl` para subir o bajar, `Shift` para acelerar.
-- **Tiempo** (panel inferior): pausa, más rápido o más lento (hasta ±1 año
-  por segundo) y "Ahora" para volver a la fecha actual. Los planetas se
+- **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
+  por segundo) y "En vivo" para volver a la fecha actual. Los planetas se
   mueven por sus órbitas y giran sobre su eje según el reloj de simulación.
+- Los paneles (datos del cuerpo, controles de cámara) se colapsan con su
+  flecha para dejar sólo el título.
 
 ## Cómo está organizado
 
@@ -48,6 +50,7 @@ src/
     systems/      Arma el árbol del sistema solar a partir de los datos
     objects/      Cuerpo celeste: malla, órbita, etiqueta, features y hooks
     camera/       Máquina de estados de la cámara (libre / transición / órbita)
+    effects/      Efectos de pantalla (lente: viñeta y distorsión)
     hud/          Interfaz en HTML sobre el canvas
     scenes/       Fondo de estrellas y pantalla de carga
 ```
@@ -77,6 +80,25 @@ esfera del cielo), así que la escena se apoya en:
 
 Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.
+
+### Efecto de lente
+
+La escena se dibuja en un render target y un quad a pantalla completa le
+aplica (`components/effects/lens`, valores en `lensSettings.ts`):
+
+- **Viñeta**: oscurece hacia los bordes con un `smoothstep`, así el centro,
+  donde está el cuerpo enfocado, destaca.
+- **Distorsión de barril** suave, con las esquinas fijas (no recorta nada).
+- **Aberración cromática** mínima, que crece con la distancia al centro.
+
+Como la imagen se deforma, todo lo que se ubica sobre ella pasa por la misma
+función: las etiquetas se proyectan con la distorsión (`calculatePosition`
+de `<Html>`) y el puntero se "des-distorsiona" antes del raycast (`compute`
+de los eventos de R3F), así un clic cerca del borde sigue acertándole al
+cuerpo. Con `enabled: false` se vuelve al render directo.
+
+Las etiquetas se ocultan de a pares (marcador y nombre juntos) sólo cuando el
+nombre de una choca con el de otra; el marcador circular no cuenta.
 
 ### Texturas
 

@@ -1,50 +1,57 @@
+import type { Ref } from 'react';
 import { useTexture } from '@react-three/drei';
-import React from 'react';
-import { DoubleSide, Texture, Vector2, type Group } from 'three';
+import { DoubleSide, Vector2, type Group, type Texture } from 'three';
+import type { CloudsVisual } from '../../../../visuals/celestialVisuals';
 
-type Props = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  features: any;
+const CLOUD_SEGMENTS = 96;
+const DEFAULT_CLOUD_SCALE = 1.01;
+const CLOUD_NORMAL_SCALE = new Vector2(0.2, 0.2);
+/** Clouds get a tenth of the surface relief. */
+const CLOUD_DISPLACEMENT_FACTOR = 0.1;
+const CLOUD_SHININESS = 5;
+
+interface Props {
+  ref?: Ref<Group>;
   radius: number;
-  axialTilt: number;
-  cloudRef: React.RefObject<Group | null>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  textures: any;
+  clouds: CloudsVisual;
+  normalMap?: Texture;
+  displacementMap?: Texture;
   displacementScale: number;
-};
+}
 
 const Clouds = ({
-  features,
+  ref,
   radius,
-  axialTilt,
-  cloudRef,
-  textures,
+  clouds,
+  normalMap,
+  displacementMap,
   displacementScale,
 }: Props) => {
-  const loadedCloudTexture = useTexture(features.clouds.map);
-  const cloudTexture = (
-    Array.isArray(loadedCloudTexture)
-      ? loadedCloudTexture[0]
-      : loadedCloudTexture
-  ) as Texture;
+  const cloudTexture = useTexture(clouds.map);
 
   return (
-    <group ref={cloudRef} rotation={[0, 0, axialTilt]}>
+    <group ref={ref}>
       <mesh>
         <sphereGeometry
-          args={[radius * (features.clouds.scale ?? 1.01), 96, 96]}
+          args={[
+            radius * (clouds.scale ?? DEFAULT_CLOUD_SCALE),
+            CLOUD_SEGMENTS,
+            CLOUD_SEGMENTS,
+          ]}
         />
         <meshPhongMaterial
           map={cloudTexture}
           transparent
-          opacity={features.clouds.opacity}
+          opacity={clouds.opacity}
           depthWrite={false}
           side={DoubleSide}
-          normalMap={textures.normalMap}
-          normalScale={new Vector2(0.2, 0.2)}
-          displacementMap={textures.displacementMap}
-          displacementScale={radius * (displacementScale * 0.1)}
-          shininess={5}
+          normalMap={normalMap}
+          normalScale={CLOUD_NORMAL_SCALE}
+          displacementMap={displacementMap}
+          displacementScale={
+            radius * displacementScale * CLOUD_DISPLACEMENT_FACTOR
+          }
+          shininess={CLOUD_SHININESS}
         />
       </mesh>
     </group>

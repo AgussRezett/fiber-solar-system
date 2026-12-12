@@ -7,6 +7,9 @@ import {
   MIN_SPEED,
   MAX_SPEED,
   DRAG_THRESHOLD,
+  ROTATE_SPEED,
+  ZOOM_SPEED,
+  TRANSITION_SPEED,
 } from '../components/camera/consts/camera.constants';
 
 interface CameraSettings {
@@ -48,9 +51,9 @@ const defaultSettings = {
   minSpeed: MIN_SPEED,
   maxSpeed: MAX_SPEED,
   dragThreshold: DRAG_THRESHOLD,
-  rotateSpeed: 3,
-  zoomSpeed: 1.2,
-  transitionSpeed: 1.5,
+  rotateSpeed: ROTATE_SPEED,
+  zoomSpeed: ZOOM_SPEED,
+  transitionSpeed: TRANSITION_SPEED,
 };
 
 export const useCameraSettingsStore = create<CameraSettings>((set) => ({

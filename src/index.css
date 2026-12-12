@@ -1,3 +1,8 @@
+:root {
+  --z-hud: 10;
+  --z-loading-screen: 20;
+}
+
 * {
   margin: 0;
   padding: 0;

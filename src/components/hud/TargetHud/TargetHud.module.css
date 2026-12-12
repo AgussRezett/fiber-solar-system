@@ -3,7 +3,7 @@
   top: 24px;
   left: 24px;
   pointer-events: none;
-  z-index: 999999999;
+  z-index: var(--z-hud);
 
   color: rgba(220, 230, 245, 0.95);
   border-radius: 8px;

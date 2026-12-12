@@ -1,6 +1,9 @@
-export type CelestialBodyId = keyof typeof CELESTIAL_VISUALS;
+import type {
+  CelestialBodyData,
+  CelestialBodyType,
+} from '../types/celestialBody.type';
 
-type CloudVisual = {
+export type CloudsVisual = {
   map: string;
   opacity: number;
   speed: number;
@@ -19,10 +22,17 @@ export type AtmosphereVisual = {
   color: string;
   opacity: number;
   scale: number;
+  intensity?: number;
 };
 
-export type CelestialVisualInterface = {
-  material: string;
+export type CelestialFeaturesVisual = {
+  rings?: RingsVisual;
+  atmosphere?: AtmosphereVisual;
+  clouds?: CloudsVisual;
+};
+
+export type CelestialVisual = {
+  material: 'basic' | 'phong';
   emissive?: string;
   map?: string;
   normalMap?: string;
@@ -31,18 +41,13 @@ export type CelestialVisualInterface = {
   displacementScale?: number;
   shininess?: number;
   toneMapped?: boolean;
-
-  features?: {
-    rings?: RingsVisual;
-    atmosphere?: AtmosphereVisual;
-    clouds?: CloudVisual;
-  };
+  features?: CelestialFeaturesVisual;
 };
 
-export const CELESTIAL_VISUALS = {
+/** Visual configuration per body id. Physical data lives in `data/`. */
+export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   SOL_001: {
     material: 'basic',
-    emissive: '#ffffff',
     map: '/assets/sun/map.jpg',
     toneMapped: false,
   },
@@ -185,15 +190,11 @@ export const CELESTIAL_VISUALS = {
   },
 };
 
-export const DEFAULT_VISUALS_BY_TYPE = {
-  star: {
-    material: 'basic',
-    emissive: true,
-  },
-  planet: {
-    material: 'phong',
-  },
-  satellite: {
-    material: 'phong',
-  },
+const DEFAULT_VISUALS_BY_TYPE: Record<CelestialBodyType, CelestialVisual> = {
+  star: { material: 'basic', toneMapped: false },
+  planet: { material: 'phong' },
+  satellite: { material: 'phong' },
 };
+
+export const getCelestialVisuals = (body: CelestialBodyData): CelestialVisual =>
+  CELESTIAL_VISUALS[body.id] ?? DEFAULT_VISUALS_BY_TYPE[body.type];

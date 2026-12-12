@@ -4,7 +4,7 @@
     "type": "star",
     "name": "Sol",
     "color": "#FFD700",
-    "radiusKm": 69634,
+    "radiusKm": 696340,
     "rotation": {
       "periodHours": 609.12,
       "axialTiltDeg": 7.25
@@ -18,7 +18,7 @@
     "parentId": "SOL_001",
     "radiusKm": 2439.7,
     "orbit": {
-      "semiMajorAxisKm": 579090,
+      "semiMajorAxisKm": 57909000,
       "eccentricity": 0.2056,
       "inclinationDeg": 7.005,
       "longitudeOfAscendingNodeDeg": 48.331,
@@ -40,7 +40,7 @@
     "parentId": "SOL_001",
     "radiusKm": 6051.8,
     "orbit": {
-      "semiMajorAxisKm": 1082089,
+      "semiMajorAxisKm": 108208900,
       "eccentricity": 0.0067,
       "inclinationDeg": 3.39,
       "longitudeOfAscendingNodeDeg": 76.68,
@@ -62,7 +62,7 @@
     "parentId": "SOL_001",
     "radiusKm": 6371,
     "orbit": {
-      "semiMajorAxisKm": 1495978,
+      "semiMajorAxisKm": 149597800,
       "eccentricity": 0.0167,
       "inclinationDeg": 0.0,
       "longitudeOfAscendingNodeDeg": -11.26064,
@@ -84,7 +84,7 @@
     "parentId": "PL_EARTH",
     "radiusKm": 1737.4,
     "orbit": {
-      "semiMajorAxisKm": 90440,
+      "semiMajorAxisKm": 384400,
       "eccentricity": 0.0549,
       "inclinationDeg": 5.145,
       "longitudeOfAscendingNodeDeg": 125.08,
@@ -106,7 +106,7 @@
     "parentId": "SOL_001",
     "radiusKm": 3389.5,
     "orbit": {
-      "semiMajorAxisKm": 2279438,
+      "semiMajorAxisKm": 227943800,
       "eccentricity": 0.0934,
       "inclinationDeg": 1.85,
       "longitudeOfAscendingNodeDeg": 49.558,
@@ -150,7 +150,7 @@
     "parentId": "SOL_001",
     "radiusKm": 69911,
     "orbit": {
-      "semiMajorAxisKm": 7783408,
+      "semiMajorAxisKm": 778340800,
       "eccentricity": 0.0489,
       "inclinationDeg": 1.304,
       "longitudeOfAscendingNodeDeg": 100.556,
@@ -194,7 +194,7 @@
     "parentId": "SOL_001",
     "radiusKm": 58232,
     "orbit": {
-      "semiMajorAxisKm": 14266664,
+      "semiMajorAxisKm": 1426666400,
       "eccentricity": 0.0565,
       "inclinationDeg": 2.485,
       "longitudeOfAscendingNodeDeg": 113.715,
@@ -216,7 +216,7 @@
     "parentId": "SOL_001",
     "radiusKm": 25362,
     "orbit": {
-      "semiMajorAxisKm": 28706581,
+      "semiMajorAxisKm": 2870658100,
       "eccentricity": 0.0457,
       "inclinationDeg": 0.773,
       "longitudeOfAscendingNodeDeg": 74.006,
@@ -238,7 +238,7 @@
     "parentId": "SOL_001",
     "radiusKm": 24622,
     "orbit": {
-      "semiMajorAxisKm": 44983964,
+      "semiMajorAxisKm": 4498396400,
       "eccentricity": 0.0086,
       "inclinationDeg": 1.77,
       "longitudeOfAscendingNodeDeg": 131.784,

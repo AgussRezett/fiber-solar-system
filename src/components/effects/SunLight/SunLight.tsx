@@ -1,24 +1,18 @@
-import { useHelper } from '@react-three/drei';
-import { useRef } from 'react';
-import { PointLightHelper, type PointLight } from 'three';
+const SUN_LIGHT_INTENSITY = 2;
+const AMBIENT_INTENSITY = 0.08;
 
-const SunLight = () => {
-  const pointerLightRef = useRef<PointLight>(null!);
-  useHelper(pointerLightRef, PointLightHelper, 1000, 'yellow');
-
-  return (
-    <>
-      <pointLight
-        position={[0, 0, 0]}
-        intensity={2}
-        distance={0}
-        decay={0}
-        color="#ffffff"
-        ref={pointerLightRef}
-      />
-      <ambientLight intensity={0.08} />
-    </>
-  );
-};
+/** Point light at the Sun's position, without distance falloff. */
+const SunLight = () => (
+  <>
+    <pointLight
+      position={[0, 0, 0]}
+      intensity={SUN_LIGHT_INTENSITY}
+      distance={0}
+      decay={0}
+      color="#ffffff"
+    />
+    <ambientLight intensity={AMBIENT_INTENSITY} />
+  </>
+);
 
 export default SunLight;

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import styles from './CameraSettings.module.css';
+import {
+  MAX_PITCH,
+  MAX_SPEED,
+  MIN_SPEED,
+} from '../../camera/consts/camera.constants';
 
 const SliderControl = ({
   label,
@@ -69,7 +74,7 @@ const CameraSettings = () => {
         onClick={() => setIsExpanded(!isExpanded)}
         title={isExpanded ? 'Colapsar configuración' : 'Expandir configuración'}
       >
-        <span className={styles.toggleIcon}>{isExpanded ? '⚙️' : '⚙️'}</span>
+        <span className={styles.toggleIcon}>⚙️</span>
         <span className={styles.toggleText}>Configuración</span>
         <span className={styles.toggleArrow}>{isExpanded ? '▼' : '▶'}</span>
       </button>
@@ -82,8 +87,8 @@ const CameraSettings = () => {
               label="Velocidad Base"
               value={baseMoveSpeed}
               onChange={setBaseMoveSpeed}
-              min={10}
-              max={200}
+              min={MIN_SPEED}
+              max={MAX_SPEED}
               step={1}
               tooltip="Velocidad de movimiento base de la cámara libre"
             />
@@ -110,7 +115,7 @@ const CameraSettings = () => {
               value={maxPitch}
               onChange={setMaxPitch}
               min={0.5}
-              max={Math.PI / 2 - 0.01}
+              max={MAX_PITCH}
               step={0.01}
               tooltip="Ángulo máximo de inclinación vertical"
             />
@@ -128,7 +133,7 @@ const CameraSettings = () => {
               value={maxSpeed}
               onChange={setMaxSpeed}
               min={100}
-              max={1000}
+              max={MAX_SPEED * 2}
               step={10}
               tooltip="Velocidad máxima de movimiento"
             />

@@ -1,116 +1,77 @@
-import { useEffect, useRef } from 'react';
-import type { Group, Mesh } from 'three';
-import * as THREE from 'three';
-
-import {
-  DISTANCE_KM_TO_UNITS,
-  RADIUS_KM_TO_UNITS,
-} from '../../../consts/scales';
-
-
-import { useCelestialHover } from './hooks/useCelestialHover';
-
-import {
-  CELESTIAL_VISUALS,
-  DEFAULT_VISUALS_BY_TYPE,
-  type CelestialVisualInterface,
-} from '../../../visuals/celestialVisuals';
-
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { MathUtils, type Group } from 'three';
+import type { CelestialBodyData } from '../../../types/celestialBody.type';
+import { getCelestialVisuals } from '../../../visuals/celestialVisuals';
 import { useCameraStore } from '../../../store/useCameraStore';
-import type { CelestialBodyInterface } from '../../../types/celestialBody.type';
-import { dateToJulianDay } from './utils/dateToJulian';
+import { registerBody } from '../../../store/bodyRegistry';
 import { SIMULATION_DATE } from './consts/simulationTime';
-import { calculateOrbitalPosition } from './utils/orbitPosition';
-import { useCelestialMotion } from './hooks/useCelestialMotion';
+import {
+  getOrbitDistanceScale,
+  getScenePositionAt,
+  getVisualRadius,
+} from './utils/visualScale';
 import CelestialPlanetMesh from './CelestialPlanetMesh';
 import PlanetLabel from './components/PlanetLabel/PlanetLabel';
 import OrbitPath from './components/OrbitPath';
 
 interface Props {
-  data: CelestialBodyInterface;
-  children?: React.ReactNode;
+  data: CelestialBodyData;
+  /** Bodies orbiting this one; they inherit its position. */
+  children?: ReactNode;
 }
+
+const LABELLED_TYPES = new Set<CelestialBodyData['type']>(['star', 'planet']);
 
 const CelestialBody = ({ data, children }: Props) => {
   const bodyRef = useRef<Group>(null);
-  const meshRef = useRef<Mesh>(null);
-  const cloudRef = useRef<Group>(null);
+  const focusBody = useCameraStore((state) => state.focusBody);
 
-
-  useEffect(() => {
-    if (bodyRef.current) useCameraStore.getState().registerBody(data.id, bodyRef.current);
-  }, [data.id]);
-
-  const visuals: CelestialVisualInterface =
-    CELESTIAL_VISUALS[data.id] ??
-    DEFAULT_VISUALS_BY_TYPE[data.type as keyof typeof DEFAULT_VISUALS_BY_TYPE];
-
-  const radius = data.radiusKm * RADIUS_KM_TO_UNITS;
-
-  const axialTilt = data.rotation?.axialTiltDeg
-    ? THREE.MathUtils.degToRad(data.rotation.axialTiltDeg)
-    : 0;
-
-  const hover = useCelestialHover(meshRef, visuals.shininess ?? 30);
+  const visuals = getCelestialVisuals(data);
+  const radius = getVisualRadius(data);
+  const axialTilt = MathUtils.degToRad(data.rotation.axialTiltDeg);
+  const position = useMemo(
+    () => getScenePositionAt(data, SIMULATION_DATE),
+    [data]
+  );
 
   useEffect(() => {
-    if (!data.orbit || !bodyRef.current) return;
+    if (!bodyRef.current) return;
+    return registerBody(data.id, { object: bodyRef.current, radius });
+  }, [data.id, radius]);
 
-    const jd = dateToJulianDay(SIMULATION_DATE);
-
-    const posKm = calculateOrbitalPosition({
-      ...data.orbit,
-      currentJulianDay: jd,
-    });
-
-    bodyRef.current.position.set(
-      posKm.x * DISTANCE_KM_TO_UNITS,
-      posKm.y * DISTANCE_KM_TO_UNITS,
-      posKm.z * DISTANCE_KM_TO_UNITS
-    );
-  }, [data.orbit]);
-
-  useCelestialMotion({
-    meshRef,
-    cloudRef,
-    rotationPeriodHours: data.rotation?.periodHours,
-  });
+  const handleTap = () => focusBody(data.id);
 
   return (
     <>
       {data.orbit && (
         <OrbitPath
           orbit={data.orbit}
-          referenceRadiusKm={data.radiusKm}
+          distanceScale={getOrbitDistanceScale(data)}
           bodyRef={bodyRef}
+          bodyRadius={radius}
           color={data.color}
         />
       )}
 
-      <group ref={bodyRef}>
-
-
+      <group ref={bodyRef} position={position}>
         <CelestialPlanetMesh
-          ref={meshRef}
-          cloudRef={cloudRef}
-          planetId={data.id}
+          bodyId={data.id}
           visuals={visuals}
           radius={radius}
           axialTilt={axialTilt}
-          onPointerDown={() => useCameraStore.getState().startOrbitById?.(data.id)}
-          onPointerUp={() => useCameraStore.getState().startOrbitById?.(data.id)}
-          onHoverStart={hover.onHoverStart}
-          onHoverEnd={hover.onHoverEnd}
+          rotationPeriodHours={data.rotation.periodHours}
+          onTap={handleTap}
         />
 
-        {(data.type === 'planet' || data.type === 'star') && (
+        {LABELLED_TYPES.has(data.type) && (
           <PlanetLabel
             name={data.name}
             color={data.color}
-            planetId={data.id}
-            planetRadius={radius}
+            bodyRadius={radius}
+            onTap={handleTap}
           />
         )}
+
         {children}
       </group>
     </>

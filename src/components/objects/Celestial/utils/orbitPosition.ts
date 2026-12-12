@@ -1,99 +1,88 @@
-import * as THREE from 'three';
+import { MathUtils, type Vector3 } from 'three';
+import type { CelestialOrbit } from '../../../../types/celestialBody.type';
 
-interface OrbitParams {
-  semiMajorAxisKm: number;
-  eccentricity: number;
-  inclinationDeg: number;
-  longitudeOfAscendingNodeDeg: number;
-  argumentOfPeriapsisDeg: number;
-
-  // modo tiempo
-  meanAnomalyAtEpochDeg?: number;
-  periodDays?: number;
-  epochJulianDay?: number;
-  currentJulianDay?: number;
-
-  // modo directo
-  trueAnomalyOverride?: number;
+export interface EclipticPosition {
+  x: number;
+  y: number;
+  z: number;
 }
 
-export function calculateOrbitalPosition(params: OrbitParams) {
-  const {
-    semiMajorAxisKm: a,
-    eccentricity: e,
-    inclinationDeg,
-    longitudeOfAscendingNodeDeg,
-    argumentOfPeriapsisDeg,
-    trueAnomalyOverride,
-  } = params;
+type OrbitShape = Omit<
+  CelestialOrbit,
+  'meanAnomalyAtEpochDeg' | 'periodDays' | 'epochJulianDay'
+>;
 
-  let ν: number;
+const KEPLER_MAX_ITERATIONS = 10;
+const KEPLER_TOLERANCE = 1e-10;
 
-  // =========================
-  // 🔑 MODO 1: anomalía directa
-  // =========================
-  if (typeof trueAnomalyOverride === 'number') {
-    ν = trueAnomalyOverride;
-  } else {
-    // =========================
-    // 🔑 MODO 2: basado en tiempo
-    // =========================
-    const {
-      meanAnomalyAtEpochDeg,
-      periodDays,
-      epochJulianDay,
-      currentJulianDay,
-    } = params;
-
-    if (
-      meanAnomalyAtEpochDeg === undefined ||
-      periodDays === undefined ||
-      epochJulianDay === undefined ||
-      currentJulianDay === undefined
-    ) {
-      throw new Error(
-        'calculateOrbitalPosition: faltan parámetros orbitales temporales'
-      );
-    }
-
-    const n = (2 * Math.PI) / periodDays;
-    const M =
-      THREE.MathUtils.degToRad(meanAnomalyAtEpochDeg) +
-      n * (currentJulianDay - epochJulianDay);
-
-    // resolver ecuación de Kepler (simple)
-    let E = M;
-    for (let i = 0; i < 6; i++) {
-      E = M + e * Math.sin(E);
-    }
-
-    ν =
-      2 *
-      Math.atan2(
-        Math.sqrt(1 + e) * Math.sin(E / 2),
-        Math.sqrt(1 - e) * Math.cos(E / 2)
-      );
+/** Solves Kepler's equation M = E − e·sin(E) with Newton–Raphson. */
+const solveEccentricAnomaly = (meanAnomaly: number, eccentricity: number) => {
+  let E = eccentricity < 0.8 ? meanAnomaly : Math.PI;
+  for (let i = 0; i < KEPLER_MAX_ITERATIONS; i++) {
+    const delta =
+      (E - eccentricity * Math.sin(E) - meanAnomaly) /
+      (1 - eccentricity * Math.cos(E));
+    E -= delta;
+    if (Math.abs(delta) < KEPLER_TOLERANCE) break;
   }
+  return E;
+};
 
-  // =========================
-  // Transformación espacial
-  // =========================
-  const r = (a * (1 - e * e)) / (1 + e * Math.cos(ν));
+/** True anomaly (rad) of the body at the given Julian day. */
+export const getTrueAnomalyAt = (orbit: CelestialOrbit, julianDay: number) => {
+  const meanMotion = (2 * Math.PI) / orbit.periodDays;
+  const meanAnomaly =
+    MathUtils.degToRad(orbit.meanAnomalyAtEpochDeg) +
+    meanMotion * (julianDay - orbit.epochJulianDay);
 
-  const i = THREE.MathUtils.degToRad(inclinationDeg);
-  const Ω = THREE.MathUtils.degToRad(longitudeOfAscendingNodeDeg);
-  const ω = THREE.MathUtils.degToRad(argumentOfPeriapsisDeg);
+  const e = orbit.eccentricity;
+  const E = solveEccentricAnomaly(meanAnomaly, e);
+
+  return (
+    2 *
+    Math.atan2(
+      Math.sqrt(1 + e) * Math.sin(E / 2),
+      Math.sqrt(1 - e) * Math.cos(E / 2)
+    )
+  );
+};
+
+/**
+ * Position (km) on the orbit for a given true anomaly, in ecliptic
+ * coordinates: X → vernal equinox, Z → ecliptic north.
+ */
+export const getEclipticPosition = (
+  orbit: OrbitShape,
+  trueAnomaly: number
+): EclipticPosition => {
+  const { semiMajorAxisKm: a, eccentricity: e } = orbit;
+  const r = (a * (1 - e * e)) / (1 + e * Math.cos(trueAnomaly));
+
+  const i = MathUtils.degToRad(orbit.inclinationDeg);
+  const Ω = MathUtils.degToRad(orbit.longitudeOfAscendingNodeDeg);
+  const ω = MathUtils.degToRad(orbit.argumentOfPeriapsisDeg);
 
   const cosΩ = Math.cos(Ω);
   const sinΩ = Math.sin(Ω);
-  const cosi = Math.cos(i);
-  const sini = Math.sin(i);
-  const cosων = Math.cos(ω + ν);
-  const sinων = Math.sin(ω + ν);
+  const cosI = Math.cos(i);
+  const sinI = Math.sin(i);
+  const cosU = Math.cos(ω + trueAnomaly);
+  const sinU = Math.sin(ω + trueAnomaly);
 
-  const x = r * (cosΩ * cosων - sinΩ * sinων * cosi);
-  const y = r * (sinΩ * cosων + cosΩ * sinων * cosi);
-  const z = r * (sinων * sini);
+  return {
+    x: r * (cosΩ * cosU - sinΩ * sinU * cosI),
+    y: r * (sinΩ * cosU + cosΩ * sinU * cosI),
+    z: r * (sinU * sinI),
+  };
+};
 
-  return { x, y, z };
-}
+/**
+ * Converts ecliptic coordinates (Z up) to scene coordinates (Three.js, Y up)
+ * applying the km → units scale. It is a −90° rotation around X, so the
+ * handedness is preserved and orbits stay counter-clockwise seen from +Y.
+ */
+export const eclipticToScene = (
+  position: EclipticPosition,
+  scale: number,
+  target: Vector3
+) => target.set(position.x * scale, position.z * scale, -position.y * scale);

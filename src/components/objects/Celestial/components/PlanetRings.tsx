@@ -1,16 +1,38 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
-import * as THREE from 'three';
+import { DoubleSide, RingGeometry } from 'three';
 
-type Props = {
+const RING_SEGMENTS = 256;
+const ALPHA_TEST = 0.05;
+
+interface Props {
   radius: number;
   innerRadiusMultiplier: number;
   outerRadiusMultiplier: number;
   colorMap: string;
   alphaMap: string;
   opacity?: number;
+}
+
+/**
+ * Ring geometry whose U coordinate runs along the radius, so a 1D strip
+ * texture (inner edge → outer edge) maps correctly.
+ */
+const createRadialRingGeometry = (innerRadius: number, outerRadius: number) => {
+  const geometry = new RingGeometry(innerRadius, outerRadius, RING_SEGMENTS);
+  const position = geometry.attributes.position;
+  const uv = geometry.attributes.uv;
+
+  for (let i = 0; i < position.count; i++) {
+    const distance = Math.hypot(position.getX(i), position.getY(i));
+    uv.setXY(i, (distance - innerRadius) / (outerRadius - innerRadius), 0.5);
+  }
+  uv.needsUpdate = true;
+
+  return geometry;
 };
 
+/** Must be rendered inside the axial-tilt group: it lies on the equator. */
 const PlanetRings = ({
   radius,
   innerRadiusMultiplier,
@@ -19,46 +41,27 @@ const PlanetRings = ({
   alphaMap,
   opacity = 1,
 }: Props) => {
-  const textures = useTexture({
-    map: colorMap,
-    alphaMap,
-  });
+  const textures = useTexture({ map: colorMap, alphaMap });
 
-  const geometry = useMemo(() => {
-    const innerRadius = radius * innerRadiusMultiplier;
-    const outerRadius = radius * outerRadiusMultiplier;
+  const geometry = useMemo(
+    () =>
+      createRadialRingGeometry(
+        radius * innerRadiusMultiplier,
+        radius * outerRadiusMultiplier
+      ),
+    [radius, innerRadiusMultiplier, outerRadiusMultiplier]
+  );
 
-    const geo = new THREE.RingGeometry(innerRadius, outerRadius, 256);
-
-    const pos = geo.attributes.position;
-    const uv = geo.attributes.uv;
-
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-
-      const r = Math.sqrt(x * x + y * y);
-
-      // SOLO radio -> U
-      const u = (r - innerRadius) / (outerRadius - innerRadius);
-
-      // V constante
-      uv.setXY(i, u, 0.5);
-    }
-
-    uv.needsUpdate = true;
-    return geo;
-  }, [radius, innerRadiusMultiplier, outerRadiusMultiplier]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   return (
-    <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-      <primitive object={geometry} />
+    <mesh geometry={geometry} rotation={[Math.PI / 2, 0, 0]}>
       <meshStandardMaterial
         {...textures}
         transparent
-        side={THREE.DoubleSide}
+        side={DoubleSide}
         depthWrite={false}
-        alphaTest={0.05}
+        alphaTest={ALPHA_TEST}
         opacity={opacity}
       />
     </mesh>

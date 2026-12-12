@@ -1,90 +1,110 @@
-
-import { forwardRef, useEffect, useRef } from 'react';
-import * as THREE from 'three';
+import { Suspense, useRef } from 'react';
+import type { Group, Material, Mesh } from 'three';
+import type { CelestialVisual } from '../../../visuals/celestialVisuals';
 import { usePlanetTextures } from './hooks/usePlanetTexture';
-import type { CelestialVisualInterface } from '../../../visuals/celestialVisuals';
+import { useCelestialHover } from './hooks/useCelestialHover';
+import { useCelestialMotion } from './hooks/useCelestialMotion';
+import { useTap } from './hooks/useTap';
 import CelestialFeatures from './CelestialFeatures';
 
-type Props = {
-  planetId: string;
-  visuals: CelestialVisualInterface;
+const SPHERE_SEGMENTS = 32;
+const DEFAULT_SHININESS = 30;
+
+interface Props {
+  bodyId: string;
+  visuals: CelestialVisual;
   radius: number;
   axialTilt: number;
-  cloudRef: React.RefObject<THREE.Group | null>;
-  onPointerDown: () => void;
-  onPointerUp: () => void;
-  onHoverStart: () => void;
-  onHoverEnd: () => void;
+  rotationPeriodHours: number;
+  onTap: () => void;
+}
+
+/**
+ * Textures arrive asynchronously; adding a map changes the shader defines,
+ * so the material must be recompiled whenever its props change.
+ */
+const recompileMaterial = (material: Material) => {
+  material.needsUpdate = true;
 };
 
-const CelestialPlanetMesh = forwardRef<THREE.Mesh, Props>(
-  (props, ref) => {
-    const textures = usePlanetTextures(props.planetId, props.visuals);
-    const materialRef = useRef<THREE.Material>(null);
+const setCursor = (cursor: 'pointer' | 'default') => {
+  document.body.style.cursor = cursor;
+};
 
-    // Actualizar las texturas del material existente en lugar de recrearlo
-    useEffect(() => {
-      if (materialRef.current && textures) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const mat = materialRef.current as any;
+/**
+ * Surface and features of a body. Everything lives inside the axial-tilt
+ * group and spins around its local Y axis, so the pole stays fixed.
+ */
+const CelestialPlanetMesh = ({
+  bodyId,
+  visuals,
+  radius,
+  axialTilt,
+  rotationPeriodHours,
+  onTap,
+}: Props) => {
+  const meshRef = useRef<Mesh>(null);
+  const cloudRef = useRef<Group>(null);
 
-        if (textures.map) mat.map = textures.map;
-        if (textures.normalMap) mat.normalMap = textures.normalMap;
-        if (textures.specularMap) mat.specularMap = textures.specularMap;
-        if (textures.displacementMap) {
-          mat.displacementMap = textures.displacementMap;
-          mat.displacementScale = props.visuals.displacementScale ?? 0;
-        }
+  const textures = usePlanetTextures(bodyId, visuals);
+  const hover = useCelestialHover(
+    meshRef,
+    visuals.shininess ?? DEFAULT_SHININESS
+  );
+  const tap = useTap(onTap);
+  useCelestialMotion({ surfaceRef: meshRef, cloudRef, rotationPeriodHours });
 
-        mat.needsUpdate = true;
-      }
-    }, [textures, props.visuals.displacementScale]);
+  return (
+    <group rotation={[0, 0, axialTilt]}>
+      <mesh
+        ref={meshRef}
+        {...tap}
+        onPointerEnter={(event) => {
+          event.stopPropagation();
+          hover.onHoverStart();
+          setCursor('pointer');
+        }}
+        onPointerLeave={() => {
+          hover.onHoverEnd();
+          setCursor('default');
+        }}
+      >
+        <sphereGeometry args={[radius, SPHERE_SEGMENTS, SPHERE_SEGMENTS]} />
+        {visuals.material === 'basic' ? (
+          <meshBasicMaterial
+            map={textures.map ?? null}
+            toneMapped={visuals.toneMapped ?? true}
+            onUpdate={recompileMaterial}
+          />
+        ) : (
+          <meshPhongMaterial
+            map={textures.map ?? null}
+            normalMap={textures.normalMap ?? null}
+            specularMap={textures.specularMap ?? null}
+            displacementMap={textures.displacementMap ?? null}
+            displacementScale={visuals.displacementScale ?? 0}
+            shininess={visuals.shininess ?? DEFAULT_SHININESS}
+            emissive={visuals.emissive ?? '#000000'}
+            toneMapped={visuals.toneMapped ?? true}
+            onUpdate={recompileMaterial}
+          />
+        )}
+      </mesh>
 
-    return (
-      <>
-        <CelestialFeatures
-          features={props.visuals.features}
-          radius={props.radius}
-          axialTilt={props.axialTilt}
-          cloudRef={props.cloudRef}
-          textures={textures}
-          displacementScale={props.visuals.displacementScale ?? 0}
-        />
-        <mesh
-          ref={ref}
-          rotation={[0, 0, props.axialTilt]}
-          castShadow
-          receiveShadow
-          onPointerUp={() => props.onPointerUp()}
-          onPointerDown={() => props.onPointerDown()}
-          onPointerEnter={(e) => {
-            e.stopPropagation();
-            props.onHoverStart();
-            document.body.style.cursor = 'pointer';
-          }}
-          onPointerLeave={() => {
-            props.onHoverEnd();
-            document.body.style.cursor = 'default';
-          }}
-        >
-          <sphereGeometry args={[props.radius, 32, 32]} />
-          {props.visuals.material === 'basic' ? (
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            <meshBasicMaterial ref={materialRef as any} />
-          ) : (
-            <meshPhongMaterial
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              ref={materialRef as any}
-              shininess={props.visuals.shininess ?? 30}
-              emissive={props.visuals.emissive ? new THREE.Color('#ffffff') : new THREE.Color('#000000')}
-            />
-          )}
-        </mesh>
-      </>
-    );
-  }
-);
-
-CelestialPlanetMesh.displayName = 'CelestialPlanetMesh';
+      {visuals.features && (
+        // Features load their own textures; don't hide the planet meanwhile.
+        <Suspense fallback={null}>
+          <CelestialFeatures
+            features={visuals.features}
+            radius={radius}
+            cloudRef={cloudRef}
+            textures={textures}
+            displacementScale={visuals.displacementScale ?? 0}
+          />
+        </Suspense>
+      )}
+    </group>
+  );
+};
 
 export default CelestialPlanetMesh;

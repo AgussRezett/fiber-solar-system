@@ -1,64 +1,57 @@
+import { useMemo, useRef, type ComponentRef, type RefObject } from 'react';
 import { Line } from '@react-three/drei';
-import * as THREE from 'three';
-import { useMemo, useRef } from 'react';
-import { DISTANCE_KM_TO_UNITS } from '../../../../consts/scales';
-import { calculateOrbitalPosition } from '../utils/orbitPosition';
-import useOrbitPathOpacity from '../hooks/useOrbitPathOpacity';
+import { Vector3, type Object3D } from 'three';
+import type { CelestialOrbit } from '../../../../types/celestialBody.type';
+import { eclipticToScene, getEclipticPosition } from '../utils/orbitPosition';
+import { useApparentSizeFade } from '../hooks/useApparentSizeFade';
 
-interface OrbitPathProps {
-  orbit: {
-    semiMajorAxisKm: number;
-    eccentricity: number;
-    inclinationDeg: number;
-    longitudeOfAscendingNodeDeg: number;
-    argumentOfPeriapsisDeg: number;
-    periodDays: number;
-    epochJulianDay: number;
-  };
-  referenceRadiusKm: number;
-  bodyRef: React.RefObject<THREE.Object3D | null>;
-  segments?: number;
+const DEFAULT_SEGMENTS = 256;
+const LINE_WIDTH = 1.25;
+/** Below this opacity the line is not drawn at all. */
+const VISIBILITY_EPSILON = 0.02;
+
+interface Props {
+  orbit: CelestialOrbit;
+  /** km → scene units factor of this orbit. */
+  distanceScale: number;
+  /** The orbiting body; the line fades with its apparent size. */
+  bodyRef: RefObject<Object3D | null>;
+  bodyRadius: number;
   color?: string;
+  segments?: number;
 }
 
 const OrbitPath = ({
   orbit,
-  referenceRadiusKm,
+  distanceScale,
   bodyRef,
-  segments = 256,
+  bodyRadius,
   color = '#ffffff',
-}: OrbitPathProps) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const lineRef = useRef<any>(null);
+  segments = DEFAULT_SEGMENTS,
+}: Props) => {
+  const lineRef = useRef<ComponentRef<typeof Line>>(null);
 
-  const points = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-
-    for (let i = 0; i <= segments; i++) {
-      const ν = (i / segments) * Math.PI * 2;
-
-      const posKm = calculateOrbitalPosition({
-        ...orbit,
-        trueAnomalyOverride: ν,
-      });
-
-      pts.push(
-        new THREE.Vector3(
-          posKm.x * DISTANCE_KM_TO_UNITS,
-          posKm.y * DISTANCE_KM_TO_UNITS,
-          posKm.z * DISTANCE_KM_TO_UNITS
+  const points = useMemo(
+    () =>
+      Array.from({ length: segments + 1 }, (_, i) =>
+        eclipticToScene(
+          getEclipticPosition(orbit, (i / segments) * Math.PI * 2),
+          distanceScale,
+          new Vector3()
         )
-      );
-    }
+      ),
+    [orbit, distanceScale, segments]
+  );
 
-    return pts;
-  }, [orbit, segments]);
-
-  // 🔑 Fade orbital alineado con el cuerpo
-  useOrbitPathOpacity({
-    referenceRadiusKm,
-    orbitCenterRef: bodyRef,
-    orbitLineRef: lineRef,
+  useApparentSizeFade({
+    targetRef: bodyRef,
+    radius: bodyRadius,
+    onOpacityChange: (opacity) => {
+      const line = lineRef.current;
+      if (!line) return;
+      line.visible = opacity > VISIBILITY_EPSILON;
+      line.material.opacity = opacity;
+    },
   });
 
   return (
@@ -66,9 +59,10 @@ const OrbitPath = ({
       ref={lineRef}
       points={points}
       color={color}
-      lineWidth={1.25}
+      lineWidth={LINE_WIDTH}
       transparent
       opacity={0}
+      visible={false}
     />
   );
 };

@@ -1,52 +1,77 @@
-import * as THREE from 'three';
+import { useMemo } from 'react';
+import { AdditiveBlending, Color, FrontSide } from 'three';
 
-type Props = {
+const ATMOSPHERE_SEGMENTS = 96;
+const FRESNEL_POWER = 4;
+
+// Normal and view direction are both in world space. The logdepthbuf chunks
+// keep the shader working with the renderer's logarithmic depth buffer.
+const vertexShader = /* glsl */ `
+  #include <common>
+  #include <logdepthbuf_pars_vertex>
+
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPosition;
+
+  void main() {
+    vWorldNormal = normalize(mat3(modelMatrix) * normal);
+    vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+    vWorldPosition = worldPosition.xyz;
+    gl_Position = projectionMatrix * viewMatrix * worldPosition;
+
+    #include <logdepthbuf_vertex>
+  }
+`;
+
+const fragmentShader = /* glsl */ `
+  #include <logdepthbuf_pars_fragment>
+
+  uniform vec3 glowColor;
+  uniform float intensity;
+  uniform float fresnelPower;
+
+  varying vec3 vWorldNormal;
+  varying vec3 vWorldPosition;
+
+  void main() {
+    #include <logdepthbuf_fragment>
+
+    vec3 viewDirection = normalize(cameraPosition - vWorldPosition);
+    float facing = clamp(dot(viewDirection, normalize(vWorldNormal)), 0.0, 1.0);
+    float fresnel = pow(1.0 - facing, fresnelPower);
+    gl_FragColor = vec4(glowColor, fresnel * intensity);
+  }
+`;
+
+interface Props {
   radius: number;
   color: string;
   scale: number;
   intensity?: number;
-};
+}
 
-const Atmosphere = ({ radius, color, scale, intensity = 1.0 }: Props) => {
-  const material = new THREE.ShaderMaterial({
-    uniforms: {
-      glowColor: { value: new THREE.Color(color) },
-      intensity: { value: intensity },
-    },
-    vertexShader: `
-      varying vec3 vNormal;
-      varying vec3 vWorldPosition;
-
-      void main() {
-        vNormal = normalize(normalMatrix * normal);
-        vec4 worldPosition = modelMatrix * vec4(position, 1.0);
-        vWorldPosition = worldPosition.xyz;
-        gl_Position = projectionMatrix * viewMatrix * worldPosition;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 glowColor;
-      uniform float intensity;
-
-      varying vec3 vNormal;
-      varying vec3 vWorldPosition;
-
-      void main() {
-        vec3 viewDir = normalize(cameraPosition - vWorldPosition);
-        float fresnel = pow(1.0 - dot(viewDir, vNormal), 4.0);
-        gl_FragColor = vec4(glowColor, fresnel * intensity);
-      }
-    `,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    side: THREE.FrontSide,
-  });
+const Atmosphere = ({ radius, color, scale, intensity = 1 }: Props) => {
+  const glowColor = useMemo(() => new Color(color), [color]);
 
   return (
     <mesh scale={scale}>
-      <sphereGeometry args={[radius, 96, 96]} />
-      <primitive object={material} attach="material" />
+      <sphereGeometry
+        args={[radius, ATMOSPHERE_SEGMENTS, ATMOSPHERE_SEGMENTS]}
+      />
+      {/* R3F merges `uniforms` on every render, so the values stay in sync. */}
+      <shaderMaterial
+        uniforms={{
+          glowColor: { value: glowColor },
+          intensity: { value: intensity },
+          fresnelPower: { value: FRESNEL_POWER },
+        }}
+        vertexShader={vertexShader}
+        fragmentShader={fragmentShader}
+        transparent
+        blending={AdditiveBlending}
+        depthWrite={false}
+        side={FrontSide}
+      />
     </mesh>
   );
 };

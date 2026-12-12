@@ -1,30 +1,29 @@
-import type { CelestialBodyInterface } from '../../types/celestialBody.type';
-import celestialObjects from '../../data/solarSystem.json';
-import CelestialBody from '../objects/Celestial/CelestialBody';
 import { useEffect } from 'react';
+import type { CelestialBodyData } from '../../types/celestialBody.type';
+import {
+  getChildBodies,
+  ROOT_BODIES,
+  SUN_ID,
+} from '../../data/celestialBodies';
 import { useCameraStore } from '../../store/useCameraStore';
-import { SUN_ID } from '../../consts/system';
+import CelestialBody from '../objects/Celestial/CelestialBody';
+
+/** Each body is nested in its parent's group, so moons follow their planet. */
+const renderBody = (body: CelestialBodyData) => (
+  <CelestialBody key={body.id} data={body}>
+    {getChildBodies(body.id).map(renderBody)}
+  </CelestialBody>
+);
 
 const SolarSystem = () => {
-  const childrenMap: Record<string, CelestialBodyInterface[]> = {};
+  const focusBody = useCameraStore((state) => state.focusBody);
 
-  (celestialObjects as CelestialBodyInterface[]).forEach((body) => {
-    const parentId = body.parentId ?? 'ROOT';
-    if (!childrenMap[parentId]) childrenMap[parentId] = [];
-    childrenMap[parentId].push(body);
-  });
-
-  const renderBody = (body: CelestialBodyInterface) => (
-    <CelestialBody key={body.id} data={body}>
-      {childrenMap[body.id]?.map(renderBody)}
-    </CelestialBody>
-  );
-
+  // Child effects run first, so every body is registered by now.
   useEffect(() => {
-    useCameraStore.getState().startOrbitById(SUN_ID);
-  }, []);
+    focusBody(SUN_ID);
+  }, [focusBody]);
 
-  return <>{childrenMap.ROOT?.map(renderBody)}</>;
+  return <>{ROOT_BODIES.map(renderBody)}</>;
 };
 
 export default SolarSystem;

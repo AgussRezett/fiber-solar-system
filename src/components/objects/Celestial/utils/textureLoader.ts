@@ -1,7 +1,10 @@
 import * as THREE from 'three';
-import { CELESTIAL_VISUALS, type CelestialVisualInterface } from '../../../../visuals/celestialVisuals';
+import {
+  CELESTIAL_VISUALS,
+  type CelestialVisual,
+} from '../../../../visuals/celestialVisuals';
 
-type TextureSet = {
+export type TextureSet = {
   map?: THREE.Texture;
   normalMap?: THREE.Texture;
   specularMap?: THREE.Texture;
@@ -19,20 +22,22 @@ class TextureLoaderService {
   // Suscribirse a cambios
   subscribe(listener: Listener) {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   }
 
   private notifyListeners(id: string, textures: TextureSet) {
-    this.listeners.forEach(listener => listener(id, textures));
+    this.listeners.forEach((listener) => listener(id, textures));
   }
 
   // Pre-cargar todas las texturas del sistema solar
   async preloadAllTextures() {
-    const promises = Object.entries(CELESTIAL_VISUALS).map(([id, visuals]) => 
+    const promises = Object.entries(CELESTIAL_VISUALS).map(([id, visuals]) =>
       this.loadTextures(id, visuals)
     );
     const results = await Promise.all(promises);
-    
+
     // Notificar a todos los listeners de todas las texturas cargadas
     Object.entries(CELESTIAL_VISUALS).forEach(([id]) => {
       const textures = this.cache.get(id);
@@ -40,12 +45,15 @@ class TextureLoaderService {
         this.notifyListeners(id, textures);
       }
     });
-    
+
     return results;
   }
 
   // Cargar texturas para un planeta específico
-  async loadTextures(id: string, visuals: CelestialVisualInterface): Promise<TextureSet> {
+  async loadTextures(
+    id: string,
+    visuals: CelestialVisual
+  ): Promise<TextureSet> {
     // Si ya está en caché, retornar inmediatamente
     if (this.cache.has(id)) {
       return this.cache.get(id)!;
@@ -70,13 +78,13 @@ class TextureLoaderService {
     }
   }
 
-  private async performLoad(visuals: CelestialVisualInterface): Promise<TextureSet> {
+  private async performLoad(visuals: CelestialVisual): Promise<TextureSet> {
     const textures: TextureSet = {};
     const promises: Promise<void>[] = [];
 
     if (visuals.map) {
       promises.push(
-        this.loader.loadAsync(visuals.map).then(tex => {
+        this.loader.loadAsync(visuals.map).then((tex) => {
           tex.colorSpace = THREE.SRGBColorSpace;
           tex.needsUpdate = true;
           textures.map = tex;
@@ -86,7 +94,7 @@ class TextureLoaderService {
 
     if (visuals.normalMap) {
       promises.push(
-        this.loader.loadAsync(visuals.normalMap).then(tex => {
+        this.loader.loadAsync(visuals.normalMap).then((tex) => {
           tex.needsUpdate = true;
           textures.normalMap = tex;
         })
@@ -95,7 +103,7 @@ class TextureLoaderService {
 
     if (visuals.specularMap) {
       promises.push(
-        this.loader.loadAsync(visuals.specularMap).then(tex => {
+        this.loader.loadAsync(visuals.specularMap).then((tex) => {
           tex.needsUpdate = true;
           textures.specularMap = tex;
         })
@@ -104,7 +112,7 @@ class TextureLoaderService {
 
     if (visuals.displacementMap) {
       promises.push(
-        this.loader.loadAsync(visuals.displacementMap).then(tex => {
+        this.loader.loadAsync(visuals.displacementMap).then((tex) => {
           tex.needsUpdate = true;
           textures.displacementMap = tex;
         })

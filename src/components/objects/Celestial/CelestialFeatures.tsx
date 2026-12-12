@@ -1,49 +1,46 @@
-import * as THREE from 'three';
+import type { RefObject } from 'react';
+import type { Group } from 'three';
+import type { CelestialFeaturesVisual } from '../../../visuals/celestialVisuals';
+import type { TextureSet } from './utils/textureLoader';
 import Clouds from './components/Clouds';
+import Atmosphere from './components/Atmosphere';
+import PlanetRings from './components/PlanetRings';
 
-type Props = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  features: any;
+interface Props {
+  features: CelestialFeaturesVisual;
   radius: number;
-  axialTilt: number;
-  cloudRef: React.RefObject<THREE.Group | null>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  textures: any;
+  cloudRef: RefObject<Group | null>;
+  /** Surface textures, reused to give relief to the clouds. */
+  textures: TextureSet;
   displacementScale: number;
-};
+}
 
+/** Optional layers of a body. Rendered inside its axial-tilt group. */
 const CelestialFeatures = ({
   features,
   radius,
-  axialTilt,
   cloudRef,
   textures,
   displacementScale,
-}: Props) => {
-  return (
-    <>
-      {/* {features?.rings && (
-        <group rotation={[0, 0, axialTilt]}>
-          <PlanetRings radius={radius} {...features.rings} />
-        </group>
-      )} */}
+}: Props) => (
+  <>
+    {features.rings && <PlanetRings radius={radius} {...features.rings} />}
 
-      {/* {features?.atmosphere && (
-        <Atmosphere radius={radius} {...features.atmosphere} />
-      )} */}
+    {features.atmosphere && (
+      <Atmosphere radius={radius} {...features.atmosphere} />
+    )}
 
-      {features?.clouds?.map && (
-        <Clouds
-          features={features}
-          radius={radius}
-          axialTilt={axialTilt}
-          cloudRef={cloudRef}
-          textures={textures}
-          displacementScale={displacementScale}
-        />
-      )}
-    </>
-  );
-};
+    {features.clouds && (
+      <Clouds
+        ref={cloudRef}
+        radius={radius}
+        clouds={features.clouds}
+        normalMap={textures.normalMap}
+        displacementMap={textures.displacementMap}
+        displacementScale={displacementScale}
+      />
+    )}
+  </>
+);
 
 export default CelestialFeatures;

@@ -3,7 +3,7 @@
   bottom: 24px;
   left: 24px;
   pointer-events: none;
-  z-index: 999999999;
+  z-index: var(--z-hud);
 
   color: rgba(220, 230, 245, 0.95);
   border-radius: 8px;
@@ -37,12 +37,12 @@
   font-family: 'Inter', system-ui, sans-serif;
 }
 
-section {
+.section {
   margin-bottom: 14px;
   transition: all 200ms ease-in-out;
 }
 
-section:last-child {
+.section:last-child {
   margin-bottom: 0px;
 }
 

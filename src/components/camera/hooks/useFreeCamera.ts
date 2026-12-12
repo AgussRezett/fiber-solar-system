@@ -1,165 +1,153 @@
 import { useEffect, useRef } from 'react';
-import { CAMERA_FREE_MODE } from '../../../types/cameraModes.type';
 import { useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
-import { BASE_MOVE_SPEED } from '../consts/camera.constants';
+import { MathUtils, Vector3 } from 'three';
+import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
+import { WHEEL_SPEED_STEP } from '../consts/camera.constants';
 
+interface DragState {
+  x: number;
+  y: number;
+  /** True once the pointer moved past the drag threshold. */
+  active: boolean;
+}
+
+const isFreeMode = () => useCameraStore.getState().mode === CAMERA_MODE.FREE;
+const getSettings = () => useCameraSettingsStore.getState();
+
+const moveDirection = new Vector3();
+
+/**
+ * Fly camera: drag to look around (pointer lock), WASD / Space / Ctrl to move,
+ * Shift to boost, wheel while dragging to change speed. Escape enters this mode.
+ *
+ * Listeners are bound once and read the stores at event time, so they never
+ * hold stale values and never need to be re-bound.
+ */
 export const useFreeCamera = () => {
-  const { camera, gl } = useThree();
-  const keys = useRef<Record<string, boolean>>({});
+  const camera = useThree((state) => state.camera);
+  const domElement = useThree((state) => state.gl.domElement);
 
-  const isDragging = useRef(false);
+  const pressedKeys = useRef(new Set<string>());
+  const drag = useRef<DragState | null>(null);
+  const look = useRef({ yaw: 0, pitch: 0 });
+  const moveSpeed = useRef(getSettings().baseMoveSpeed);
 
-  const yaw = useRef(0);
-  const pitch = useRef(0);
-  const moveSpeed = useRef(BASE_MOVE_SPEED);
-
-  const dragStart = useRef<{ x: number; y: number } | null>(null);
-  const hasDragged = useRef(false);
-
-  const { cameraMode, setCameraMode } = useCameraStore();
-  const {
-    baseMoveSpeed,
-    fastMultiplier,
-    sensitivity,
-    maxPitch,
-    minSpeed,
-    maxSpeed,
-    dragThreshold,
-  } = useCameraSettingsStore();
+  useEffect(
+    () =>
+      useCameraSettingsStore.subscribe((settings, previous) => {
+        if (settings.baseMoveSpeed !== previous.baseMoveSpeed) {
+          moveSpeed.current = settings.baseMoveSpeed;
+        }
+      }),
+    []
+  );
 
   useEffect(() => {
-    moveSpeed.current = baseMoveSpeed;
-  }, [baseMoveSpeed]);
+    const keys = pressedKeys.current;
+    const isPointerLocked = () => document.pointerLockElement === domElement;
 
-  // ───────────── Keyboard ─────────────
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      keys.current[e.code] = true;
-      if (e.code === 'Escape') setCameraMode(CAMERA_FREE_MODE);
+    const onKeyDown = (event: KeyboardEvent) => {
+      keys.add(event.code);
+      if (event.code === 'Escape') useCameraStore.getState().enterFreeMode();
     };
+    const onKeyUp = (event: KeyboardEvent) => keys.delete(event.code);
+    const onBlur = () => keys.clear();
 
-    const up = (e: KeyboardEvent) => {
-      keys.current[e.code] = false;
-    };
+    const onMouseDown = (event: MouseEvent) => {
+      if (!isFreeMode() || event.button !== 0) return;
 
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-    return () => {
-      window.removeEventListener('keydown', down);
-      window.removeEventListener('keyup', up);
-    };
-  }, [setCameraMode, fastMultiplier]);
-
-  // ───────────── Pointer drag ─────────────
-  useEffect(() => {
-    const dom = gl.domElement;
-
-    const onMouseDown = (e: MouseEvent) => {
-      if (cameraMode !== CAMERA_FREE_MODE) return;
-      if (e.button !== 0) return;
-
-      dragStart.current = { x: e.clientX, y: e.clientY };
-      hasDragged.current = false;
-
-      yaw.current = camera.rotation.y;
-      pitch.current = camera.rotation.x;
+      drag.current = { x: event.clientX, y: event.clientY, active: false };
+      // Read yaw/pitch in the same order they are written, or the view jumps.
+      camera.rotation.reorder('YXZ');
+      look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
     };
 
     const onMouseUp = () => {
-      isDragging.current = false;
-      dragStart.current = null;
-
-      if (document.pointerLockElement === gl.domElement) {
-        document.exitPointerLock();
-      }
+      drag.current = null;
+      if (isPointerLocked()) document.exitPointerLock();
     };
 
-    dom.addEventListener('mousedown', onMouseDown);
-    dom.addEventListener('click', onMouseDown);
-    window.addEventListener('mouseup', onMouseUp);
-    window.addEventListener('click', onMouseUp);
+    const onMouseMove = (event: MouseEvent) => {
+      const state = drag.current;
+      if (!state || !isFreeMode()) return;
 
-    return () => {
-      dom.removeEventListener('mousedown', onMouseDown);
-      window.removeEventListener('mouseup', onMouseUp);
-    };
-  }, [cameraMode, camera, gl.domElement]);
+      const { sensitivity, maxPitch, dragThreshold } = getSettings();
+      const locked = isPointerLocked();
+      const dx = locked ? event.movementX : event.clientX - state.x;
+      const dy = locked ? event.movementY : event.clientY - state.y;
 
-  // ───────────── Mouse look ─────────────
-  useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => {
-      if (cameraMode !== CAMERA_FREE_MODE) return;
-      if (!dragStart.current) return;
-
-      const dx =
-        document.pointerLockElement === gl.domElement
-          ? e.movementX
-          : e.clientX - dragStart.current.x;
-
-      const dy =
-        document.pointerLockElement === gl.domElement
-          ? e.movementY
-          : e.clientY - dragStart.current.y;
-
-      if (!isDragging.current) {
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < dragThreshold) return;
-
-        isDragging.current = true;
-        gl.domElement.requestPointerLock();
+      if (!state.active) {
+        if (Math.hypot(dx, dy) < dragThreshold) return;
+        state.active = true;
+        domElement.requestPointerLock();
       }
 
-      yaw.current -= dx * sensitivity;
-      pitch.current -= dy * sensitivity;
-      pitch.current = Math.max(-maxPitch, Math.min(maxPitch, pitch.current));
+      look.current.yaw -= dx * sensitivity;
+      look.current.pitch = MathUtils.clamp(
+        look.current.pitch - dy * sensitivity,
+        -maxPitch,
+        maxPitch
+      );
 
       camera.rotation.order = 'YXZ';
-      camera.rotation.y = yaw.current;
-      camera.rotation.x = pitch.current;
+      camera.rotation.y = look.current.yaw;
+      camera.rotation.x = look.current.pitch;
 
-      dragStart.current = { x: e.clientX, y: e.clientY };
+      state.x = event.clientX;
+      state.y = event.clientY;
     };
 
-    window.addEventListener('mousemove', onMouseMove);
-    return () => window.removeEventListener('mousemove', onMouseMove);
-  }, [cameraMode, camera, gl.domElement, sensitivity, maxPitch, dragThreshold]);
+    const onWheel = (event: WheelEvent) => {
+      if (!isFreeMode() || !drag.current?.active) return;
 
-  // ───────────── Scroll → velocidad ─────────────
-  useEffect(() => {
-    const onWheel = (e: WheelEvent) => {
-      if (cameraMode !== CAMERA_FREE_MODE) return;
-      if (!isDragging.current) return;
-
-      moveSpeed.current += e.deltaY * -0.1;
-      moveSpeed.current = Math.max(
+      const { minSpeed, maxSpeed } = getSettings();
+      moveSpeed.current = MathUtils.clamp(
+        moveSpeed.current - event.deltaY * WHEEL_SPEED_STEP,
         minSpeed,
-        Math.min(maxSpeed, moveSpeed.current)
+        maxSpeed
       );
     };
 
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    domElement.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('wheel', onWheel, { passive: true });
-    return () => window.removeEventListener('wheel', onWheel);
-  }, [cameraMode, minSpeed, maxSpeed]);
 
-  // ───────────── Movement (FREE) ─────────────
-  useFrame((_, delta) => {
-    if (cameraMode !== CAMERA_FREE_MODE) return;
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      domElement.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('wheel', onWheel);
+    };
+  }, [camera, domElement]);
 
-    const speed =
-      moveSpeed.current * (keys.current.ShiftLeft ? fastMultiplier : 1) * delta;
+  useFrame((state, delta) => {
+    if (!isFreeMode()) return;
 
-    const dir = new THREE.Vector3(
-      (keys.current.KeyD ? 1 : 0) - (keys.current.KeyA ? 1 : 0),
-      (keys.current.Space ? 1 : 0) - (keys.current.ControlLeft ? 1 : 0),
-      (keys.current.KeyS ? 1 : 0) - (keys.current.KeyW ? 1 : 0)
+    const keys = pressedKeys.current;
+    const axis = (positive: string, negative: string) =>
+      (keys.has(positive) ? 1 : 0) - (keys.has(negative) ? 1 : 0);
+
+    moveDirection.set(
+      axis('KeyD', 'KeyA'),
+      axis('Space', 'ControlLeft'),
+      axis('KeyS', 'KeyW')
     );
+    if (moveDirection.lengthSq() === 0) return;
 
-    if (dir.lengthSq() === 0) return;
-
-    dir.normalize().applyQuaternion(camera.quaternion);
-    camera.position.addScaledVector(dir, speed);
+    const boost = keys.has('ShiftLeft') ? getSettings().fastMultiplier : 1;
+    moveDirection.normalize().applyQuaternion(state.camera.quaternion);
+    state.camera.position.addScaledVector(
+      moveDirection,
+      moveSpeed.current * boost * delta
+    );
   });
 };

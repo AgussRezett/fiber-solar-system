@@ -1,4 +1,7 @@
-export type CameraMode = 'FREE' | 'ORBIT' | 'CAMERA_TRANSITION_MODE';
-export const CAMERA_FREE_MODE = 'FREE';
-export const CAMERA_ORBIT_MODE = 'ORBIT';
-export const CAMERA_TRANSITION_MODE = 'CAMERA_TRANSITION_MODE';
+export const CAMERA_MODE = {
+  FREE: 'FREE',
+  ORBIT: 'ORBIT',
+  TRANSITION: 'TRANSITION',
+} as const;
+
+export type CameraMode = (typeof CAMERA_MODE)[keyof typeof CAMERA_MODE];

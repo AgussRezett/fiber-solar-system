@@ -1,104 +1,108 @@
-import { useFrame, useThree } from '@react-three/fiber';
-import * as THREE from 'three';
-import {
-  CAMERA_ORBIT_MODE,
-  CAMERA_TRANSITION_MODE,
-} from '../../../types/cameraModes.type';
 import { useEffect, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import {
+  MathUtils,
+  Matrix4,
+  PerspectiveCamera,
+  Quaternion,
+  Vector3,
+  type Camera,
+} from 'three';
+import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
+import { getRegisteredBody } from '../../../store/bodyRegistry';
+import { BODY_SCREEN_FRACTION } from '../consts/camera.constants';
 
-export const useCameraTransition = (
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  controlsRef: any
-) => {
-  const { camera } = useThree();
-  const { cameraMode, focusTarget, setCameraMode } = useCameraStore();
-  const { transitionSpeed } = useCameraSettingsStore();
+interface Transition {
+  startPosition: Vector3;
+  startQuaternion: Quaternion;
+  /** Unit vector from the target to the final camera position. */
+  direction: Vector3;
+  distance: number;
+}
 
-  const startOrbitTransition = (target: THREE.Object3D) => {
-    const targetPos = new THREE.Vector3();
-    target.getWorldPosition(targetPos);
+const targetPosition = new Vector3();
+const endPosition = new Vector3();
+const endQuaternion = new Quaternion();
+const lookAtMatrix = new Matrix4();
 
-    // tamaño del cuerpo
-    const box = new THREE.Box3().setFromObject(target);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const radius = Math.max(size.x, size.y, size.z) * 0.5;
+/** Distance at which a sphere of `radius` fills BODY_SCREEN_FRACTION of the view. */
+const getFramingDistance = (radius: number, camera: Camera) => {
+  const fov = camera instanceof PerspectiveCamera ? camera.fov : 50;
+  const halfFovTan = Math.tan(MathUtils.degToRad(fov) / 2);
+  return radius / halfFovTan / BODY_SCREEN_FRACTION;
+};
 
-    const computeOrbitDistance = (r: number) => {
-      const MIN = 6;
-      const SCALE = 24;
-      return MIN + Math.log(r + 1) * SCALE;
-    };
+/** Caps the step after a long frame (background tab, slow device) so the
+ * transition is still visible instead of finishing in a single jump. */
+const MAX_FRAME_DELTA = 1 / 30;
 
-    const distance = computeOrbitDistance(radius);
+const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
-    // dirección actual cámara → planeta
-    const direction = new THREE.Vector3()
-      .subVectors(camera.position, targetPos)
-      .normalize();
+export const useCameraTransition = () => {
+  const camera = useThree((state) => state.camera);
+  const mode = useCameraStore((state) => state.mode);
+  const focusTargetId = useCameraStore((state) => state.focusTargetId);
+  const setMode = useCameraStore((state) => state.setMode);
+  const transitionSpeed = useCameraSettingsStore(
+    (state) => state.transitionSpeed
+  );
 
-    if (direction.lengthSq() === 0) direction.set(0, 0, 1);
-
-    const endPos = targetPos.clone().add(direction.multiplyScalar(distance));
-
-    const dummyCam = camera.clone();
-    dummyCam.position.copy(endPos);
-    dummyCam.lookAt(targetPos);
-
-    transition.current = {
-      startPos: camera.position.clone(),
-      endPos,
-      startQuat: camera.quaternion.clone(),
-      endQuat: dummyCam.quaternion.clone(),
-      progress: 0,
-    };
-
-    setCameraMode(CAMERA_TRANSITION_MODE);
-  };
+  const transitionRef = useRef<Transition | null>(null);
+  const progressRef = useRef(0);
 
   useEffect(() => {
-    if (cameraMode !== CAMERA_TRANSITION_MODE) return;
-    if (!focusTarget) return;
+    const target = getRegisteredBody(focusTargetId);
+    if (mode !== CAMERA_MODE.TRANSITION || !target) return;
 
-    startOrbitTransition(focusTarget);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cameraMode, focusTarget, transitionSpeed]);
+    target.object.getWorldPosition(targetPosition);
+    const direction = camera.position.clone().sub(targetPosition).normalize();
+    if (direction.lengthSq() === 0) direction.set(0, 0, 1);
 
-  // ───────────── Movement (TRANSITION) ─────────────
-  const transition = useRef<{
-    startPos: THREE.Vector3;
-    endPos: THREE.Vector3;
-    startQuat: THREE.Quaternion;
-    endQuat: THREE.Quaternion;
-    progress: number;
-  } | null>(null);
+    transitionRef.current = {
+      startPosition: camera.position.clone(),
+      startQuaternion: camera.quaternion.clone(),
+      direction,
+      distance: getFramingDistance(target.radius, camera),
+    };
+    progressRef.current = 0;
+  }, [mode, focusTargetId, camera]);
 
-  useFrame((_, delta) => {
-    if (cameraMode !== CAMERA_TRANSITION_MODE) return;
-    if (!transition.current) return;
+  useFrame((state, delta) => {
+    const transition = transitionRef.current;
+    const target = getRegisteredBody(focusTargetId);
+    if (mode !== CAMERA_MODE.TRANSITION || !transition || !target) return;
 
-    const t = transition.current;
+    const progress = Math.min(
+      progressRef.current + Math.min(delta, MAX_FRAME_DELTA) * transitionSpeed,
+      1
+    );
+    progressRef.current = progress;
+    const eased = smoothstep(progress);
 
-    t.progress = Math.min(t.progress + delta * transitionSpeed, 1);
+    // The end pose is recomputed every frame so a moving target is tracked.
+    target.object.getWorldPosition(targetPosition);
+    endPosition
+      .copy(targetPosition)
+      .addScaledVector(transition.direction, transition.distance);
+    lookAtMatrix.lookAt(endPosition, targetPosition, state.camera.up);
+    endQuaternion.setFromRotationMatrix(lookAtMatrix);
 
-    const eased = t.progress * t.progress * (3 - 2 * t.progress); // smoothstep
+    state.camera.position.lerpVectors(
+      transition.startPosition,
+      endPosition,
+      eased
+    );
+    state.camera.quaternion.slerpQuaternions(
+      transition.startQuaternion,
+      endQuaternion,
+      eased
+    );
 
-    camera.position.lerpVectors(t.startPos, t.endPos, eased);
-    camera.quaternion.slerpQuaternions(t.startQuat, t.endQuat, eased);
-
-    if (t.progress === 1) {
-      transition.current = null;
-
-      if (focusTarget && controlsRef.current) {
-        const worldPos = new THREE.Vector3();
-        focusTarget.getWorldPosition(worldPos);
-        controlsRef.current.target.copy(worldPos);
-        controlsRef.current.update();
-      }
-
-      setCameraMode(CAMERA_ORBIT_MODE);
+    if (progress === 1) {
+      transitionRef.current = null;
+      setMode(CAMERA_MODE.ORBIT);
     }
   });
 };

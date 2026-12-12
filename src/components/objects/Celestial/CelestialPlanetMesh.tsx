@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { Group, Mesh } from 'three';
 import type { CelestialVisual } from '../../../visuals/celestialVisuals';
+import type { TextureDetail } from '../../../loading/textureLod';
 import { usePlanetTextures } from './hooks/usePlanetTexture';
 import { useCelestialHover } from './hooks/useCelestialHover';
 import { useCelestialMotion } from './hooks/useCelestialMotion';
@@ -15,6 +16,7 @@ interface Props {
   radius: number;
   axialTilt: number;
   rotationPeriodHours: number;
+  textureDetail: TextureDetail;
   onTap: () => void;
 }
 
@@ -31,13 +33,16 @@ const CelestialPlanetMesh = ({
   radius,
   axialTilt,
   rotationPeriodHours,
+  textureDetail,
   onTap,
 }: Props) => {
   const meshRef = useRef<Mesh>(null);
   const cloudRef = useRef<Group>(null);
 
-  // Suspends until ready, so the material is compiled once, with its maps.
-  const textures = usePlanetTextures(visuals);
+  // Suspends until the low level is ready, so the material is compiled once,
+  // with its maps. Both levels have the same maps: swapping them never
+  // recompiles the shader.
+  const textures = usePlanetTextures(visuals, textureDetail);
   const hover = useCelestialHover(
     meshRef,
     visuals.shininess ?? DEFAULT_SHININESS
@@ -86,6 +91,7 @@ const CelestialPlanetMesh = ({
           radius={radius}
           cloudRef={cloudRef}
           textures={textures}
+          textureDetail={textureDetail}
           displacementScale={visuals.displacementScale ?? 0}
         />
       )}

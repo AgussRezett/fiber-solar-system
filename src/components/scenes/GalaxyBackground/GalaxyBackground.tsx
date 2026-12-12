@@ -4,6 +4,7 @@ import { BackSide, type Mesh } from 'three';
 import { GALAXY_RADIUS_UNITS } from '../../../consts/scales';
 import { SKY_TEXTURE } from '../../../visuals/skyVisuals';
 import { useTextureAsset } from '../../../loading/useTextureAsset';
+import { getBestDetailUrl } from '../../../loading/textureLod';
 
 const GALAXY_SEGMENTS = 64;
 
@@ -12,7 +13,7 @@ const GALAXY_SEGMENTS = 64;
  * depth and is drawn first, so everything else always lands in front of it.
  */
 const GalaxyBackground = () => {
-  const texture = useTextureAsset(SKY_TEXTURE);
+  const texture = useTextureAsset(getBestDetailUrl(SKY_TEXTURE));
   const galaxyRef = useRef<Mesh>(null);
 
   useFrame(({ camera }) => {

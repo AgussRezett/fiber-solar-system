@@ -23,6 +23,11 @@ export const MIN_ORBIT_DISTANCE_IN_RADII = 1.2;
 export const TRANSITION_SPEED = 1.5;
 /** Fraction of the viewport height the body occupies when arriving. */
 export const BODY_SCREEN_FRACTION = 0.4;
+/**
+ * Largest Sun–body–camera angle on arrival (rad). 0 would show a full, flat
+ * disc; 45° keeps a sliver of terminator, which shows the relief.
+ */
+export const MAX_ARRIVAL_PHASE_ANGLE = Math.PI / 4;
 
 /** Runs before drei's controls update (-1) so the target is already up to date. */
 export const ORBIT_FOLLOW_FRAME_PRIORITY = -2;

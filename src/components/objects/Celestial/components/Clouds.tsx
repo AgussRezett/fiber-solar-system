@@ -1,7 +1,14 @@
 import type { Ref } from 'react';
-import { DoubleSide, Vector2, type Group, type Texture } from 'three';
+import {
+  DoubleSide,
+  SRGBColorSpace,
+  Vector2,
+  type Group,
+  type Texture,
+} from 'three';
 import type { CloudsVisual } from '../../../../visuals/celestialVisuals';
-import { useTextureAsset } from '../../../../loading/useTextureAsset';
+import { useLodTexture } from '../../../../loading/useLodTexture';
+import type { TextureDetail } from '../../../../loading/textureLod';
 
 const CLOUD_SEGMENTS = 96;
 const DEFAULT_CLOUD_SCALE = 1.01;
@@ -14,6 +21,7 @@ interface Props {
   ref?: Ref<Group>;
   radius: number;
   clouds: CloudsVisual;
+  textureDetail: TextureDetail;
   normalMap: Texture | null;
   displacementMap: Texture | null;
   displacementScale: number;
@@ -23,11 +31,12 @@ const Clouds = ({
   ref,
   radius,
   clouds,
+  textureDetail,
   normalMap,
   displacementMap,
   displacementScale,
 }: Props) => {
-  const cloudTexture = useTextureAsset(clouds.map);
+  const cloudTexture = useLodTexture(clouds.map, textureDetail, SRGBColorSpace);
   if (!cloudTexture) return null;
 
   return (

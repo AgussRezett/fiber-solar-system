@@ -1,1 +1,1 @@
-export const SKY_TEXTURE = '/assets/stars_milky_way.jpg';
+export const SKY_TEXTURE = 'stars_milky_way.jpg';

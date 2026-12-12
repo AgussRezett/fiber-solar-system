@@ -6,28 +6,35 @@ Hecho con React, Three.js y React Three Fiber.
 
 ## Scripts
 
-| Comando             | Qué hace                                   |
-| ------------------- | ------------------------------------------ |
-| `npm run dev`       | Servidor de desarrollo (Vite)              |
-| `npm run build`     | Chequeo de tipos + build de producción     |
-| `npm run typecheck` | Solo chequeo de tipos                      |
-| `npm run lint`      | ESLint (incluye las reglas de React Hooks) |
-| `npm run format`    | Formatea con Prettier                      |
+| Comando             | Qué hace                                    |
+| ------------------- | ------------------------------------------- |
+| `npm run dev`       | Servidor de desarrollo (Vite)               |
+| `npm run build`     | Chequeo de tipos + build de producción      |
+| `npm run typecheck` | Solo chequeo de tipos                       |
+| `npm run lint`      | ESLint (incluye las reglas de React Hooks)  |
+| `npm run format`    | Formatea con Prettier                       |
+| `npm run textures`  | Regenera los niveles de detalle de texturas |
 
 ## Controles
 
 - **Órbita** (modo por defecto): arrastrar para rotar, rueda para zoom.
-  Clic o tap en un planeta o en su etiqueta para viajar hasta él.
+  Clic o tap en un cuerpo o en su marcador para viajar hasta él (la cámara
+  llega siempre por el lado iluminado por el Sol). Las lunas tienen un
+  marcador más chico, que aparece cuando su órbita se distingue en pantalla.
 - **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` para moverse,
   `Space` / `Ctrl` para subir o bajar, `Shift` para acelerar.
 
 ## Cómo está organizado
 
 ```
+assets-src/
+  textures/       Texturas originales (no se publican, ver "Texturas")
+scripts/          generate-texture-lods.mjs
 src/
   data/           Datos físicos reales (solarSystem.json) y su acceso tipado
   visuals/        Configuración visual por cuerpo: texturas, nubes, anillos...
   consts/         Escala de la escena (km → unidades)
+  loading/        Descarga, caché, niveles de detalle y subida a GPU de texturas
   store/          Estado global (zustand) y registro de objetos de la escena
   types/          Tipos compartidos
   components/
@@ -63,3 +70,21 @@ esfera del cielo), así que la escena se apoya en:
 
 Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.
+
+### Texturas
+
+Las texturas se referencian por id (su ruta dentro de `assets-src/textures`).
+`npm run textures` genera dos niveles de detalle en `public/assets/textures` y
+el manifiesto `src/loading/textureLods.generated.json`:
+
+- **low** (≤ 1024 px): se descarga al iniciar. Todas juntas pesan ~1,5 MB.
+- **high** (≤ 4096 px): se descarga recién cuando un cuerpo ocupa más de
+  ~200 px en pantalla, se sube a la GPU de a una por frame y se libera
+  (GPU y memoria) cuando volvés a alejarte.
+
+Los dos niveles tienen los mismos mapas, así que cambiar de uno a otro nunca
+recompila shaders. El cielo usa siempre el nivel high (4K), reducido con
+max-pooling para que las estrellas de 1 px no desaparezcan.
+
+Para agregar o cambiar una textura: ponela en `assets-src/textures`,
+referenciala en `visuals/` y corré `npm run textures`.

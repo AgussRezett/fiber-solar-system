@@ -1,9 +1,13 @@
 import { useFrame } from '@react-three/fiber';
 import { MathUtils, Vector3, type Camera } from 'three';
 import { useCameraStore } from '../../../../store/useCameraStore';
-import { getRegisteredBodies } from '../../../../store/bodyRegistry';
+import {
+  getRegisteredBodies,
+  getRegisteredBody,
+} from '../../../../store/bodyRegistry';
 import {
   getApparentSizePx,
+  getOrbitOpacityForSize,
   getOverlayOpacityForSize,
 } from '../utils/apparentSize';
 import {
@@ -13,8 +17,7 @@ import {
 import { getLabels, type LabelEntry } from './labelRegistry';
 
 // Footprint of a label around its anchor, in px (see PlanetLabel.module.css):
-// a 20 px ring centred on the body and the name 4 px below it.
-const RING_SIZE_PX = 20;
+// the marker ring centred on the body and the name 4 px below it.
 const TEXT_GAP_PX = 4;
 const TEXT_HEIGHT_PX = 14;
 /** Extra space kept between two labels. */
@@ -52,7 +55,29 @@ interface Candidate {
 }
 
 const worldPosition = new Vector3();
+const parentPosition = new Vector3();
 const projected = new Vector3();
+
+/** 0..1 visibility of a label from the size of its orbit on screen. */
+const getOrbitVisibility = (
+  entry: LabelEntry,
+  camera: Camera,
+  viewportHeight: number
+) => {
+  if (!entry.orbit) return 1;
+  const parent = getRegisteredBody(entry.orbit.parentId);
+  if (!parent) return 1;
+
+  parent.object.getWorldPosition(parentPosition);
+  return getOrbitOpacityForSize(
+    getApparentSizePx(
+      entry.orbit.diameter,
+      camera.position.distanceTo(parentPosition),
+      camera,
+      viewportHeight
+    )
+  );
+};
 
 /** Projects a world position to px. Returns false if it is behind the camera. */
 const projectToScreen = (
@@ -79,14 +104,15 @@ const getTextWidth = ({ entry, textElement }: Candidate) => {
 
 const getLabelRect = (candidate: Candidate): ScreenRect => {
   const textWidth = getTextWidth(candidate);
-  const halfWidth = Math.max(RING_SIZE_PX, textWidth) / 2 + LABEL_PADDING_PX;
+  const ringSize = candidate.entry.markerSizePx;
+  const halfWidth = Math.max(ringSize, textWidth) / 2 + LABEL_PADDING_PX;
   return {
     left: candidate.x - halfWidth,
     right: candidate.x + halfWidth,
-    top: candidate.y - RING_SIZE_PX / 2 - LABEL_PADDING_PX,
+    top: candidate.y - ringSize / 2 - LABEL_PADDING_PX,
     bottom:
       candidate.y +
-      RING_SIZE_PX / 2 +
+      ringSize / 2 +
       TEXT_GAP_PX +
       TEXT_HEIGHT_PX +
       LABEL_PADDING_PX,
@@ -119,8 +145,9 @@ const applyOpacity = (
  * Decides every frame which body labels are shown, the way NASA Eyes does:
  * labels are placed by priority (focused body first, then the biggest
  * bodies), and a label is hidden when it would overlap one already placed,
- * when its body is behind a closer body, or when its body is big enough on
- * screen to not need it. Changes fade smoothly.
+ * when its body is behind a closer body, when its body is big enough on
+ * screen to not need it, or when its orbit is too small to tell it apart from
+ * its parent (moons seen from afar). Changes fade smoothly.
  */
 const LabelLayoutSystem = () => {
   useFrame(({ camera, size }, delta) => {
@@ -168,9 +195,10 @@ const LabelLayoutSystem = () => {
         ...point,
         distance,
         onScreen,
-        sizeOpacity: getOverlayOpacityForSize(
-          getApparentSizePx(entry.bodyRadius * 2, distance, camera, height)
-        ),
+        sizeOpacity:
+          getOverlayOpacityForSize(
+            getApparentSizePx(entry.bodyRadius * 2, distance, camera, height)
+          ) * getOrbitVisibility(entry, camera, height),
       });
     }
 

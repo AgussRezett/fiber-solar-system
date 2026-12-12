@@ -8,6 +8,13 @@ import styles from './PlanetLabel.module.css';
 
 const WRAPPER_STYLE = { pointerEvents: 'none', userSelect: 'none' } as const;
 
+/**
+ * Major: stars and planets. Minor: moons, with a smaller marker so they read
+ * as secondary next to their planet. Sizes match PlanetLabel.module.css.
+ */
+export type LabelVariant = 'major' | 'minor';
+const MARKER_SIZE_PX: Record<LabelVariant, number> = { major: 20, minor: 12 };
+
 interface Props {
   bodyId: string;
   name: string;
@@ -16,6 +23,9 @@ interface Props {
   bodyRadius: number;
   /** Higher wins when labels overlap. */
   priority: number;
+  variant?: LabelVariant;
+  /** Orbit of the body: the label waits until it opens up on screen. */
+  orbit?: { parentId: string; diameter: number };
   onTap: () => void;
 }
 
@@ -29,6 +39,8 @@ const PlanetLabel = ({
   color,
   bodyRadius,
   priority,
+  variant = 'major',
+  orbit,
   onTap,
 }: Props) => {
   const anchorRef = useRef<Group>(null);
@@ -40,6 +52,10 @@ const PlanetLabel = ({
   // mid-commit ("synchronously unmount a root" error), so wait for it.
   const eventsConnected = useThree((state) => state.events.connected != null);
 
+  const markerSizePx = MARKER_SIZE_PX[variant];
+  const orbitParentId = orbit?.parentId;
+  const orbitDiameter = orbit?.diameter;
+
   useEffect(
     () =>
       registerLabel({
@@ -48,11 +64,16 @@ const PlanetLabel = ({
         elementRef: labelRef,
         textRef,
         bodyRadius,
+        markerSizePx,
+        orbit:
+          orbitParentId !== undefined && orbitDiameter !== undefined
+            ? { parentId: orbitParentId, diameter: orbitDiameter }
+            : undefined,
         priority,
         opacity: 0,
         textWidth: 0,
       }),
-    [bodyId, bodyRadius, priority]
+    [bodyId, bodyRadius, markerSizePx, orbitParentId, orbitDiameter, priority]
   );
 
   if (!eventsConnected) return null;
@@ -68,7 +89,7 @@ const PlanetLabel = ({
       <Html center style={WRAPPER_STYLE}>
         <div
           ref={labelRef}
-          className={styles.labelContainer}
+          className={`${styles.labelContainer} ${styles[variant]}`}
           style={{ opacity: 0, pointerEvents: 'none' }}
           title={`Navegar a ${name}`}
           {...tap}

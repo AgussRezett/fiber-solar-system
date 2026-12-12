@@ -6,10 +6,10 @@ import App from './App';
 import CameraHud from './components/hud/CameraHud/CameraHud';
 import LoadingScreen from './components/scenes/LoadingScreen/LoadingScreen';
 import { textureCache } from './loading/textureCache';
-import { getSceneTextureUrls } from './loading/textureManifest';
+import { getStartupTextureUrls } from './loading/textureManifest';
 
 // Start every download before React even renders.
-textureCache.preload(getSceneTextureUrls());
+textureCache.preload(getStartupTextureUrls());
 
 /**
  * Real scale (1 unit = 1,000 km): near/far span 13 orders of magnitude, from

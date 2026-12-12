@@ -1,9 +1,10 @@
 import { CELESTIAL_VISUALS } from '../visuals/celestialVisuals';
 import { SKY_TEXTURE } from '../visuals/skyVisuals';
+import { getBestDetailUrl, getLowDetailUrl } from './textureLod';
 
-/** Every texture the scene needs, so the download can start right away. */
-export const getSceneTextureUrls = () => {
-  const urls = new Set<string>([SKY_TEXTURE]);
+/** Every texture id used by the bodies. */
+const getBodyTextureIds = () => {
+  const ids = new Set<string>();
 
   for (const visual of Object.values(CELESTIAL_VISUALS)) {
     const { features } = visual;
@@ -15,8 +16,18 @@ export const getSceneTextureUrls = () => {
       features?.clouds?.map,
       features?.rings?.colorMap,
       features?.rings?.alphaMap,
-    ].forEach((url) => url && urls.add(url));
+    ].forEach((id) => id && ids.add(id));
   }
 
-  return [...urls];
+  return ids;
 };
+
+/**
+ * What the scene needs before it is shown, so the download can start right
+ * away: the low level of every body texture, and the sky at its best level
+ * (it covers the whole screen at all times).
+ */
+export const getStartupTextureUrls = () => [
+  getBestDetailUrl(SKY_TEXTURE),
+  ...[...getBodyTextureIds()].map(getLowDetailUrl),
+];

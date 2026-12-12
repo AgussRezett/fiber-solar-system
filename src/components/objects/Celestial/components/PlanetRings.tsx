@@ -1,12 +1,14 @@
 import { useEffect, useMemo } from 'react';
-import { DoubleSide, RingGeometry } from 'three';
-import { useTextureAsset } from '../../../../loading/useTextureAsset';
+import { DoubleSide, NoColorSpace, RingGeometry, SRGBColorSpace } from 'three';
+import { useLodTexture } from '../../../../loading/useLodTexture';
+import type { TextureDetail } from '../../../../loading/textureLod';
 
 const RING_SEGMENTS = 256;
 const ALPHA_TEST = 0.05;
 
 interface Props {
   radius: number;
+  textureDetail: TextureDetail;
   innerRadiusMultiplier: number;
   outerRadiusMultiplier: number;
   colorMap: string;
@@ -35,14 +37,15 @@ const createRadialRingGeometry = (innerRadius: number, outerRadius: number) => {
 /** Must be rendered inside the axial-tilt group: it lies on the equator. */
 const PlanetRings = ({
   radius,
+  textureDetail,
   innerRadiusMultiplier,
   outerRadiusMultiplier,
   colorMap,
   alphaMap,
   opacity = 1,
 }: Props) => {
-  const map = useTextureAsset(colorMap);
-  const alpha = useTextureAsset(alphaMap);
+  const map = useLodTexture(colorMap, textureDetail, SRGBColorSpace);
+  const alpha = useLodTexture(alphaMap, textureDetail, NoColorSpace);
 
   const geometry = useMemo(
     () =>

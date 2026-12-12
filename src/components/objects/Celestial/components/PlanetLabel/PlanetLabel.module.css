@@ -1,38 +1,46 @@
+/* Marker sizes must match MARKER_SIZE_PX in PlanetLabel.tsx. */
+.major {
+  --marker-size: 20px;
+  --label-font-size: 10px;
+  --label-opacity: 0.85;
+}
+
+.minor {
+  --marker-size: 12px;
+  --label-font-size: 9px;
+  --label-opacity: 0.7;
+}
+
 .labelContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0;
-  white-space: nowrap;
   position: relative;
-  width: auto;
-  min-width: 20px;
-  min-height: 20px;
+  width: var(--marker-size);
+  height: var(--marker-size);
+  white-space: nowrap;
 }
 
 .orientationCircle {
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px;
-  min-height: 20px;
-  max-width: 20px;
-  max-height: 20px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--marker-size);
+  height: var(--marker-size);
+  box-sizing: border-box;
   border: 2px solid;
+  border-radius: 50%;
   background: transparent;
   box-shadow:
     0 0 8px currentColor,
     0 0 16px currentColor;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) !important;
-  margin: 0;
-  padding: 0;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  transition:
+    border-width 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.minor .orientationCircle {
+  border-width: 1.5px;
+  box-shadow: 0 0 6px currentColor;
 }
 
 .orientationCircle::before {
@@ -40,13 +48,18 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%);
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background: currentColor;
   box-shadow: 0 0 6px currentColor;
   opacity: 0.8;
+  transform: translate(-50%, -50%);
+}
+
+.minor .orientationCircle::before {
+  width: 2px;
+  height: 2px;
 }
 
 .orientationCircle:hover {
@@ -63,25 +76,27 @@
 }
 
 .labelText {
-  font-size: 10px;
-  font-weight: 400;
-  color: #ffffff;
-  letter-spacing: 1px;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
-    'Cantarell', sans-serif;
-  text-shadow:
-    0 1px 4px rgba(0, 0, 0, 0.9),
-    0 0 10px rgba(0, 0, 0, 0.6);
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-transform: uppercase;
-  opacity: 0.85;
   position: absolute;
   top: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu',
+    'Cantarell', sans-serif;
+  font-size: var(--label-font-size);
+  font-weight: 400;
+  letter-spacing: 1px;
+  text-transform: uppercase;
   white-space: nowrap;
+  color: #ffffff;
+  opacity: var(--label-opacity);
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.9),
+    0 0 10px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transition:
+    opacity 0.2s ease,
+    text-shadow 0.2s ease;
 }
 
 .labelText:hover {

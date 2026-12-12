@@ -12,12 +12,18 @@ import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import { getRegisteredBody } from '../../../store/bodyRegistry';
-import { BODY_SCREEN_FRACTION } from '../consts/camera.constants';
+import { SUN_ID } from '../../../data/celestialBodies';
+import {
+  BODY_SCREEN_FRACTION,
+  MAX_ARRIVAL_PHASE_ANGLE,
+} from '../consts/camera.constants';
 
 interface Transition {
   startQuaternion: Quaternion;
-  /** Unit vector from the target to the camera; the approach is radial. */
-  direction: Vector3;
+  /** Unit vector from the target to the camera when the transition starts. */
+  startDirection: Vector3;
+  /** Rotation that takes startDirection to the arrival direction. */
+  swing: Quaternion;
   startDistance: number;
   endDistance: number;
   /** Multiplies the base duration: long trips take a little longer. */
@@ -25,8 +31,35 @@ interface Transition {
 }
 
 const targetPosition = new Vector3();
+const sunPosition = new Vector3();
+const direction = new Vector3();
+const partialSwing = new Quaternion();
 const endQuaternion = new Quaternion();
 const lookAtMatrix = new Matrix4();
+const IDENTITY = new Quaternion();
+
+/**
+ * Rotation that brings `from` (unit vector, target → camera) within
+ * MAX_ARRIVAL_PHASE_ANGLE of the Sun as seen from the target, so the camera
+ * arrives on the lit side. Identity if it already is, or for the Sun itself.
+ */
+const getArrivalSwing = (from: Vector3, targetId: string | null) => {
+  const sun = getRegisteredBody(SUN_ID);
+  if (!sun || targetId === SUN_ID) return new Quaternion();
+
+  sun.object.getWorldPosition(sunPosition);
+  const toSun = sunPosition.sub(targetPosition);
+  if (toSun.lengthSq() === 0) return new Quaternion();
+  toSun.normalize();
+
+  const phaseAngle = from.angleTo(toSun);
+  if (phaseAngle <= MAX_ARRIVAL_PHASE_ANGLE) return new Quaternion();
+
+  // setFromUnitVectors also handles the camera being exactly behind the body.
+  const fullSwing = new Quaternion().setFromUnitVectors(from, toSun);
+  const fraction = (phaseAngle - MAX_ARRIVAL_PHASE_ANGLE) / phaseAngle;
+  return new Quaternion().slerpQuaternions(IDENTITY, fullSwing, fraction);
+};
 
 /** Distance at which a sphere of `radius` fills BODY_SCREEN_FRACTION of the view. */
 const getFramingDistance = (radius: number, camera: Camera) => {
@@ -53,7 +86,8 @@ const smoothstep = (t: number) => t * t * (3 - 2 * t);
  * the Sun to a moon of Neptune spans ~6 orders of magnitude and a linear lerp
  * would spend almost all of it crawling through empty space at full speed and
  * then snap at the end. The camera turns towards the target early, while it
- * is still far away.
+ * is still far away, and swings around it on the way in so it arrives on the
+ * side lit by the Sun.
  */
 export const useCameraTransition = () => {
   const camera = useThree((state) => state.camera);
@@ -72,16 +106,17 @@ export const useCameraTransition = () => {
     if (mode !== CAMERA_MODE.TRANSITION || !target) return;
 
     target.object.getWorldPosition(targetPosition);
-    const direction = camera.position.clone().sub(targetPosition);
+    const startDirection = camera.position.clone().sub(targetPosition);
     const endDistance = getFramingDistance(target.radius, camera);
     // Starting inside (or at the centre of) the target: leave from its surface.
-    const startDistance = Math.max(direction.length(), target.radius);
-    if (direction.lengthSq() === 0) direction.set(0, 0, 1);
-    direction.normalize();
+    const startDistance = Math.max(startDirection.length(), target.radius);
+    if (startDirection.lengthSq() === 0) startDirection.set(0, 0, 1);
+    startDirection.normalize();
 
     transitionRef.current = {
       startQuaternion: camera.quaternion.clone(),
-      direction,
+      startDirection,
+      swing: getArrivalSwing(startDirection, focusTargetId),
       startDistance,
       endDistance,
       durationScale: MathUtils.clamp(
@@ -108,9 +143,11 @@ export const useCameraTransition = () => {
     );
     progressRef.current = progress;
 
-    const { startDistance, endDistance, direction } = transition;
-    const distance =
-      startDistance * (endDistance / startDistance) ** smoothstep(progress);
+    const { startDistance, endDistance } = transition;
+    const eased = smoothstep(progress);
+    const distance = startDistance * (endDistance / startDistance) ** eased;
+    partialSwing.slerpQuaternions(IDENTITY, transition.swing, eased);
+    direction.copy(transition.startDirection).applyQuaternion(partialSwing);
 
     // Positions are rebuilt from the target every frame, so a moving target
     // is tracked.

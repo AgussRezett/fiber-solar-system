@@ -44,27 +44,30 @@ export type CelestialVisual = {
   features?: CelestialFeaturesVisual;
 };
 
-/** Visual configuration per body id. Physical data lives in `data/`. */
+/**
+ * Visual configuration per body id. Physical data lives in `data/`.
+ * Textures are ids: paths inside `assets-src/textures` (see loading/textureLod).
+ */
 export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   SOL_001: {
     material: 'basic',
-    map: '/assets/sun/map.jpg',
+    map: 'sun/map.jpg',
     toneMapped: false,
   },
   PL_MERCURY: {
     material: 'phong',
-    map: '/assets/mercury/map.jpg',
+    map: 'mercury/map.jpg',
     shininess: 30,
   },
   PL_VENUS: {
     material: 'phong',
-    map: '/assets/venus/map.jpg',
-    displacementMap: '/assets/venus/displacement.jpg',
+    map: 'venus/map.jpg',
+    displacementMap: 'venus/displacement.jpg',
     displacementScale: 0.15,
     shininess: 30,
     features: {
       clouds: {
-        map: '/assets/venus/atmosphere.jpg',
+        map: 'venus/atmosphere.jpg',
         opacity: 0.1,
         speed: 0.01,
         scale: 1.09,
@@ -79,15 +82,15 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   },
   PL_EARTH: {
     material: 'phong',
-    map: '/assets/earth/map.jpg',
-    normalMap: '/assets/earth/normal.png',
-    specularMap: '/assets/earth/specular.jpg',
-    displacementMap: '/assets/earth/displacement.jpg',
+    map: 'earth/map.jpg',
+    normalMap: 'earth/normal.png',
+    specularMap: 'earth/specular.jpg',
+    displacementMap: 'earth/displacement.jpg',
     displacementScale: 0.15,
     shininess: 30,
     features: {
       clouds: {
-        map: '/assets/earth/clouds.jpg',
+        map: 'earth/clouds.jpg',
         opacity: 0.6,
         speed: 0.01,
         scale: 1.01,
@@ -102,16 +105,16 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   },
   MO_MOON: {
     material: 'phong',
-    map: '/assets/moon/map.jpg',
-    displacementMap: '/assets/moon/displacement.jpg',
+    map: 'moon/map.jpg',
+    displacementMap: 'moon/displacement.jpg',
     displacementScale: 0.003,
     shininess: 10,
   },
   PL_MARS: {
     material: 'phong',
-    map: '/assets/mars/map.jpg',
-    normalMap: '/assets/mars/normal.jpg',
-    displacementMap: '/assets/mars/displacement.jpg',
+    map: 'mars/map.jpg',
+    normalMap: 'mars/normal.jpg',
+    displacementMap: 'mars/displacement.jpg',
     displacementScale: 0.15,
     shininess: 30,
     features: {
@@ -124,7 +127,7 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   },
   PL_JUPITER: {
     material: 'phong',
-    map: '/assets/jupiter/map.jpg',
+    map: 'jupiter/map.jpg',
     shininess: 30,
     features: {
       atmosphere: {
@@ -137,7 +140,7 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   },
   PL_SATURN: {
     material: 'phong',
-    map: '/assets/saturn/map.jpg',
+    map: 'saturn/map.jpg',
     shininess: 30,
     features: {
       atmosphere: {
@@ -149,15 +152,15 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
       rings: {
         innerRadiusMultiplier: 1.3,
         outerRadiusMultiplier: 2.3,
-        colorMap: '/assets/saturn/rings_color.jpg',
-        alphaMap: '/assets/saturn/rings_alpha.png',
+        colorMap: 'saturn/rings_color.jpg',
+        alphaMap: 'saturn/rings_alpha.png',
         opacity: 0.85,
       },
     },
   },
   PL_URANUS: {
     material: 'phong',
-    map: '/assets/uranus/map.jpg',
+    map: 'uranus/map.jpg',
     shininess: 30,
     features: {
       atmosphere: {
@@ -169,15 +172,15 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
       rings: {
         innerRadiusMultiplier: 1.2,
         outerRadiusMultiplier: 1.8,
-        colorMap: '/assets/uranus/rings_color.jpg',
-        alphaMap: '/assets/uranus/rings_alpha.gif',
+        colorMap: 'uranus/rings_color.jpg',
+        alphaMap: 'uranus/rings_alpha.gif',
         opacity: 0.6,
       },
     },
   },
   PL_NEPTUNE: {
     material: 'phong',
-    map: '/assets/neptune/map.jpg',
+    map: 'neptune/map.jpg',
     shininess: 30,
     features: {
       atmosphere: {

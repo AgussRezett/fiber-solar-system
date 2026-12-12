@@ -5,7 +5,9 @@ import { getCelestialVisuals } from '../../../visuals/celestialVisuals';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { registerBody } from '../../../store/bodyRegistry';
 import { SIMULATION_DATE } from './consts/simulationTime';
+import { KM_TO_UNITS } from '../../../consts/scales';
 import { getScenePositionAt, getVisualRadius } from './utils/visualScale';
+import { useTextureDetail } from './hooks/useTextureDetail';
 import CelestialPlanetMesh from './CelestialPlanetMesh';
 import PlanetLabel from './components/PlanetLabel/PlanetLabel';
 import OrbitPath from './components/OrbitPath';
@@ -16,17 +18,26 @@ interface Props {
   children?: ReactNode;
 }
 
-const LABELLED_TYPES = new Set<CelestialBodyData['type']>(['star', 'planet']);
-
 const CelestialBody = ({ data, children }: Props) => {
   const bodyRef = useRef<Group>(null);
   const focusBody = useCameraStore((state) => state.focusBody);
 
   const visuals = getCelestialVisuals(data);
   const radius = getVisualRadius(data);
+  const textureDetail = useTextureDetail(bodyRef, radius);
   const axialTilt = MathUtils.degToRad(data.rotation.axialTiltDeg);
   const position = useMemo(
     () => getScenePositionAt(data, SIMULATION_DATE),
+    [data]
+  );
+  const labelOrbit = useMemo(
+    () =>
+      data.orbit && data.parentId
+        ? {
+            parentId: data.parentId,
+            diameter: data.orbit.semiMajorAxisKm * 2 * KM_TO_UNITS,
+          }
+        : undefined,
     [data]
   );
 
@@ -54,19 +65,20 @@ const CelestialBody = ({ data, children }: Props) => {
           radius={radius}
           axialTilt={axialTilt}
           rotationPeriodHours={data.rotation.periodHours}
+          textureDetail={textureDetail}
           onTap={handleTap}
         />
 
-        {LABELLED_TYPES.has(data.type) && (
-          <PlanetLabel
-            bodyId={data.id}
-            name={data.name}
-            color={data.color}
-            bodyRadius={radius}
-            priority={data.radiusKm}
-            onTap={handleTap}
-          />
-        )}
+        <PlanetLabel
+          bodyId={data.id}
+          name={data.name}
+          color={data.color}
+          bodyRadius={radius}
+          priority={data.radiusKm}
+          variant={data.type === 'satellite' ? 'minor' : 'major'}
+          orbit={labelOrbit}
+          onTap={handleTap}
+        />
 
         {children}
       </group>

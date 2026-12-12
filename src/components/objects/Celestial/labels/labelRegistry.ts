@@ -17,6 +17,13 @@ export interface LabelEntry {
   textRef: RefObject<HTMLElement | null>;
   /** Radius of the body, in scene units. */
   bodyRadius: number;
+  /** Diameter of the marker ring, in px. */
+  markerSizePx: number;
+  /**
+   * Orbit of the body, if it has one: the label only shows once the orbit is
+   * big enough on screen to tell the body apart from its parent.
+   */
+  orbit?: { parentId: string; diameter: number };
   /** Higher wins when labels overlap. */
   priority: number;
   /** Current, smoothed opacity. Owned by the layout system. */

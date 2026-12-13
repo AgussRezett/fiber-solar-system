@@ -18,11 +18,16 @@ export const projectToScreenPx = (
   height: number,
   out: Point2
 ) => {
-  projected.copy(position).project(camera);
+  // In front of the camera, judged before projecting: with the far plane
+  // at 1e16, a far point behind it projects to a depth that rounds to
+  // exactly 1 and would pass for one in front (mirrored on screen).
+  projected.copy(position).applyMatrix4(camera.matrixWorldInverse);
+  const inFront = projected.z < 0;
+  projected.applyMatrix4(camera.projectionMatrix);
   sceneToScreen(projected, width / height, getActiveDistortion(), point);
   out.x = ((point.x + 1) / 2) * width;
   out.y = ((1 - point.y) / 2) * height;
-  return projected.z >= -1 && projected.z <= 1;
+  return inFront && projected.z >= -1 && projected.z <= 1;
 };
 
 /** drei <Html> `calculatePosition`, so labels follow the distorted image. */

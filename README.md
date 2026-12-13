@@ -17,7 +17,6 @@ Hecho con React, Three.js y React Three Fiber.
 | `npm run sky`         | Quita las estrellas de la foto del cielo    |
 | `npm run stars`       | Regenera el catálogo de estrellas           |
 | `npm run galaxy`      | Pre-renderiza la textura de la galaxia      |
-| `npm run moons`       | Genera los mapas procedurales de las lunas  |
 | `npm run rings`       | Genera las texturas de los anillos          |
 | `npm run ephemerides` | Ajusta las efemérides de las lunas a JPL    |
 
@@ -442,9 +441,15 @@ referenciala en `visuals/` y corré `npm run textures`.
 Acepta JPG, PNG y TIFF (los GeoTIFF de USGS incluidos): las fotos se sirven
 como JPG y lo que tiene transparencia, o los mapas de datos en PNG, como PNG.
 
-**Fobos y Deimos** (`phobos/map.tif`, `deimos/map.jpg`) tienen mapas reales,
-armados con imágenes de las sondas Viking (NASA/JPL, USGS). Por ahora siguen
-siendo esferas.
+**Lunas y planetas enanos**: tienen mapas armados con imágenes de las
+misiones que los visitaron (Viking, Voyager, Galileo, Cassini, New Horizons).
+Todos siguen la misma convención: longitud este, con el meridiano 0° en el
+centro del mapa y −180° en el borde izquierdo. Los mapas en 0°–360° (0° en el
+borde) hay que correrlos media vuelta antes de usarlos; así llegaron Plutón,
+Jápeto y Europa. Donde ninguna sonda fotografió la superficie (el norte de
+las lunas de Urano, que Voyager 2 vio solo de un lado) el mapa queda oscuro.
+El de Ceres es por ahora una versión artística, anterior a la sonda Dawn. Por
+ahora todos son esferas, también Fobos y Deimos.
 
 **Luces de noche de la Tierra** (`earth/night_lights.jpg`): el mapa
 "Earth's City Lights" de la NASA (dominio público), sin su fondo oscuro: queda
@@ -459,9 +464,3 @@ cuerpo puede tenerlas con `nightLights` en `visuals/`.
 Los shaders de los materiales de three se amplían con
 `effects/patchMaterial.ts`: cada cambio (sombras, luces de noche) se suma a
 los anteriores, y los materiales con los mismos cambios comparten programa.
-
-Las lunas y los planetas enanos (salvo la Luna, Fobos y Deimos) tienen por
-ahora **mapas procedurales** (`npm run moons`,
-`scripts/generate-moon-textures.mjs`): ruido, cráteres y los rasgos más
-conocidos de cada uno (las líneas de Europa, las dos caras de Jápeto, el
-corazón de Plutón, las rayas de tigre de Encélado, los volcanes de Ío...). Para usar un mapa real, reemplazá su `map.jpg`.

@@ -18,7 +18,7 @@ import { getDeepSpaceLevels } from './deepSpaceLevels';
  * so the bodies stand out; zooming out adds stars, up to the full catalogue
  * once the Solar System is a point (log-distance ramp between the two).
  */
-const NEAR_SKY = { limitMagnitude: 5.3, faintFalloff: 1.5 };
+const NEAR_SKY = { limitMagnitude: 4.6, faintFalloff: 2.6 };
 const DEEP_SKY = { limitMagnitude: 6.5, faintFalloff: 1 };
 const SKY_RAMP = [0.7 * AU_UNITS, 1_500 * AU_UNITS] as const;
 /** Point size of a star at the limit magnitude, in CSS px. */
@@ -73,7 +73,7 @@ const vertexShader = /* glsl */ `
     float flux = exp2(-1.328771 * (magnitude - uLimitMagnitude));
 
     float alpha = pow(min(flux, 1.0), uFaintFalloff) * uOpacity;
-    if (alpha < 0.004) {
+    if (alpha < 0.03) {
       // Too faint to see: off screen, no fragments.
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       gl_PointSize = 0.0;

@@ -10,6 +10,7 @@ const ASTEROID_BELT = {
   intensity: 0.9,
   sizePx: 1.5,
   referenceAu: 8,
+  fadeInDistance: [2.5 * AU_UNITS, 7 * AU_UNITS],
   fadeOutDistance: [40 * AU_UNITS, 250 * AU_UNITS],
 } as const;
 
@@ -19,6 +20,7 @@ const KUIPER_BELT = {
   intensity: 0.9,
   sizePx: 1.5,
   referenceAu: 80,
+  fadeInDistance: [35 * AU_UNITS, 90 * AU_UNITS],
   fadeOutDistance: [500 * AU_UNITS, 3_000 * AU_UNITS],
 } as const;
 

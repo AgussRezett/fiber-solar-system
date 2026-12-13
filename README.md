@@ -153,7 +153,11 @@ Kepler en el vertex shader con el reloj de la simulación:
   disco disperso.
 
 Cada partícula se oscurece con la distancia a la cámara (como la luz
-reflejada) y cada nube se desvanece cuando ya sería solo una mancha
+reflejada). Desde adentro, de canto, un cinturón sería solo ruido sobre el
+cielo (y los asteroides reales son invisibles a simple vista): por eso cada
+nube aparece recién cuando la cámara se aleja lo suficiente (más de ~2,5 UA
+del Sol para el principal, ~35 UA para Kuiper) o sube sobre la eclíptica
+para verla desde arriba, y se desvanece cuando ya sería solo una mancha
 alrededor del Sol.
 
 Cada cuerpo puede tener `physical` (masa, temperatura media) y una
@@ -168,6 +172,8 @@ System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
 1. **Siempre**, también orbitando un planeta, el cielo son las **estrellas
    reales en 3D**: ~110.000 del catálogo HYG, con su posición, su magnitud
    absoluta y su color (índice B−V → temperatura → color de cuerpo negro).
+   Cerca del Sol se ven solo las más brillantes (las más débiles se apagan
+   rápido), para que el cielo acompañe sin competir con los cuerpos.
    Detrás hay solo el brillo difuso de la Vía Láctea: una foto del cielo a
    la que se le borraron las estrellas (`npm run sky`, filtro de mediana),
    así no hay una "copia plana" de las estrellas que delate el truco.

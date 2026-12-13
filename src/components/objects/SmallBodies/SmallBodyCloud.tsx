@@ -84,13 +84,15 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-const fadeOut = (distance: number, [from, to]: readonly [number, number]) =>
-  1 -
+const fadeIn = (distance: number, [from, to]: readonly [number, number]) =>
   MathUtils.smoothstep(
     Math.log(Math.max(distance, 1)),
     Math.log(from),
     Math.log(to)
   );
+
+/** Above the ecliptic by this much (seen from the Sun), the belt shows. */
+const ELEVATION_FADE_IN_DEG = [15, 40] as const;
 
 interface Props {
   population: SmallBodyPopulation;
@@ -101,6 +103,13 @@ interface Props {
   sizePx: number;
   /** Particles farther than this from the camera (AU) get dimmer. */
   referenceAu: number;
+  /**
+   * Camera distances from the Sun (scene units) over which the cloud fades
+   * in. Seen from inside, edge-on, a belt is only noise scattered over the
+   * sky (real asteroids are far too faint to see): it shows once the camera
+   * is out far enough, or high enough over the ecliptic, to see its shape.
+   */
+  fadeInDistance: readonly [number, number];
   /**
    * Camera distances from the Sun (scene units) over which the cloud fades
    * out: from there on it would only be a smudge around the Sun.
@@ -119,6 +128,7 @@ const SmallBodyCloud = ({
   intensity,
   sizePx,
   referenceAu,
+  fadeInDistance,
   fadeOutDistance,
 }: Props) => {
   const pointsRef = useRef<Points>(null);
@@ -154,7 +164,17 @@ const SmallBodyCloud = ({
     const points = pointsRef.current;
     const material = materialRef.current;
     if (!points || !material) return;
-    const opacity = fadeOut(camera.position.length(), fadeOutDistance);
+    const distance = camera.position.length();
+    const elevationDeg = MathUtils.radToDeg(
+      Math.asin(
+        Math.min(1, Math.abs(camera.position.y) / Math.max(distance, 1))
+      )
+    );
+    const shown = Math.max(
+      fadeIn(distance, fadeInDistance),
+      MathUtils.smoothstep(elevationDeg, ...ELEVATION_FADE_IN_DEG)
+    );
+    const opacity = shown * (1 - fadeIn(distance, fadeOutDistance));
     points.visible = opacity > 0.001;
     if (!points.visible) return;
     material.uniforms.uOpacity.value = opacity;

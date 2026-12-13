@@ -16,7 +16,8 @@
     "high": "/assets/textures/high/charon/map.jpg"
   },
   "deimos/map.jpg": {
-    "low": "/assets/textures/low/deimos/map.jpg"
+    "low": "/assets/textures/low/deimos/map.jpg",
+    "high": "/assets/textures/high/deimos/map.jpg"
   },
   "dione/map.jpg": {
     "low": "/assets/textures/low/dione/map.jpg",

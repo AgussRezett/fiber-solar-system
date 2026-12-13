@@ -442,8 +442,9 @@ referenciala en `visuals/` y corré `npm run textures`.
 Acepta JPG, PNG y TIFF (los GeoTIFF de USGS incluidos): las fotos se sirven
 como JPG y lo que tiene transparencia, o los mapas de datos en PNG, como PNG.
 
-**Fobos** (`phobos/map.tif`) tiene un mapa real, armado con imágenes de las
-sondas Viking (NASA/JPL, USGS). Por ahora sigue siendo una esfera.
+**Fobos y Deimos** (`phobos/map.tif`, `deimos/map.jpg`) tienen mapas reales,
+armados con imágenes de las sondas Viking (NASA/JPL, USGS). Por ahora siguen
+siendo esferas.
 
 **Luces de noche de la Tierra** (`earth/night_lights.jpg`): el mapa
 "Earth's City Lights" de la NASA (dominio público), sin su fondo oscuro: queda
@@ -459,8 +460,8 @@ Los shaders de los materiales de three se amplían con
 `effects/patchMaterial.ts`: cada cambio (sombras, luces de noche) se suma a
 los anteriores, y los materiales con los mismos cambios comparten programa.
 
-Las lunas y los planetas enanos (salvo la Luna y Fobos) tienen por ahora **mapas
-procedurales** (`npm run moons`, `scripts/generate-moon-textures.mjs`): ruido,
-cráteres y los rasgos más conocidos de cada uno (las líneas de Europa, las dos
-caras de Jápeto, el corazón de Plutón, las rayas de tigre de Encélado, los
-volcanes de Ío...). Para usar un mapa real, reemplazá su `map.jpg`.
+Las lunas y los planetas enanos (salvo la Luna, Fobos y Deimos) tienen por
+ahora **mapas procedurales** (`npm run moons`,
+`scripts/generate-moon-textures.mjs`): ruido, cráteres y los rasgos más
+conocidos de cada uno (las líneas de Europa, las dos caras de Jápeto, el
+corazón de Plutón, las rayas de tigre de Encélado, los volcanes de Ío...). Para usar un mapa real, reemplazá su `map.jpg`.

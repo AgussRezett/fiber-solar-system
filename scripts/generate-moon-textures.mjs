@@ -324,12 +324,6 @@ const at = (lonDeg, latDeg) => direction(lonDeg * DEG, latDeg * DEG);
 // ─── Recipes ────────────────────────────────────────────────────────────────
 
 const RECIPES = {
-  deimos: (s) => {
-    paintTerrain(s, ['#5c5248', '#7a6e62', '#93877a'].map(hex), {
-      frequency: 2.5,
-    });
-    s.craters(120, 0.01, 0.15, { depth: 0.15, rim: 0.1 });
-  },
   io: (s) => {
     paintTerrain(s, ['#b88a3a', '#d9b65a', '#efe08a', '#f4efc0'].map(hex), {
       frequency: 2.5,
@@ -745,7 +739,6 @@ const RECIPES = {
 
 /** Bigger bodies get more texels: they can fill the screen. */
 const WIDTHS = {
-  deimos: 1024,
   mimas: 1024,
   enceladus: 1024,
   miranda: 1024,

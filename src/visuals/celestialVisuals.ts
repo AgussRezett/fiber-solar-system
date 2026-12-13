@@ -261,7 +261,7 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
    * Moons and dwarf planets without a real map yet: procedural stand-ins
    * (`npm run moons`, scripts/generate-moon-textures.mjs).
    */
-  // Real map (Viking), see the README, "Texturas".
+  // Real maps (Viking), see the README, "Texturas".
   MO_PHOBOS: { material: 'phong', map: 'phobos/map.tif', shininess: 5 },
   MO_DEIMOS: { material: 'phong', map: 'deimos/map.jpg', shininess: 5 },
   MO_IO: { material: 'phong', map: 'io/map.jpg', shininess: 5 },

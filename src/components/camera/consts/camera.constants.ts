@@ -56,6 +56,20 @@ export const WHEEL_SPEED_SENSITIVITY = 0.001;
 // Orbit camera (camera-controls)
 export const ROTATE_SPEED = 1;
 export const ZOOM_SPEED = 1.2;
+/** Keyboard orbit (A/D, Q/E): turn rate at full speed (rad/s). */
+export const ORBIT_KEY_ROTATE_SPEED = 1.2;
+/**
+ * Keyboard zoom (W/S): the distance changes by e^(this) per second, times
+ * the zoom speed setting and the deep-space boost, like the wheel.
+ */
+export const ORBIT_KEY_ZOOM_SPEED = 1;
+/** Keyboard roll (Z/C): turn rate around the line of sight (rad/s). */
+export const ORBIT_KEY_ROLL_SPEED = 1.2;
+/**
+ * How fast the roll picks up speed and glides to a stop (1/s), like the
+ * orbit's own easing.
+ */
+export const ORBIT_ROLL_EASING = 6;
 /** Closest the orbit camera may get, in body radii. */
 export const MIN_ORBIT_DISTANCE_IN_RADII = 1.2;
 /** Seconds the camera takes to catch up with the pointer while dragging. */

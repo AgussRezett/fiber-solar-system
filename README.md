@@ -28,7 +28,13 @@ Hecho con React, Three.js y React Three Fiber.
   Sol). Al llegar, la cámara gira sola alrededor del cuerpo hasta que la
   movés a mano (arrastrar con el mouse o el dedo); clic en el cuerpo para que
   vuelva a girar. Arrastrar rota y la rueda hace zoom, con movimiento suave
-  que sigue deslizándose al soltar. Alejándote salís del Sistema Solar
+  que sigue deslizándose al soltar. Con el teclado: `A` / `D` giran
+  alrededor del cuerpo hacia los lados, `E` / `Q` por arriba o por abajo
+  (las mismas teclas que suben y bajan en la cámara libre), `W` / `S`
+  acercan y alejan, y `Z` / `C` inclinan la vista sobre la línea de mirada
+  (después de inclinarla, arrastrar y las otras teclas siguen a la
+  pantalla). Al viajar a otro cuerpo la vista vuelve a quedar con el norte
+  arriba. Alejándote salís del Sistema Solar
   hasta ver la Vía Láctea entera (ver "Espacio profundo"). Las lunas tienen
   un marcador más chico, que aparece cuando su órbita se distingue en
   pantalla. El cuerpo que estás orbitando no muestra su marcador (salvo desde

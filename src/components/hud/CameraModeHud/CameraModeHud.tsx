@@ -18,6 +18,10 @@ const FREE_CAMERA_CONTROLS = [
 const ORBIT_CAMERA_CONTROLS = [
   ['Arrastrar', 'Rotar'],
   ['Rueda', 'Zoom'],
+  ['A / D', 'Rotar a los lados'],
+  ['E / Q', 'Rotar arriba / abajo'],
+  ['W / S', 'Acercar / Alejar'],
+  ['Z / C', 'Inclinar la vista'],
   ['Clic en el cuerpo', 'Volver a girar'],
   ['Esc', 'Cámara libre'],
 ] as const;

@@ -105,6 +105,27 @@ su eje. Sus tamaños, formas, inclinaciones y períodos son reales, pero no en
 qué punto de la órbita está cada una en una fecha dada (no hay todavía
 efemérides de satélites). Plutón usa los elementos aproximados de JPL.
 
+Los **cinturones** son nubes de partículas (`objects/SmallBodies`): no son
+asteroides reales sino ~78.000 órbitas con elementos sorteados según las
+distribuciones reales (semilla fija), cada una resuelta con la ecuación de
+Kepler en el vertex shader con el reloj de la simulación:
+
+- **Cinturón principal** (2,1–3,6 UA), con los huecos de Kirkwood en las
+  resonancias con Júpiter (3:1, 5:2, 7:3, 2:1).
+- **Troyanos** de Júpiter, en su misma órbita y con su mismo período, 60°
+  adelante (L4) y atrás (L5).
+- **Hildas**, en resonancia 3:2 con Júpiter: siempre pasan por el perihelio
+  cuando lo cruzan, y vistos desde arriba forman un triángulo con las puntas
+  en L3, L4 y L5.
+- **Cinturón de Kuiper**: los clásicos (42–47,5 UA, una población fría casi
+  sobre la eclíptica y otra más inclinada), los **plutinos** en resonancia
+  3:2 con Neptuno (como Plutón, cruzan su órbita sin acercársele nunca) y el
+  disco disperso.
+
+Cada partícula se oscurece con la distancia a la cámara (como la luz
+reflejada) y cada nube se desvanece cuando ya sería solo una mancha
+alrededor del Sol.
+
 Cada cuerpo puede tener `physical` (masa, temperatura media) y una
 `description`, que muestra el panel junto con la gravedad (calculada con
 G·M/r²), los períodos y las distancias al Sol y a la Tierra, en vivo.

@@ -5,6 +5,7 @@ import CameraController from './components/camera/CameraController';
 import SunLight from './components/effects/SunLight/SunLight';
 import SunGlow from './components/effects/SunGlow/SunGlow';
 import SolarSystem from './components/systems/SolarSystem';
+import SmallBodies from './components/objects/SmallBodies/SmallBodies';
 import LabelLayoutSystem from './components/objects/Celestial/labels/LabelLayoutSystem';
 import SceneWarmup from './loading/SceneWarmup';
 import SimulationClockTicker from './simulation/SimulationClockTicker';
@@ -26,6 +27,7 @@ const App = () => (
     */}
     <Suspense fallback={null}>
       <SolarSystem />
+      <SmallBodies />
       <SunGlow />
       <SkyBackground />
       <DeepSpace />

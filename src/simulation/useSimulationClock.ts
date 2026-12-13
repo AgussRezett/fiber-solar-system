@@ -28,6 +28,8 @@ interface SimulationClock {
   setRateIndex: (index: number) => void;
   togglePause: () => void;
   pauseAt: (simMs: number) => void;
+  /** Moves to another date, keeping the rate and the pause. */
+  jumpTo: (simMs: number) => void;
   /** Back to the current date, at real time. */
   goLive: () => void;
 }
@@ -77,6 +79,9 @@ export const useSimulationClock = create<SimulationClock>((set) => ({
       anchorWallMs: getWallClockMs(),
       paused: true,
     }),
+
+  jumpTo: (simMs) =>
+    set({ anchorSimMs: clampSimMs(simMs), anchorWallMs: getWallClockMs() }),
 
   goLive: () =>
     set({

@@ -1,0 +1,135 @@
+.panel {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  display: grid;
+  gap: 14px;
+  width: min(460px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(6, 10, 18, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform: translateX(-50%);
+  color: rgba(225, 233, 245, 0.95);
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  white-space: normal;
+  user-select: none;
+}
+
+.timeline {
+  padding-bottom: 16px;
+}
+
+.slider {
+  width: 100%;
+  margin: 0;
+  accent-color: rgb(140, 180, 255);
+  cursor: pointer;
+}
+
+.ticks {
+  position: relative;
+  margin: 2px 7px 0;
+}
+
+.tick {
+  position: absolute;
+  top: 0;
+  font-size: 10px;
+  color: rgba(180, 195, 220, 0.55);
+  transform: translateX(-50%);
+}
+
+.exact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.field {
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+
+.field[type='date'] {
+  flex: 1;
+}
+
+.field:focus {
+  outline: none;
+  border-color: rgba(140, 180, 255, 0.55);
+}
+
+.zone {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: rgba(180, 195, 220, 0.6);
+}
+
+.go {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 7px;
+  background: rgba(140, 180, 255, 0.22);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.go:hover {
+  background: rgba(140, 180, 255, 0.38);
+}
+
+.events {
+  display: grid;
+  gap: 2px;
+}
+
+.heading {
+  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(180, 195, 220, 0.6);
+}
+
+.event {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.event:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.eventDate {
+  color: rgba(180, 195, 220, 0.7);
+  font-variant-numeric: tabular-nums;
+}

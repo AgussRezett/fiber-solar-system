@@ -30,11 +30,33 @@
 
 .time {
   min-width: 130px;
+  text-align: left;
 }
 
 .date {
   min-width: 120px;
   text-align: right;
+}
+
+/* The date and time open the timeline. */
+.clockButton {
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  transition: background 150ms ease;
+}
+
+.clockButton:hover,
+.clockButton[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .live {

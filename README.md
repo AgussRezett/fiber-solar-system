@@ -45,7 +45,10 @@ Hecho con React, Three.js y React Three Fiber.
   y la cámara viaja hasta el cuerpo. El nombre de un planeta también lista
   sus lunas.
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
-  por segundo) y "En vivo" para volver a la fecha actual. Los planetas se
+  por segundo) y "En vivo" para volver a la fecha actual. Tocando la fecha
+  se abre la **línea de tiempo**: un deslizador de 1800 a 2200, una fecha
+  y hora exactas (UTC) y fechas destacadas (eclipses de Sol y de Luna) que
+  llevan la cámara al cuerpo indicado. Los planetas se
   mueven por sus órbitas y giran sobre su eje según el reloj de simulación.
 - Los paneles (datos del cuerpo, controles de cámara) se colapsan con su
   flecha para dejar sólo el título.

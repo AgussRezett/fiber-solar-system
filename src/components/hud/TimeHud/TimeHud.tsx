@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import TimelinePanel from './TimelinePanel';
 import styles from './TimeHud.module.css';
 import {
   getSimulationMs,
@@ -27,7 +28,8 @@ const TIME_FORMAT = new Intl.DateTimeFormat('es-AR', {
  * Simulation date and speed, laid over the bottom of the scene without a
  * panel (like NASA Eyes). The date changes every frame, so it is written
  * straight to the DOM from an animation-frame loop instead of going through
- * React state (no re-render per frame).
+ * React state (no re-render per frame). Clicking the date opens the
+ * timeline (TimelinePanel).
  */
 const TimeHud = () => {
   const rateIndex = useSimulationClock((state) => state.rateIndex);
@@ -36,6 +38,10 @@ const TimeHud = () => {
   const setRateIndex = useSimulationClock((state) => state.setRateIndex);
   const togglePause = useSimulationClock((state) => state.togglePause);
   const goLive = useSimulationClock((state) => state.goLive);
+
+  const [timelineOpen, setTimelineOpen] = useState(false);
+  const closeTimeline = useCallback(() => setTimelineOpen(false), []);
+  const toggleTimeline = () => setTimelineOpen((open) => !open);
 
   const dateRef = useRef<HTMLSpanElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
@@ -82,7 +88,16 @@ const TimeHud = () => {
         En vivo
       </button>
 
-      <span ref={dateRef} className={styles.date} />
+      <button
+        type="button"
+        className={`${styles.clockButton} ${styles.date}`}
+        onClick={toggleTimeline}
+        aria-expanded={timelineOpen}
+        title="Elegir fecha"
+        data-timeline-toggle
+      >
+        <span ref={dateRef} />
+      </button>
 
       <div className={styles.rate}>
         <span
@@ -127,7 +142,18 @@ const TimeHud = () => {
         </div>
       </div>
 
-      <span ref={timeRef} className={styles.time} />
+      <button
+        type="button"
+        className={`${styles.clockButton} ${styles.time}`}
+        onClick={toggleTimeline}
+        aria-expanded={timelineOpen}
+        title="Elegir fecha"
+        data-timeline-toggle
+      >
+        <span ref={timeRef} />
+      </button>
+
+      {timelineOpen && <TimelinePanel onClose={closeTimeline} />}
     </div>
   );
 };

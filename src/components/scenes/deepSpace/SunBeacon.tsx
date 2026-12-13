@@ -104,8 +104,9 @@ const SunBeacon = () => {
     <points
       ref={pointsRef}
       frustumCulled={false}
+      // Visible (and fully transparent) until the first frame, so the
+      // warm-up compiles it with the rest of the scene.
       renderOrder={BEACON_RENDER_ORDER}
-      visible={false}
     >
       <bufferGeometry>
         <bufferAttribute

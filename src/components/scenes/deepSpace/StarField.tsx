@@ -1,5 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import {
   AdditiveBlending,
   type BufferGeometry,
@@ -8,6 +8,7 @@ import {
 } from 'three';
 import { PARSEC_UNITS } from '../../../consts/scales';
 import { loadStarCatalog } from './starCatalog';
+import { precompile } from '../../../loading/precompile';
 import {
   STAR_FIELD_PRELOAD_DISTANCE,
   getDeepSpaceLevels,
@@ -18,6 +19,8 @@ const LIMIT_MAGNITUDE = 6.5;
 /** Point size of a star at the limit magnitude, in CSS px. */
 const BASE_SIZE_PX = 1.6;
 const MAX_SIZE_PX = 9;
+/** Stars are whiter to the eye than their blackbody colour (0..1). */
+const COLOR_SATURATION = 0.75;
 /** Drawn right after the sky photo and before the bodies. */
 export const STAR_FIELD_RENDER_ORDER = -0.9;
 
@@ -28,11 +31,32 @@ const vertexShader = /* glsl */ `
   uniform float uLimitMagnitude;
   uniform float uBaseSize;
   uniform float uMaxSize;
-  attribute float absMag;
-  attribute vec3 starColor;
+  // 16-bit integers in the file: magnitude × 100, B−V colour index × 1000.
+  attribute float absMagCenti;
+  attribute float colorIndexMilli;
   varying vec3 vColor;
 
+  // Colour of a star from its B−V colour index: temperature (Ballesteros
+  // 2012), then the colour of a blackbody at it (Tanner Helland's fit),
+  // at equal brightness and a bit whiter, as stars look to the eye.
+  vec3 getStarColor(float colorIndex) {
+    float t = 46.0 * (1.0 / (0.92 * colorIndex + 1.7) + 1.0 / (0.92 * colorIndex + 0.62));
+    vec3 color = t <= 66.0
+      ? vec3(
+          255.0,
+          99.4708025861 * log(t) - 161.1195681661,
+          t <= 19.0 ? 0.0 : 138.5177312231 * log(t - 10.0) - 305.0447927307)
+      : vec3(
+          329.698727446 * pow(t - 60.0, -0.1332047592),
+          288.1221695283 * pow(t - 60.0, -0.0755148492),
+          255.0);
+    color = clamp(color / 255.0, 0.0, 1.0);
+    color /= max(max(color.r, color.g), color.b);
+    return mix(vec3(1.0), color, ${COLOR_SATURATION.toFixed(2)});
+  }
+
   void main() {
+    float absMag = absMagCenti * 0.01;
     vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
     // Apparent magnitude from where the camera is: m = M + 5 (log10 d − 1).
     float distancePc = max(length(mvPosition.xyz) / uParsec, 1e-6);
@@ -49,7 +73,7 @@ const vertexShader = /* glsl */ `
     }
     // Brighter stars are bigger (and a bit hotter in the centre).
     gl_PointSize = clamp(uBaseSize * pow(flux, 0.25), uBaseSize, uMaxSize) * uPixelRatio;
-    vColor = starColor * alpha * min(pow(flux, 0.1), 2.0);
+    vColor = getStarColor(colorIndexMilli * 0.001) * alpha * min(pow(flux, 0.1), 2.0);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;
@@ -78,6 +102,16 @@ const StarField = () => {
   const requested = useRef(false);
   const pointsRef = useRef<Points>(null);
   const materialRef = useRef<ShaderMaterial>(null);
+  const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+  const scene = useThree((state) => state.scene);
+
+  // Loaded well before it shows: compile it now, not on its first frame.
+  useEffect(() => {
+    if (geometry && pointsRef.current) {
+      precompile(gl, pointsRef.current, camera, scene);
+    }
+  }, [geometry, gl, camera, scene]);
 
   const uniforms = useMemo(
     () => ({

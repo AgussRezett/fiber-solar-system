@@ -108,8 +108,22 @@ Todo está orientado con las coordenadas galácticas reales: la foto del cielo
 (un mapa equirectangular en coordenadas galácticas) coincide con el catálogo
 de estrellas y su banda con el plano del modelo. Cuando el disco del Sol mide
 menos de unos píxeles (desde los planetas exteriores) se dibuja como un punto
-brillante, para que nunca desaparezca. El catálogo (1,7 MB) se descarga y la
-galaxia se genera recién cuando te acercás a esas distancias.
+brillante, para que nunca desaparezca.
+
+Rendimiento:
+
+- El catálogo (1,7 MB) se descarga recién al acercarte a esas distancias. Sus
+  arrays van directo a la GPU sin procesarlos (el color de cada estrella se
+  calcula en el shader), así que leerlo no congela ningún frame.
+- La galaxia se genera en un **Web Worker** (`galaxy.worker.ts`), fuera del
+  hilo principal.
+- La galaxia son ~200 mil manchas suaves superpuestas: cada píxel se pinta
+  decenas de veces. Por eso se dibuja en una pasada aparte, a la mitad de la
+  resolución CSS y sin MSAA (capa `LOW_RES_LAYER` de `lensPass.ts`), que se
+  suma en la pasada de lente: cuesta entre 16 y 64 veces menos y se ve igual.
+  Las manchas que quedarían enormes junto a la cámara se desvanecen antes.
+- Los shaders de lo que aparece más tarde se compilan apenas se crea
+  (`loading/precompile.ts`), no en su primer frame en pantalla.
 
 `npm run stars` regenera `public/assets/stars/hyg.bin` desde el catálogo
 [HYG v4.1](https://github.com/astronexus/HYG-Database) (lo descarga en

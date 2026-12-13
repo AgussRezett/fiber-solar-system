@@ -1,5 +1,12 @@
-import { BufferAttribute, BufferGeometry, MathUtils } from 'three';
-import { SUN_GALACTIC_RADIUS_KPC } from './galacticFrame';
+/**
+ * Runs in a Web Worker (galaxy.worker.ts), so it imports nothing that needs
+ * the main thread, not even three.
+ */
+/** Distance from the Sun to the galactic centre, in kpc. */
+export const SUN_GALACTIC_RADIUS_KPC = 8.2;
+const degToRad = (degrees: number) => (degrees * Math.PI) / 180;
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), max);
 
 /**
  * Procedural Milky Way, in kpc, in the galactic frame of galacticFrame.ts:
@@ -14,7 +21,7 @@ import { SUN_GALACTIC_RADIUS_KPC } from './galacticFrame';
  */
 
 /** Pitch angle of the spiral arms. */
-const ARM_PITCH = MathUtils.degToRad(12);
+const ARM_PITCH = degToRad(12);
 const ARM_TANGENT = Math.tan(ARM_PITCH);
 /** Where the arms leave the ends of the bar (kpc). */
 const ARM_START_RADIUS = 3;
@@ -25,7 +32,7 @@ const DISC_RADIUS = 15.5;
  */
 const INNER_ARM_RADIUS_AT_SUN = 6.95;
 /** Angle of the bar to the Sun–centre line; its near end at longitude > 0. */
-const BAR_ANGLE = MathUtils.degToRad(27);
+const BAR_ANGLE = degToRad(27);
 const BAR_HALF_LENGTH = 4.5;
 
 /** Angle of arm 0 where it leaves the bar, chosen to frame the Sun. */
@@ -84,21 +91,12 @@ class ParticleWriter {
     return phase + Math.log(radius / ARM_START_RADIUS) / ARM_TANGENT;
   }
 
-  toGeometry() {
-    const geometry = new BufferGeometry();
-    geometry.setAttribute(
-      'position',
-      new BufferAttribute(new Float32Array(this.positions), 3)
-    );
-    geometry.setAttribute(
-      'particleColor',
-      new BufferAttribute(new Float32Array(this.colors), 3)
-    );
-    geometry.setAttribute(
-      'particleSize',
-      new BufferAttribute(new Float32Array(this.sizes), 1)
-    );
-    return geometry;
+  toArrays(): ParticleArrays {
+    return {
+      positions: new Float32Array(this.positions),
+      colors: new Float32Array(this.colors),
+      sizes: new Float32Array(this.sizes),
+    };
   }
 }
 
@@ -138,7 +136,7 @@ const addBar = (writer: ParticleWriter, count: number) => {
   const axisX = -Math.cos(BAR_ANGLE);
   const axisY = Math.sin(BAR_ANGLE);
   for (let i = 0; i < count; i++) {
-    const along = MathUtils.clamp(
+    const along = clamp(
       writer.gaussian() * 1.8,
       -BAR_HALF_LENGTH,
       BAR_HALF_LENGTH
@@ -269,14 +267,22 @@ const addDust = (writer: ParticleWriter, clumps: number) => {
   }
 };
 
-export interface GalaxyGeometries {
-  /** Light: added on top of what is behind. */
-  light: BufferGeometry;
-  /** Dust: darkens what is behind (colour = opacity). */
-  dust: BufferGeometry;
+/** Per particle: position (kpc), colour × brightness, size (kpc). */
+export interface ParticleArrays {
+  positions: Float32Array;
+  colors: Float32Array;
+  sizes: Float32Array;
 }
 
-export const createGalaxyGeometries = (): GalaxyGeometries => {
+export interface GalaxyParticles {
+  /** Light: added on top of what is behind. */
+  light: ParticleArrays;
+  /** Dust: darkens what is behind (colour = opacity). */
+  dust: ParticleArrays;
+}
+
+/** ~185k light particles and ~29k of dust: ~80 ms, so not on the main thread. */
+export const generateGalaxyParticles = (): GalaxyParticles => {
   const light = new ParticleWriter();
   addCoreGlow(light);
   addDisc(light, 45_000);
@@ -289,5 +295,5 @@ export const createGalaxyGeometries = (): GalaxyGeometries => {
   const dust = new ParticleWriter();
   addDust(dust, 1_800);
 
-  return { light: light.toGeometry(), dust: dust.toGeometry() };
+  return { light: light.toArrays(), dust: dust.toArrays() };
 };

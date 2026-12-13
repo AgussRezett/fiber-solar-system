@@ -1,5 +1,6 @@
 import { Matrix4, MathUtils, Quaternion, Vector3 } from 'three';
 import { KILOPARSEC_UNITS } from '../../../consts/scales';
+import { SUN_GALACTIC_RADIUS_KPC } from './galaxyModel';
 
 /** Obliquity of the ecliptic at J2000 (equatorial → ecliptic). */
 const OBLIQUITY = MathUtils.degToRad(23.4392811);
@@ -29,9 +30,6 @@ export const equatorialToSceneDirection = (
 const GALACTIC_CENTRE = equatorialToSceneDirection(266.4051, -28.936175);
 /** North galactic pole. */
 const GALACTIC_NORTH_POLE = equatorialToSceneDirection(192.85948, 27.12825);
-
-/** Distance from the Sun to the galactic centre, in kpc. */
-export const SUN_GALACTIC_RADIUS_KPC = 8.2;
 
 /** Galactic axes in scene coordinates (unit vectors). */
 const GALACTIC_AXES = (() => {

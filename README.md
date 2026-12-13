@@ -41,7 +41,8 @@ Hecho con React, Three.js y React Three Fiber.
 ```
 assets-src/
   textures/       Texturas originales (no se publican, ver "Texturas")
-scripts/          generate-texture-lods.mjs, generate-star-catalog.mjs
+scripts/          generate-texture-lods.mjs, generate-star-catalog.mjs,
+                  generate-galaxy-texture.mjs (+ galaxy/galaxyModel.mjs)
 src/
   data/           Datos físicos reales (solarSystem.json) y su acceso tipado
   visuals/        Configuración visual por cuerpo: texturas, nubes, anillos...
@@ -98,10 +99,14 @@ System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
    cada una se calcula en el shader con su distancia real a la cámara, así
    que al moverte se desplazan entre sí (paralaje) y se encienden o apagan.
 3. **Desde ~30 pc** la foto y las estrellas se apagan, y desde ~100 pc
-   aparece el **modelo de la Vía Láctea** sobre fondo negro: procedural, a
-   escala real, con bulbo, barra, cuatro brazos espirales logarítmicos,
-   regiones de formación estelar, polvo y el brazo de Orión con el Sol a
-   8,2 kpc del centro.
+   aparece el **modelo de la Vía Láctea** sobre fondo negro, a escala real,
+   con bulbo, barra, cuatro brazos espirales logarítmicos, regiones de
+   formación estelar, polvo y el brazo de Orión con el Sol a 8,2 kpc del
+   centro. Como los planetas, es una textura sobre una geometría simple
+   (`MilkyWay.tsx`): un plano con la galaxia vista de frente, dos copias
+   desenfocadas arriba y abajo que le dan espesor, y un brillo que siempre
+   mira a la cámara para el bulbo (se achata al verla de canto). Alrededor de
+   la cámara el disco se desvanece, así la galaxia "se arma" al salir de ella.
 4. El zoom se detiene a **35 kpc**, con la galaxia entera en pantalla.
 
 Todo está orientado con las coordenadas galácticas reales: la foto del cielo
@@ -115,13 +120,16 @@ Rendimiento:
 - El catálogo (1,7 MB) se descarga recién al acercarte a esas distancias. Sus
   arrays van directo a la GPU sin procesarlos (el color de cada estrella se
   calcula en el shader), así que leerlo no congela ningún frame.
-- La galaxia se genera en un **Web Worker** (`galaxy.worker.ts`), fuera del
-  hilo principal.
-- La galaxia son ~200 mil manchas suaves superpuestas: cada píxel se pinta
-  decenas de veces. Por eso se dibuja en una pasada aparte, a la mitad de la
-  resolución CSS y sin MSAA (capa `LOW_RES_LAYER` de `lensPass.ts`), que se
-  suma en la pasada de lente: cuesta entre 16 y 64 veces menos y se ve igual.
-  Las manchas que quedarían enormes junto a la cámara se desvanecen antes.
+- La galaxia está **pre-renderizada**: `npm run galaxy`
+  (`scripts/generate-galaxy-texture.mjs`) genera el modelo procedural
+  (`scripts/galaxy/galaxyModel.mjs`, ~740 mil partículas de luz y polvo) y
+  lo "hornea" en una textura de 2048² (`public/assets/galaxy/milky_way.webp`,
+  ~130 KB). En vivo son 3 planos y un cuadrado con un shader mínimo, en vez
+  de cientos de miles de puntos superpuestos en cada frame. La textura guarda
+  el brillo en HDR (`v / (1 + v)`), así el núcleo no se satura en 8 bits.
+- A kiloparsecs las coordenadas de recorte llegan a 1e15 y la GPU pierde
+  triángulos: los shaders de la galaxia las reescalan a kpc (ver
+  `TAME_CLIP`), lo que no cambia nada en pantalla.
 - Los shaders de lo que aparece más tarde se compilan apenas se crea
   (`loading/precompile.ts`), no en su primer frame en pantalla.
 

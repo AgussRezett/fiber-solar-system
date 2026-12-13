@@ -12,7 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "textures": "node scripts/generate-texture-lods.mjs",
-    "stars": "node scripts/generate-star-catalog.mjs"
+    "stars": "node scripts/generate-star-catalog.mjs",
+    "galaxy": "node scripts/generate-galaxy-texture.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

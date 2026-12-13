@@ -1,13 +1,11 @@
 /**
- * Runs in a Web Worker (galaxy.worker.ts), so it imports nothing that needs
- * the main thread, not even three.
+ * Used by generate-galaxy-texture.mjs, which bakes it into a texture: the
+ * app never builds these ~200k particles, it shows the texture.
  */
-/** Distance from the Sun to the galactic centre, in kpc. */
+/** Distance from the Sun to the galactic centre, in kpc (as galacticFrame.ts). */
 export const SUN_GALACTIC_RADIUS_KPC = 8.2;
-const degToRad = (degrees: number) => (degrees * Math.PI) / 180;
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), max);
-
+const degToRad = (degrees) => (degrees * Math.PI) / 180;
+const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 /**
  * Procedural Milky Way, in kpc, in the galactic frame of galacticFrame.ts:
  * centre at the origin, the Sun at (−8.2, 0, 0), north pole +z, turning
@@ -19,7 +17,6 @@ const clamp = (value: number, min: number, max: number) =>
  * arms, dust lanes on their inner edge, and the small Orion spur where the
  * Sun is.
  */
-
 /** Pitch angle of the spiral arms. */
 const ARM_PITCH = degToRad(12);
 const ARM_TANGENT = Math.tan(ARM_PITCH);
@@ -34,7 +31,6 @@ const INNER_ARM_RADIUS_AT_SUN = 6.95;
 /** Angle of the bar to the Sun–centre line; its near end at longitude > 0. */
 const BAR_ANGLE = degToRad(27);
 const BAR_HALF_LENGTH = 4.5;
-
 /** Angle of arm 0 where it leaves the bar, chosen to frame the Sun. */
 const ARM_PHASE =
   Math.PI - Math.log(INNER_ARM_RADIUS_AT_SUN / ARM_START_RADIUS) / ARM_TANGENT;
@@ -43,55 +39,42 @@ const ARMS = [0, 1, 2, 3].map((index) => ({
   phase: ARM_PHASE + (index * Math.PI) / 2,
   brightness: index % 2 === 1 ? 1 : 0.6,
 }));
-
-type Rgb = readonly [number, number, number];
-const YOUNG_STARS: Rgb = [0.55, 0.7, 1];
-const OLD_STARS: Rgb = [1, 0.84, 0.62];
-const DISC_STARS: Rgb = [0.95, 0.9, 0.84];
-const NEBULAE: Rgb = [1, 0.32, 0.52];
-
+const YOUNG_STARS = [0.55, 0.7, 1];
+const OLD_STARS = [1, 0.84, 0.62];
+const DISC_STARS = [0.95, 0.9, 0.84];
+const NEBULAE = [1, 0.32, 0.52];
 /** Small fast seeded PRNG (mulberry32): the galaxy looks the same each time. */
-const createRandom = (seed: number) => () => {
+const createRandom = (seed) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
-
 class ParticleWriter {
-  readonly positions: number[] = [];
-  readonly colors: number[] = [];
-  readonly sizes: number[] = [];
-  readonly random = createRandom(20260101);
-
+  positions = [];
+  colors = [];
+  sizes = [];
+  random = createRandom(20260101);
+  /** Applied to every brightness pushed (see generateGalaxyParticles). */
+  brightnessScale = 1;
   gaussian() {
     const u = 1 - this.random();
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * this.random());
   }
-
-  push(
-    x: number,
-    y: number,
-    z: number,
-    color: Rgb,
-    brightness: number,
-    size: number
-  ) {
+  push(x, y, z, color, brightness, size) {
     this.positions.push(x, y, z);
     this.colors.push(
-      color[0] * brightness,
-      color[1] * brightness,
-      color[2] * brightness
+      color[0] * brightness * this.brightnessScale,
+      color[1] * brightness * this.brightnessScale,
+      color[2] * brightness * this.brightnessScale
     );
     this.sizes.push(size);
   }
-
   /** Angle of an arm at radius r (kpc): a logarithmic spiral. */
-  static armAngle(phase: number, radius: number) {
+  static armAngle(phase, radius) {
     return phase + Math.log(radius / ARM_START_RADIUS) / ARM_TANGENT;
   }
-
-  toArrays(): ParticleArrays {
+  toArrays() {
     return {
       positions: new Float32Array(this.positions),
       colors: new Float32Array(this.colors),
@@ -99,22 +82,19 @@ class ParticleWriter {
     };
   }
 }
-
-const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
+const mix = (a, b, t) => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-
 /** Radius along an arm: denser near the bar, thinning out to the edge. */
-const sampleArmRadius = (writer: ParticleWriter, scale: number) => {
+const sampleArmRadius = (writer, scale) => {
   for (;;) {
     const radius = ARM_START_RADIUS - Math.log(1 - writer.random()) * scale;
     if (radius < DISC_RADIUS) return radius;
   }
 };
-
-const addBulge = (writer: ParticleWriter, count: number) => {
+const addBulge = (writer, count) => {
   for (let i = 0; i < count; i++) {
     const x = writer.gaussian() * 0.75;
     const y = writer.gaussian() * 0.75;
@@ -130,8 +110,7 @@ const addBulge = (writer: ParticleWriter, count: number) => {
     );
   }
 };
-
-const addBar = (writer: ParticleWriter, count: number) => {
+const addBar = (writer, count) => {
   // Near end towards the Sun (−x) at positive longitude (+y).
   const axisX = -Math.cos(BAR_ANGLE);
   const axisY = Math.sin(BAR_ANGLE);
@@ -152,8 +131,7 @@ const addBar = (writer: ParticleWriter, count: number) => {
     );
   }
 };
-
-const addArms = (writer: ParticleWriter, count: number) => {
+const addArms = (writer, count) => {
   for (let i = 0; i < count; i++) {
     const arm = ARMS[i % ARMS.length];
     const radius = sampleArmRadius(writer, 4.5);
@@ -170,8 +148,7 @@ const addArms = (writer: ParticleWriter, count: number) => {
     );
   }
 };
-
-const addNebulae = (writer: ParticleWriter, count: number) => {
+const addNebulae = (writer, count) => {
   for (let i = 0; i < count; i++) {
     const arm = ARMS[i % ARMS.length];
     const radius = sampleArmRadius(writer, 4);
@@ -186,9 +163,8 @@ const addNebulae = (writer: ParticleWriter, count: number) => {
     );
   }
 };
-
 /** Older stars between the arms: an exponential disc. */
-const addDisc = (writer: ParticleWriter, count: number) => {
+const addDisc = (writer, count) => {
   for (let i = 0; i < count; i++) {
     // Surface density ∝ e^(−r/h): the radius follows a gamma(2) law.
     const radius =
@@ -206,9 +182,8 @@ const addDisc = (writer: ParticleWriter, count: number) => {
     );
   }
 };
-
 /** The Orion spur: a short branch between the two arms, through the Sun. */
-const addOrionSpur = (writer: ParticleWriter, count: number) => {
+const addOrionSpur = (writer, count) => {
   for (let i = 0; i < count; i++) {
     const offset = (writer.random() - 0.5) * 1.2; // rad, around the Sun
     const radius = SUN_GALACTIC_RADIUS_KPC * Math.exp(offset * 0.35);
@@ -223,9 +198,8 @@ const addOrionSpur = (writer: ParticleWriter, count: number) => {
     );
   }
 };
-
 /** Diffuse glow of the core, under everything else. */
-const addCoreGlow = (writer: ParticleWriter) => {
+const addCoreGlow = (writer) => {
   for (let i = 0; i < 24; i++) {
     writer.push(
       writer.gaussian() * 0.4,
@@ -237,12 +211,11 @@ const addCoreGlow = (writer: ParticleWriter) => {
     );
   }
 };
-
 /**
  * Dark dust clouds on the inner edge of the arms (drawn over the light), in
  * clumps rather than a continuous lane, as they look in other galaxies.
  */
-const addDust = (writer: ParticleWriter, clumps: number) => {
+const addDust = (writer, clumps) => {
   const PER_CLUMP = 16;
   for (let i = 0; i < clumps; i++) {
     const arm = ARMS[i % ARMS.length];
@@ -266,34 +239,24 @@ const addDust = (writer: ParticleWriter, clumps: number) => {
     }
   }
 };
-
-/** Per particle: position (kpc), colour × brightness, size (kpc). */
-export interface ParticleArrays {
-  positions: Float32Array;
-  colors: Float32Array;
-  sizes: Float32Array;
-}
-
-export interface GalaxyParticles {
-  /** Light: added on top of what is behind. */
-  light: ParticleArrays;
-  /** Dust: darkens what is behind (colour = opacity). */
-  dust: ParticleArrays;
-}
-
-/** ~185k light particles and ~29k of dust: ~80 ms, so not on the main thread. */
-export const generateGalaxyParticles = (): GalaxyParticles => {
+/**
+ * ~185k light particles (× density) and ~29k of dust. Each is { positions,
+ * colors, sizes }: Float32Arrays of position (kpc), colour × brightness,
+ * size (kpc). A higher density gives the same total light in more, dimmer
+ * particles: a smoother result.
+ */
+export const generateGalaxyParticles = ({ density = 1 } = {}) => {
   const light = new ParticleWriter();
+  const count = (n) => Math.round(n * density);
   addCoreGlow(light);
-  addDisc(light, 45_000);
-  addBulge(light, 25_000);
-  addBar(light, 18_000);
-  addArms(light, 90_000);
-  addOrionSpur(light, 3_000);
+  light.brightnessScale = 1 / density;
+  addDisc(light, count(45_000));
+  addBulge(light, count(25_000));
+  addBar(light, count(18_000));
+  addArms(light, count(90_000));
+  addOrionSpur(light, count(3_000));
   addNebulae(light, 3_000);
-
   const dust = new ParticleWriter();
   addDust(dust, 1_800);
-
   return { light: light.toArrays(), dust: dust.toArrays() };
 };

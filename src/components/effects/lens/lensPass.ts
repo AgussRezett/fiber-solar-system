@@ -1,7 +1,5 @@
 import {
-  Color,
   HalfFloatType,
-  LinearFilter,
   Mesh,
   OrthographicCamera,
   PlaneGeometry,
@@ -10,27 +8,14 @@ import {
   UnsignedByteType,
   WebGLRenderTarget,
   type Camera,
+  type Object3D,
   type WebGLRenderer,
 } from 'three';
 import { LENS_SETTINGS } from './lensSettings';
 
-/**
- * Layer of the objects drawn in the low-resolution pass (the Milky Way): the
- * main pass does not see them.
- */
-export const LOW_RES_LAYER = 2;
-/**
- * Resolution of the low-resolution pass, per CSS pixel. The galaxy is made
- * of soft overlapping blobs, each pixel covered ~100 times: at half the CSS
- * resolution and without MSAA it costs 16–64× less, and looks the same.
- */
-const LOW_RES_SCALE = 0.5;
-
 /** Matches lensDistortion.ts: p = q · (1 + k·r²) / (1 + k). */
 const fragmentShader = /* glsl */ `
   uniform sampler2D tScene;
-  uniform sampler2D tLowRes;
-  uniform float uLowResEnabled;
   uniform float uAspect;
   uniform float uDistortion;
   uniform float uChromaticAberration;
@@ -49,14 +34,11 @@ const fragmentShader = /* glsl */ `
 
     float scale = (1.0 + uDistortion * r2) / (1.0 + uDistortion);
     float fringe = uChromaticAberration * r2;
-    vec2 sceneUv = 0.5 + fromCenter * scale;
     vec3 color = vec3(
       texture2D(tScene, 0.5 + fromCenter * scale * (1.0 + fringe)).r,
-      texture2D(tScene, sceneUv).g,
+      texture2D(tScene, 0.5 + fromCenter * scale).g,
       texture2D(tScene, 0.5 + fromCenter * scale * (1.0 - fringe)).b
     );
-    // Light of the low-resolution pass, upscaled by the bilinear filter.
-    if (uLowResEnabled > 0.5) color += texture2D(tLowRes, sceneUv).rgb;
 
     float vignette = smoothstep(uVignetteStart, uVignetteEnd, sqrt(r2));
     color *= 1.0 - uVignetteStrength * vignette;
@@ -79,12 +61,6 @@ const vertexShader = /* glsl */ `
 
 const MSAA_SAMPLES = 4;
 
-/** Objects in the low-resolution pass call this while they are visible. */
-let lowResRequested = false;
-export const requestLowResPass = () => {
-  lowResRequested = true;
-};
-
 /**
  * Renders the scene into an off-screen target, then draws it to the screen
  * through the lens shader (distortion, chromatic aberration, vignette) in a
@@ -92,8 +68,6 @@ export const requestLowResPass = () => {
  */
 export class LensPass {
   readonly target: WebGLRenderTarget;
-  private readonly lowResTarget: WebGLRenderTarget;
-  private readonly savedClearColor = new Color();
   private readonly quadScene = new Scene();
   private readonly quadCamera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private readonly material: ShaderMaterial;
@@ -102,20 +76,14 @@ export class LensPass {
     // Half float keeps the HDR range (and smooth gradients in dark space)
     // until tone mapping; fall back to 8 bits where it cannot be rendered to.
     const canRenderFloat = renderer.extensions.has('EXT_color_buffer_float');
-    const type = canRenderFloat ? HalfFloatType : UnsignedByteType;
-    this.target = new WebGLRenderTarget(1, 1, { type, samples: MSAA_SAMPLES });
-    this.lowResTarget = new WebGLRenderTarget(1, 1, {
-      type,
-      depthBuffer: false,
-      minFilter: LinearFilter,
-      magFilter: LinearFilter,
+    this.target = new WebGLRenderTarget(1, 1, {
+      type: canRenderFloat ? HalfFloatType : UnsignedByteType,
+      samples: MSAA_SAMPLES,
     });
 
     this.material = new ShaderMaterial({
       uniforms: {
         tScene: { value: this.target.texture },
-        tLowRes: { value: this.lowResTarget.texture },
-        uLowResEnabled: { value: 0 },
         uAspect: { value: 1 },
         uDistortion: { value: LENS_SETTINGS.distortion },
         uChromaticAberration: { value: LENS_SETTINGS.chromaticAberration },
@@ -139,47 +107,18 @@ export class LensPass {
       Math.round(width * pixelRatio),
       Math.round(height * pixelRatio)
     );
-    this.lowResTarget.setSize(
-      Math.max(1, Math.round(width * LOW_RES_SCALE)),
-      Math.max(1, Math.round(height * LOW_RES_SCALE))
-    );
     this.material.uniforms.uAspect.value = width / height;
   }
 
-  render(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
-    const lowRes = lowResRequested;
-    lowResRequested = false;
-    this.material.uniforms.uLowResEnabled.value = lowRes ? 1 : 0;
-    if (lowRes) this.renderLowRes(renderer, scene, camera);
-
+  render(renderer: WebGLRenderer, scene: Object3D, camera: Camera) {
     renderer.setRenderTarget(this.target);
     renderer.render(scene, camera);
     renderer.setRenderTarget(null);
     renderer.render(this.quadScene, this.quadCamera);
   }
 
-  /** Only the LOW_RES_LAYER objects, over black. */
-  private renderLowRes(renderer: WebGLRenderer, scene: Scene, camera: Camera) {
-    const { background } = scene;
-    const layersMask = camera.layers.mask;
-    const clearColor = renderer.getClearColor(this.savedClearColor);
-    const clearAlpha = renderer.getClearAlpha();
-
-    scene.background = null;
-    camera.layers.set(LOW_RES_LAYER);
-    renderer.setClearColor(0x000000, 0);
-    renderer.setRenderTarget(this.lowResTarget);
-    renderer.clear();
-    renderer.render(scene, camera);
-
-    renderer.setClearColor(clearColor, clearAlpha);
-    camera.layers.mask = layersMask;
-    scene.background = background;
-  }
-
   dispose() {
     this.target.dispose();
-    this.lowResTarget.dispose();
     this.material.dispose();
     this.quadScene.traverse((object) => {
       if (object instanceof Mesh) object.geometry.dispose();
@@ -199,12 +138,3 @@ export const setActiveLensPass = (pass: LensPass | null) => {
  * them for this target.
  */
 export const getSceneRenderTarget = () => activePass?.target ?? null;
-
-/**
- * Where LOW_RES_LAYER objects should be drawn, and how many of their pixels
- * there are per CSS pixel. Without the lens pass they go in the main pass.
- */
-export const getLowResPassInfo = (pixelRatio: number) =>
-  activePass
-    ? { layer: LOW_RES_LAYER, pixelsPerCssPixel: LOW_RES_SCALE }
-    : { layer: 0, pixelsPerCssPixel: pixelRatio };

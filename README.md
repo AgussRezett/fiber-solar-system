@@ -1,8 +1,18 @@
-# Solaris
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets-src/brand/kepelar-logo-on-dark.svg" />
+    <img src="assets-src/brand/kepelar-logo-on-light.svg" alt="Kepelar" width="360" />
+  </picture>
+</h1>
 
-Simulador 3D del sistema solar en el navegador, inspirado en
-[NASA Eyes on the Solar System](https://eyes.nasa.gov/apps/solar-system/).
-Hecho con React, Three.js y React Three Fiber.
+Kepelar es un simulador 3D del sistema solar en el navegador, pensado como
+herramienta educativa: para recorrer el sistema solar en el aula o en casa.
+Está inspirado en
+[NASA Eyes on the Solar System](https://eyes.nasa.gov/apps/solar-system/) y
+hecho con React, Three.js y React Three Fiber.
+
+El nombre viene de Johannes Kepler, cuyas leyes mueven cada órbita del
+simulador.
 
 ## Scripts
 
@@ -68,7 +78,7 @@ Hecho con React, Three.js y React Three Fiber.
   portugués. La elección se recuerda entre visitas (ver "Idiomas").
 - **Pantalla completa** (botón junto al buscador). En iPhone Safari no
   permite que una página ocupe toda la pantalla: el botón explica cómo
-  agregar Solaris a la pantalla de inicio (Compartir → Agregar a inicio),
+  agregar Kepelar a la pantalla de inicio (Compartir → Agregar a inicio),
   desde donde se abre sin las barras del navegador. El HUD respeta el notch
   y tiene un diseño compacto para el celular en horizontal.
 - **Capas** (debajo del buscador): mostrar u ocultar órbitas, nombres y
@@ -476,3 +486,30 @@ cuerpo puede tenerlas con `nightLights` en `visuals/`.
 Los shaders de los materiales de three se amplían con
 `effects/patchMaterial.ts`: cada cambio (sombras, luces de noche) se suma a
 los anteriores, y los materiales con los mismos cambios comparten programa.
+
+## Marca
+
+El logo dibuja las dos primeras leyes de Kepler: una órbita elíptica con el Sol
+en uno de sus focos, y el área que barre el planeta. Los archivos están en
+`assets-src/brand/`. Los SVG son la fuente y `png/` tiene los mismos exportados
+en alta resolución:
+
+- `kepelar-mark-*`: solo el símbolo.
+- `kepelar-logo-*`: símbolo y nombre en horizontal.
+- `kepelar-logo-stacked-*`: símbolo arriba y nombre abajo.
+- `kepelar-icon.svg`: el ícono de la app, a sangre: cada plataforma redondea
+  las esquinas. De él salen `public/icon-512.png`, `icon-192.png` y
+  `apple-touch-icon.png`.
+- `kepelar-favicon.svg` (copiado a `public/favicon.svg`): con trazos más
+  gruesos y sin el área barrida, para que se lea a 16 px.
+
+Cada versión existe para fondo oscuro (`on-dark`), fondo claro (`on-light`) y
+en una sola tinta (`white`, `ink`). Colores: tinta `#1b2340` sobre papel
+`#f3ede1`, crema `#f1ead9` sobre el fondo de la app `#01010a`; el Sol
+`#ffc27a` (`#d9822b` sobre claro), el planeta `#8cb4ff` (`#3f6fd6` sobre
+claro).
+
+El nombre está escrito en [Fraunces](https://fonts.google.com/specimen/Fraunces)
+(licencia SIL OFL), peso 600 con los ejes SOFT 100 y WONK 1, en minúsculas.
+En los SVG las letras ya son trazos, así que no dependen de que la fuente esté
+instalada.

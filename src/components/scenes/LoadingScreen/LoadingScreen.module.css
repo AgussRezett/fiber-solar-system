@@ -22,8 +22,13 @@
   flex-shrink: 0;
 }
 
+.logo {
+  height: 44px;
+  margin-top: 1.5rem;
+}
+
 .loadingText {
-  margin-top: 2rem;
+  margin-top: 1.5rem;
   font-size: var(--text-lg);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-caps);

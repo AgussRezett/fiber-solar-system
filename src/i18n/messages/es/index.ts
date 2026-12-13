@@ -122,7 +122,7 @@ export const es: Messages = {
     enter: 'Pantalla completa',
     exit: 'Salir de pantalla completa',
     unsupportedTip:
-      'Este navegador no deja ver una página en pantalla completa. Tocá **Compartir** y **Agregar a inicio**: desde ese ícono Solaris se abre sin las barras del navegador.',
+      'Este navegador no deja ver una página en pantalla completa. Tocá **Compartir** y **Agregar a inicio**: desde ese ícono Kepelar se abre sin las barras del navegador.',
   },
 
   time: {

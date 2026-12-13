@@ -12,7 +12,7 @@ import {
 
 /**
  * Fullscreen on and off. Where a page cannot go fullscreen (Safari on
- * iPhone), it explains how to add Solaris to the home screen, from where
+ * iPhone), it explains how to add Kepelar to the home screen, from where
  * it opens without the browser's bars.
  */
 const FullscreenButton = () => {

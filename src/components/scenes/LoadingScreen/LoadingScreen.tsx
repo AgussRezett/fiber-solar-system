@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import MiniSolarSystem from './MiniSolarSystem/MiniSolarSystem';
+import logoUrl from '../../../../assets-src/brand/kepelar-logo-on-dark.svg';
 import styles from './LoadingScreen.module.css';
 import {
   selectLoadingProgress,
@@ -42,6 +43,7 @@ const LoadingScreen = () => {
         <MiniSolarSystem />
       </div>
 
+      <img className={styles.logo} src={logoUrl} alt="Kepelar" />
       <div className={styles.loadingText}>{t.loading}</div>
       <div className={styles.progressTrack}>
         <div

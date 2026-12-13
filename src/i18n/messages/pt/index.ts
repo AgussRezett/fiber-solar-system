@@ -120,7 +120,7 @@ export const pt: Messages = {
     enter: 'Tela cheia',
     exit: 'Sair da tela cheia',
     unsupportedTip:
-      'Este navegador não permite ver uma página em tela cheia. Toque em **Compartilhar** e **Adicionar à Tela de Início**: por esse ícone o Solaris abre sem as barras do navegador.',
+      'Este navegador não permite ver uma página em tela cheia. Toque em **Compartilhar** e **Adicionar à Tela de Início**: por esse ícone o Kepelar abre sem as barras do navegador.',
   },
 
   time: {

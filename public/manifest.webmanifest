@@ -1,7 +1,7 @@
 {
-  "name": "Solaris",
-  "short_name": "Solaris",
-  "description": "A true-to-scale Solar System simulator",
+  "name": "Kepelar",
+  "short_name": "Kepelar",
+  "description": "An educational, true-to-scale Solar System simulator",
   "lang": "en",
   "start_url": "/",
   "display": "fullscreen",

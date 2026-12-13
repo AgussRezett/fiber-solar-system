@@ -129,7 +129,7 @@ export const en = {
     enter: 'Fullscreen',
     exit: 'Exit fullscreen',
     unsupportedTip:
-      'This browser cannot show a page in fullscreen. Tap **Share** and **Add to Home Screen**: from that icon Solaris opens without the browser bars.',
+      'This browser cannot show a page in fullscreen. Tap **Share** and **Add to Home Screen**: from that icon Kepelar opens without the browser bars.',
   },
 
   time: {

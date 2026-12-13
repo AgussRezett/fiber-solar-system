@@ -32,8 +32,13 @@ Hecho con React, Three.js y React Three Fiber.
   pantalla. El cuerpo que estás orbitando no muestra su marcador (salvo desde
   fuera del Sistema Solar); tocar el marcador de un cuerpo lejano viaja
   hasta él.
-- **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` para moverse,
-  `Space` / `Ctrl` para subir o bajar, `Shift` para acelerar.
+- **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` o las flechas
+  para moverse, `E` / `Q` (o `Space` / `Ctrl`) para subir o bajar, `Shift`
+  para acelerar, la rueda para avanzar o retroceder (y, mientras arrastrás,
+  para cambiar la velocidad). Vuela como una nave, con inercia: acelera al
+  mantener una tecla, la velocidad sigue la mirada con suavidad al girar y
+  planea hasta frenar al soltar; la vista también sigue al mouse con un
+  leve retraso y sigue girando un poco al soltar el arrastre.
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
   por segundo) y "En vivo" para volver a la fecha actual. Los planetas se
   mueven por sus órbitas y giran sobre su eje según el reloj de simulación.

@@ -5,9 +5,10 @@ import { CAMERA_MODE } from '../../../types/cameraModes.type';
 
 const FREE_CAMERA_CONTROLS = [
   ['Arrastrar', 'Mirar'],
-  ['W A S D', 'Moverse'],
-  ['Espacio / Ctrl', 'Subir / Bajar'],
+  ['W A S D / flechas', 'Moverse'],
+  ['E / Q', 'Subir / Bajar'],
   ['Shift', 'Acelerar'],
+  ['Rueda', 'Avanzar / Retroceder'],
   ['Rueda + arrastrar', 'Velocidad'],
 ] as const;
 

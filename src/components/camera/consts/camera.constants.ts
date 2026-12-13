@@ -26,7 +26,24 @@ export const MIN_MOVE_SPEED = 0.001;
 export const FAST_MULTIPLIER = 6;
 export const SENSITIVITY = 0.004;
 /** How fast the view catches up with the mouse while looking around (1/s). */
-export const LOOK_DAMPING = 18;
+export const LOOK_DAMPING = 12;
+/**
+ * After releasing the drag the view keeps turning a little and slows down
+ * at this rate (1/s), like the orbit camera's glide.
+ */
+export const LOOK_INERTIA_DECAY = 6;
+/**
+ * Flight with inertia, as a ship: the velocity eases towards the keys'
+ * direction at this rate while they are held (1/s)...
+ */
+export const MOVE_ACCELERATION = 4;
+/** ...and glides to a stop at this one once released (1/s). */
+export const MOVE_GLIDE = 1.8;
+/**
+ * Free camera wheel (without dragging): a push forward or back, in
+ * multiples of the cruising speed per 100 px of wheel delta.
+ */
+export const WHEEL_PUSH = 0.8;
 export const MAX_PITCH = Math.PI / 2 - 0.01;
 export const DRAG_THRESHOLD = 5;
 /** Wheel delta → exponent of the speed factor change (multiplicative). */

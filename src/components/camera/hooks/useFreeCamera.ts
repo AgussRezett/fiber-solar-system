@@ -7,8 +7,12 @@ import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import { getRegisteredBodies } from '../../../store/bodyRegistry';
 import {
   LOOK_DAMPING,
+  LOOK_INERTIA_DECAY,
   MAX_CAMERA_DISTANCE,
   MIN_MOVE_SPEED,
+  MOVE_ACCELERATION,
+  MOVE_GLIDE,
+  WHEEL_PUSH,
   WHEEL_SPEED_SENSITIVITY,
 } from '../consts/camera.constants';
 
@@ -24,11 +28,36 @@ const getSettings = () => useCameraSettingsStore.getState();
 
 /** Below this (rad) the view has caught up with the mouse. */
 const LOOK_EPSILON = 1e-5;
+/** Below this (rad/s) the view has stopped turning after a drag. */
+const LOOK_VELOCITY_EPSILON = 1e-3;
+/** The turning speed on release is measured over this last stretch (ms). */
+const FLICK_WINDOW_MS = 80;
+/** Holding still this long (ms) before releasing means no coasting. */
+const FLICK_MAX_PAUSE_MS = 50;
+/** Fastest coasting turn (rad/s), so a wild flick does not spin the view. */
+const MAX_LOOK_VELOCITY = 6;
+/** Below this the camera has glided to a stop (fraction of the speed). */
+const THROTTLE_EPSILON = 1e-3;
+/** How quickly a speed change from the wheel takes effect (1/s). */
+const SPEED_FACTOR_DAMPING = 8;
 
 /** Largest fraction of the distance to the nearest surface covered per frame. */
 const MAX_STEP_FRACTION = 0.5;
 
-const moveDirection = new Vector3();
+/** Keys for each direction (layout-independent codes; arrows too). */
+const KEYS = {
+  right: ['KeyD', 'ArrowRight'],
+  left: ['KeyA', 'ArrowLeft'],
+  up: ['Space', 'KeyE'],
+  down: ['ControlLeft', 'KeyQ'],
+  back: ['KeyS', 'ArrowDown'],
+  forward: ['KeyW', 'ArrowUp'],
+  boost: ['ShiftLeft', 'ShiftRight'],
+} as const;
+
+const input = new Vector3();
+const targetVelocity = new Vector3();
+const forward = new Vector3();
 const bodyPosition = new Vector3();
 
 /** Distance from `point` to the closest body surface, in scene units. */
@@ -42,8 +71,14 @@ const getDistanceToNearestSurface = (point: Vector3) => {
 };
 
 /**
- * Fly camera: drag to look around (pointer lock), WASD / Space / Ctrl to move,
- * Shift to boost, wheel while dragging to change speed. Escape enters this mode.
+ * Fly camera: drag to look around (pointer lock), WASD / arrows to move,
+ * Space-E / Ctrl-Q up and down, Shift to boost, wheel to push forward or
+ * back, wheel while dragging to change speed. Escape enters this mode.
+ *
+ * It flies like a ship, with inertia: the velocity builds up while a key
+ * is held, follows the view smoothly as it turns, and glides to a stop
+ * when released. The view also eases after the mouse and keeps turning a
+ * little after a drag.
  *
  * At real scale a fixed speed is either useless near a moon or endless between
  * planets, so the speed is a fraction of the distance to the nearest surface:
@@ -60,8 +95,22 @@ export const useFreeCamera = () => {
   const drag = useRef<DragState | null>(null);
   /** Where the mouse wants the view; the camera eases towards it. */
   const look = useRef({ yaw: 0, pitch: 0 });
+  /** Recent targets of the view, to measure how fast it turned on release. */
+  const lookHistory = useRef<{ time: number; yaw: number; pitch: number }[]>(
+    []
+  );
+  /** Turning speed (rad/s): carried on after releasing a drag. */
+  const lookVelocity = useRef({ yaw: 0, pitch: 0 });
   const easingLook = useRef(false);
+  /**
+   * Velocity in world space, in multiples of the cruising speed (which
+   * depends on the distance to the nearest surface).
+   */
+  const throttle = useRef(new Vector3());
+  /** Wheel pushes since the last frame. */
+  const pendingPush = useRef(0);
   const speedFactor = useRef(getSettings().speedFactor);
+  const smoothSpeedFactor = useRef(getSettings().speedFactor);
 
   useEffect(
     () =>
@@ -76,6 +125,12 @@ export const useFreeCamera = () => {
   useEffect(() => {
     const keys = pressedKeys.current;
     const isPointerLocked = () => document.pointerLockElement === domElement;
+    // The first movement right after the pointer locks can be a bogus jump
+    // (a known Chrome quirk): it is skipped.
+    let skipNextMove = false;
+    const onPointerLockChange = () => {
+      skipNextMove = isPointerLocked();
+    };
 
     const onKeyDown = (event: KeyboardEvent) => {
       keys.add(event.code);
@@ -88,6 +143,9 @@ export const useFreeCamera = () => {
       if (!isFreeMode() || event.button !== 0) return;
 
       drag.current = { x: event.clientX, y: event.clientY, active: false };
+      // Grabbing the view stops it turning on its own.
+      lookVelocity.current = { yaw: 0, pitch: 0 };
+      lookHistory.current = [];
       // Read yaw/pitch in the same order they are written, or the view jumps.
       camera.rotation.reorder('YXZ');
       // Still easing from the last drag: keep aiming where it was heading.
@@ -96,7 +154,30 @@ export const useFreeCamera = () => {
       }
     };
 
-    const onMouseUp = () => {
+    /** Released while still moving the mouse: the view coasts on. */
+    const getReleaseVelocity = (now: number) => {
+      const history = lookHistory.current.filter(
+        (sample) => now - sample.time <= FLICK_WINDOW_MS
+      );
+      const first = history[0];
+      const last = history[history.length - 1];
+      if (!first || !last || now - last.time > FLICK_MAX_PAUSE_MS) {
+        return { yaw: 0, pitch: 0 };
+      }
+      const seconds = Math.max((last.time - first.time) / 1000, 1 / 60);
+      const yaw = (last.yaw - first.yaw) / seconds;
+      const pitch = (last.pitch - first.pitch) / seconds;
+      const scale = Math.min(1, MAX_LOOK_VELOCITY / Math.hypot(yaw, pitch));
+      return { yaw: yaw * scale, pitch: pitch * scale };
+    };
+
+    // Event times, not the time they are handled: on a slow frame several
+    // queue up and would all look simultaneous.
+    const onMouseUp = (event: MouseEvent) => {
+      if (drag.current?.active) {
+        lookVelocity.current = getReleaseVelocity(event.timeStamp);
+      }
+      lookHistory.current = [];
       drag.current = null;
       if (isPointerLocked()) document.exitPointerLock();
     };
@@ -107,6 +188,10 @@ export const useFreeCamera = () => {
 
       const { sensitivity, maxPitch, dragThreshold } = getSettings();
       const locked = isPointerLocked();
+      if (locked && skipNextMove) {
+        skipNextMove = false;
+        return;
+      }
       const dx = locked ? event.movementX : event.clientX - state.x;
       const dy = locked ? event.movementY : event.clientY - state.y;
 
@@ -116,27 +201,49 @@ export const useFreeCamera = () => {
         domElement.requestPointerLock();
       }
 
-      look.current.yaw -= dx * sensitivity;
-      look.current.pitch = MathUtils.clamp(
+      const pitch = MathUtils.clamp(
         look.current.pitch - dy * sensitivity,
         -maxPitch,
         maxPitch
       );
+      look.current.yaw -= dx * sensitivity;
+      look.current.pitch = pitch;
       easingLook.current = true;
+      // The first sample is where the drag started.
+      const time = event.timeStamp;
+      const history = lookHistory.current;
+      if (history.length === 0) {
+        history.push({
+          time: time - 1000 / 60,
+          yaw: look.current.yaw + dx * sensitivity,
+          pitch: look.current.pitch,
+        });
+      }
+      history.push({ time, ...look.current });
+      while (history.length > 2 && time - history[0].time > FLICK_WINDOW_MS) {
+        history.shift();
+      }
 
       state.x = event.clientX;
       state.y = event.clientY;
     };
 
     const onWheel = (event: WheelEvent) => {
-      if (!isFreeMode() || !drag.current?.active) return;
+      if (!isFreeMode()) return;
 
-      const { minSpeedFactor, maxSpeedFactor } = getSettings();
-      speedFactor.current = MathUtils.clamp(
-        speedFactor.current * Math.exp(-event.deltaY * WHEEL_SPEED_SENSITIVITY),
-        minSpeedFactor,
-        maxSpeedFactor
-      );
+      // While dragging, the wheel sets the speed...
+      if (drag.current?.active) {
+        const { minSpeedFactor, maxSpeedFactor } = getSettings();
+        speedFactor.current = MathUtils.clamp(
+          speedFactor.current *
+            Math.exp(-event.deltaY * WHEEL_SPEED_SENSITIVITY),
+          minSpeedFactor,
+          maxSpeedFactor
+        );
+        return;
+      }
+      // ...otherwise it pushes the camera forward or back.
+      pendingPush.current -= (event.deltaY / 100) * WHEEL_PUSH;
     };
 
     window.addEventListener('keydown', onKeyDown);
@@ -146,6 +253,7 @@ export const useFreeCamera = () => {
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('wheel', onWheel, { passive: true });
+    document.addEventListener('pointerlockchange', onPointerLockChange);
 
     return () => {
       window.removeEventListener('keydown', onKeyDown);
@@ -155,62 +263,130 @@ export const useFreeCamera = () => {
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('wheel', onWheel);
+      document.removeEventListener('pointerlockchange', onPointerLockChange);
     };
   }, [camera, domElement]);
 
+  /** Eases the view towards the mouse, and lets it coast after a drag. */
+  const updateLook = (
+    rotation: { x: number; y: number; order: string },
+    delta: number
+  ) => {
+    const velocity = lookVelocity.current;
+    if (
+      !drag.current &&
+      Math.hypot(velocity.yaw, velocity.pitch) > LOOK_VELOCITY_EPSILON
+    ) {
+      // Released while turning: keep turning, slower and slower.
+      // Exact for an exponential slowdown, so it coasts as far at any
+      // frame rate.
+      const { maxPitch } = getSettings();
+      const decay = Math.exp(-LOOK_INERTIA_DECAY * delta);
+      const travel = (1 - decay) / LOOK_INERTIA_DECAY;
+      look.current.yaw += velocity.yaw * travel;
+      look.current.pitch = MathUtils.clamp(
+        look.current.pitch + velocity.pitch * travel,
+        -maxPitch,
+        maxPitch
+      );
+      velocity.yaw *= decay;
+      velocity.pitch *= decay;
+      easingLook.current = true;
+    }
+
+    if (!easingLook.current) return;
+    rotation.order = 'YXZ';
+    rotation.y = MathUtils.damp(
+      rotation.y,
+      look.current.yaw,
+      LOOK_DAMPING,
+      delta
+    );
+    rotation.x = MathUtils.damp(
+      rotation.x,
+      look.current.pitch,
+      LOOK_DAMPING,
+      delta
+    );
+    easingLook.current =
+      Math.abs(rotation.y - look.current.yaw) > LOOK_EPSILON ||
+      Math.abs(rotation.x - look.current.pitch) > LOOK_EPSILON ||
+      Math.hypot(velocity.yaw, velocity.pitch) > LOOK_VELOCITY_EPSILON;
+  };
+
   useFrame((state, delta) => {
     if (!isFreeMode()) {
+      // Another mode took the camera: no leftover motion when coming back.
       easingLook.current = false;
+      lookVelocity.current = { yaw: 0, pitch: 0 };
+      throttle.current.set(0, 0, 0);
+      pendingPush.current = 0;
       return;
     }
 
-    if (easingLook.current) {
-      // Ease towards the mouse instead of snapping to it.
-      const { rotation } = state.camera;
-      rotation.order = 'YXZ';
-      rotation.y = MathUtils.damp(
-        rotation.y,
-        look.current.yaw,
-        LOOK_DAMPING,
-        delta
-      );
-      rotation.x = MathUtils.damp(
-        rotation.x,
-        look.current.pitch,
-        LOOK_DAMPING,
-        delta
-      );
-      easingLook.current =
-        Math.abs(rotation.y - look.current.yaw) > LOOK_EPSILON ||
-        Math.abs(rotation.x - look.current.pitch) > LOOK_EPSILON;
-    }
+    const { camera } = state;
+    updateLook(camera.rotation, delta);
 
     const keys = pressedKeys.current;
-    const axis = (positive: string, negative: string) =>
-      (keys.has(positive) ? 1 : 0) - (keys.has(negative) ? 1 : 0);
+    const held = (codes: readonly string[]) =>
+      codes.some((code) => keys.has(code)) ? 1 : 0;
+    const { fastMultiplier } = getSettings();
 
-    moveDirection.set(
-      axis('KeyD', 'KeyA'),
-      axis('Space', 'ControlLeft'),
-      axis('KeyS', 'KeyW')
+    // Where the keys want to go, in multiples of the cruising speed.
+    input.set(
+      held(KEYS.right) - held(KEYS.left),
+      held(KEYS.up) - held(KEYS.down),
+      held(KEYS.back) - held(KEYS.forward)
     );
-    if (moveDirection.lengthSq() === 0) return;
+    const steering = input.lengthSq() > 0;
+    targetVelocity.set(0, 0, 0);
+    if (steering) {
+      const boost = held(KEYS.boost) ? fastMultiplier : 1;
+      targetVelocity
+        .copy(input)
+        .normalize()
+        .applyQuaternion(camera.quaternion)
+        .multiplyScalar(boost);
+    }
 
-    const boost = keys.has('ShiftLeft') ? getSettings().fastMultiplier : 1;
-    const distance = getDistanceToNearestSurface(state.camera.position);
-    const speed = Math.max(
-      distance * speedFactor.current * boost,
+    // Build up speed while steering, glide to a stop when released.
+    const velocity = throttle.current;
+    velocity.lerp(
+      targetVelocity,
+      1 - Math.exp(-(steering ? MOVE_ACCELERATION : MOVE_GLIDE) * delta)
+    );
+    if (pendingPush.current !== 0) {
+      forward.set(0, 0, -1).applyQuaternion(camera.quaternion);
+      velocity
+        .addScaledVector(forward, pendingPush.current)
+        .clampLength(0, fastMultiplier);
+      pendingPush.current = 0;
+    }
+    const throttleAmount = velocity.length();
+    if (throttleAmount < THROTTLE_EPSILON) {
+      velocity.set(0, 0, 0);
+      return;
+    }
+
+    smoothSpeedFactor.current = MathUtils.damp(
+      smoothSpeedFactor.current,
+      speedFactor.current,
+      SPEED_FACTOR_DAMPING,
+      delta
+    );
+    const distance = getDistanceToNearestSurface(camera.position);
+    const cruisingSpeed = Math.max(
+      distance * smoothSpeedFactor.current,
       MIN_MOVE_SPEED
     );
     // A long frame (or a high factor) must not jump through a surface.
     const step = Math.min(
-      speed * delta,
+      throttleAmount * cruisingSpeed * delta,
       Math.max(distance * MAX_STEP_FRACTION, MIN_MOVE_SPEED * delta)
     );
 
-    moveDirection.normalize().applyQuaternion(state.camera.quaternion);
-    state.camera.position
-      .addScaledVector(moveDirection, step)
+    camera.position
+      .addScaledVector(velocity, step / throttleAmount)
       .clampLength(0, MAX_CAMERA_DISTANCE);
   });
 };

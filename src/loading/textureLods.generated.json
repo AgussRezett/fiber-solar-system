@@ -56,9 +56,9 @@
   "saturn/rings_color.jpg": {
     "low": "/assets/textures/low/saturn/rings_color.jpg"
   },
-  "stars_milky_way.jpg": {
-    "low": "/assets/textures/low/stars_milky_way.jpg",
-    "high": "/assets/textures/high/stars_milky_way.jpg"
+  "sky/milky_way_glow.jpg": {
+    "low": "/assets/textures/low/sky/milky_way_glow.jpg",
+    "high": "/assets/textures/high/sky/milky_way_glow.jpg"
   },
   "sun/map.jpg": {
     "low": "/assets/textures/low/sun/map.jpg",

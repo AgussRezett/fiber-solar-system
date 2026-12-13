@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   AdditiveBlending,
+  MathUtils,
   type BufferGeometry,
   type Points,
   type ShaderMaterial,
@@ -9,10 +10,7 @@ import {
 import { PARSEC_UNITS } from '../../../consts/scales';
 import { loadStarCatalog } from './starCatalog';
 import { precompile } from '../../../loading/precompile';
-import {
-  STAR_FIELD_PRELOAD_DISTANCE,
-  getDeepSpaceLevels,
-} from './deepSpaceLevels';
+import { getDeepSpaceLevels } from './deepSpaceLevels';
 
 /** Stars this faint (apparent magnitude) or brighter are fully visible. */
 const LIMIT_MAGNITUDE = 6.5;
@@ -21,7 +19,9 @@ const BASE_SIZE_PX = 1.6;
 const MAX_SIZE_PX = 9;
 /** Stars are whiter to the eye than their blackbody colour (0..1). */
 const COLOR_SATURATION = 0.75;
-/** Drawn right after the sky photo and before the bodies. */
+/** Fade-in once the catalogue arrives, in seconds. */
+const APPEAR_SECONDS = 1.5;
+/** Drawn right after the sky glow and before the bodies. */
 export const STAR_FIELD_RENDER_ORDER = -0.9;
 
 const vertexShader = /* glsl */ `
@@ -75,6 +75,10 @@ const vertexShader = /* glsl */ `
     gl_PointSize = clamp(uBaseSize * pow(flux, 0.25), uBaseSize, uMaxSize) * uPixelRatio;
     vColor = getStarColor(colorIndexMilli * 0.001) * alpha * min(pow(flux, 0.1), 2.0);
     gl_Position = projectionMatrix * mvPosition;
+    // No depth test: pin the depth halfway, so the far plane never clips a
+    // star by rounding, and bring the clip coordinates (up to 1e13) to pc.
+    gl_Position.z = 0.5 * gl_Position.w;
+    gl_Position /= uParsec;
   }
 `;
 
@@ -90,23 +94,38 @@ const fragmentShader = /* glsl */ `
 `;
 
 /**
- * The real stars around the Sun, as 3D points: once the camera leaves the
- * Solar System they move against each other (parallax) and change brightness
- * with their real distance. Their positions come from the HYG catalogue,
- * relative to the Sun, which is the scene's origin.
+ * The real stars around the Sun, as 3D points, always: from the Solar System
+ * they are the night sky, and once the camera leaves it they move against
+ * each other (parallax) and change brightness with their real distance.
+ * Their positions come from the HYG catalogue, relative to the Sun, which is
+ * the scene's origin.
  *
  * Drawn like the sky: no depth test, before the bodies, which cover them.
  */
 const StarField = () => {
   const [geometry, setGeometry] = useState<BufferGeometry | null>(null);
-  const requested = useRef(false);
+  const appear = useRef(0);
   const pointsRef = useRef<Points>(null);
   const materialRef = useRef<ShaderMaterial>(null);
   const gl = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const scene = useThree((state) => state.scene);
 
-  // Loaded well before it shows: compile it now, not on its first frame.
+  // Downloaded alongside the textures (1.7 MB); it fades in on arrival.
+  useEffect(() => {
+    let cancelled = false;
+    loadStarCatalog().then(
+      (loaded) => {
+        if (!cancelled) setGeometry(loaded);
+      },
+      (error: unknown) => console.warn(error)
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Compile it now, not on its first frame.
   useEffect(() => {
     if (geometry && pointsRef.current) {
       precompile(gl, pointsRef.current, camera, scene);
@@ -125,20 +144,14 @@ const StarField = () => {
     []
   );
 
-  useFrame(({ camera, gl }) => {
-    const distance = camera.position.length();
-    if (!requested.current && distance > STAR_FIELD_PRELOAD_DISTANCE) {
-      requested.current = true;
-      loadStarCatalog().then(setGeometry, (error: unknown) => {
-        requested.current = false;
-        console.warn(error);
-      });
-    }
-
+  useFrame(({ camera, gl }, delta) => {
     const points = pointsRef.current;
     const material = materialRef.current;
     if (!points || !material) return;
-    const opacity = getDeepSpaceLevels(distance).stars;
+    appear.current = Math.min(1, appear.current + delta / APPEAR_SECONDS);
+    const opacity =
+      getDeepSpaceLevels(camera.position.length()).stars *
+      MathUtils.smoothstep(appear.current, 0, 1);
     points.visible = opacity > 0;
     material.uniforms.uOpacity.value = opacity;
     material.uniforms.uPixelRatio.value = gl.getPixelRatio();

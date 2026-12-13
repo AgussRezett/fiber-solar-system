@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import {
   AdditiveBlending,
+  DoubleSide,
   NoColorSpace,
   PlaneGeometry,
   ShaderMaterial,
@@ -129,6 +130,8 @@ const createPlaneMaterial = (texture: Texture, blur: number) =>
     },
     vertexShader: planeVertexShader,
     fragmentShader: planeFragmentShader,
+    // Seen from either side of the galactic plane.
+    side: DoubleSide,
     blending: AdditiveBlending,
     depthTest: false,
     depthWrite: false,

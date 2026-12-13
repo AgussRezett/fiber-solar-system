@@ -31,13 +31,6 @@ const LEVELS = { low: 1024, high: 4096 };
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.gif']);
 /** Folders kept only as history; never served. */
 const IGNORED_DIRS = new Set(['old']);
-/**
- * Star fields are made of 1 px stars: averaging pixels (a normal resize)
- * erases them. These are shrunk keeping the brightest pixel of each block
- * instead.
- */
-const STAR_FIELDS = new Set(['stars_milky_way.jpg']);
-
 const listImages = async (dir) => {
   const entries = await readdir(dir, { withFileTypes: true });
   const files = await Promise.all(
@@ -69,46 +62,11 @@ const isUpToDate = async (source, output) => {
   }
 };
 
-/** Max-pooling: each output pixel takes the brightest value of its block. */
-const shrinkKeepingPeaks = async (source, width) => {
-  const { data, info } = await sharp(source, { limitInputPixels: false })
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const factor = Math.ceil(info.width / width);
-  if (factor <= 1) return sharp(source, { limitInputPixels: false });
-
-  const { channels } = info;
-  const outWidth = Math.floor(info.width / factor);
-  const outHeight = Math.floor(info.height / factor);
-  const out = Buffer.alloc(outWidth * outHeight * channels);
-
-  for (let y = 0; y < outHeight; y++) {
-    for (let x = 0; x < outWidth; x++) {
-      const target = (y * outWidth + x) * channels;
-      for (let dy = 0; dy < factor; dy++) {
-        const row = (y * factor + dy) * info.width;
-        for (let dx = 0; dx < factor; dx++) {
-          const from = (row + x * factor + dx) * channels;
-          for (let c = 0; c < channels; c++) {
-            out[target + c] = Math.max(out[target + c], data[from + c]);
-          }
-        }
-      }
-    }
-  }
-
-  return sharp(out, {
-    raw: { width: outWidth, height: outHeight, channels },
+const encode = async (source, output, width, channels) => {
+  let image = sharp(source, { limitInputPixels: false }).resize({
+    width,
+    withoutEnlargement: true,
   });
-};
-
-const encode = async (source, output, width, channels, isStarField) => {
-  let image = isStarField
-    ? await shrinkKeepingPeaks(source, width)
-    : sharp(source, { limitInputPixels: false }).resize({
-        width,
-        withoutEnlargement: true,
-      });
   // Grayscale maps (displacement, specular) stay single-channel.
   if (channels === 1) image = image.toColourspace('b-w');
   image =
@@ -140,7 +98,7 @@ const main = async () => {
 
       const output = join(OUTPUT_DIR, level, outputPath);
       if (!(await isUpToDate(source, output))) {
-        await encode(source, output, maxWidth, channels, STAR_FIELDS.has(key));
+        await encode(source, output, maxWidth, channels);
         console.log(`${level.padEnd(4)} ${key}`);
       }
       manifest[key][level] = `${PUBLIC_URL}/${level}/${toUrlPath(outputPath)}`;

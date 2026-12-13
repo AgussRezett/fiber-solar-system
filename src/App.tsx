@@ -3,6 +3,7 @@ import SkyBackground from './components/scenes/SkyBackground/SkyBackground';
 import DeepSpace from './components/scenes/deepSpace/DeepSpace';
 import CameraController from './components/camera/CameraController';
 import SunLight from './components/effects/SunLight/SunLight';
+import SunGlow from './components/effects/SunGlow/SunGlow';
 import SolarSystem from './components/systems/SolarSystem';
 import LabelLayoutSystem from './components/objects/Celestial/labels/LabelLayoutSystem';
 import SceneWarmup from './loading/SceneWarmup';
@@ -25,6 +26,7 @@ const App = () => (
     */}
     <Suspense fallback={null}>
       <SolarSystem />
+      <SunGlow />
       <SkyBackground />
       <DeepSpace />
       <LabelLayoutSystem />

@@ -8,10 +8,11 @@ import {
 /**
  * How the view changes as the camera leaves the Solar System, like NASA Eyes:
  *
- * 1. Solar System: the sky is a photo (stars infinitely far away).
- * 2. Past ~1,500 AU, where no planet can be told apart any more, the real
- *    stars fade in as 3D points: from here on they shift with the camera.
- * 3. Past ~30 pc the photo and the stars fade out, and from ~100 pc the model
+ * 1. Solar System: the real stars are 3D points, over the diffuse glow of
+ *    the Milky Way (a photo without stars). From so close they barely move.
+ * 2. Past ~1,500 AU no planet can be told apart any more; the stars, the
+ *    same points, start to shift with the camera (parallax).
+ * 3. Past ~30 pc the glow and the stars fade out, and from ~100 pc the model
  *    of the Milky Way fades in over a black background.
  * 4. The zoom stops at MAX_CAMERA_DISTANCE (camera.constants.ts), with the
  *    whole galaxy in view.
@@ -19,11 +20,9 @@ import {
  * Every fade is a smoothstep over log(distance), so it tracks the zoom (which
  * is exponential) at an even pace.
  */
-const STAR_FIELD_FADE_IN = [1_500 * AU_UNITS, 15_000 * AU_UNITS] as const;
+const SOLAR_SYSTEM_RADIUS = 1_500 * AU_UNITS;
 const STARS_FADE_OUT = [30 * PARSEC_UNITS, 300 * PARSEC_UNITS] as const;
 const GALAXY_FADE_IN = [100 * PARSEC_UNITS, 1 * KILOPARSEC_UNITS] as const;
-/** The photo dims while the 3D stars take over, so these stand out. */
-const SKY_DIMMED_BY_STAR_FIELD = 0.4;
 
 const fadeIn = (distance: number, [from, to]: readonly [number, number]) =>
   MathUtils.smoothstep(
@@ -33,7 +32,7 @@ const fadeIn = (distance: number, [from, to]: readonly [number, number]) =>
   );
 
 export interface DeepSpaceLevels {
-  /** Brightness of the sky photo (0..1). */
+  /** Brightness of the Milky Way glow behind the stars (0..1). */
   sky: number;
   /** Opacity of the 3D star field (0..1). */
   stars: number;
@@ -45,20 +44,17 @@ export interface DeepSpaceLevels {
 export const getDeepSpaceLevels = (
   distanceFromSun: number
 ): DeepSpaceLevels => {
-  const starFieldIn = fadeIn(distanceFromSun, STAR_FIELD_FADE_IN);
   const starsOut = fadeIn(distanceFromSun, STARS_FADE_OUT);
   return {
-    sky: (1 - SKY_DIMMED_BY_STAR_FIELD * starFieldIn) * (1 - starsOut),
-    stars: starFieldIn * (1 - starsOut),
+    sky: 1 - starsOut,
+    stars: 1 - starsOut,
     galaxy: fadeIn(distanceFromSun, GALAXY_FADE_IN),
   };
 };
 
 /** True once the camera is so far out that the Solar System is a point. */
 export const isBeyondSolarSystem = (distanceFromSun: number) =>
-  distanceFromSun > STAR_FIELD_FADE_IN[0];
+  distanceFromSun > SOLAR_SYSTEM_RADIUS;
 
-/** Starts loading the star catalogue a bit before it is needed. */
-export const STAR_FIELD_PRELOAD_DISTANCE = STAR_FIELD_FADE_IN[0] / 10;
-/** Builds the galaxy model a bit before it is needed. */
+/** Loads the galaxy texture a bit before it is needed. */
 export const GALAXY_PRELOAD_DISTANCE = GALAXY_FADE_IN[0] / 10;

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { BackSide, type Mesh, type MeshBasicMaterial } from 'three';
 import { SKY_RADIUS_UNITS } from '../../../consts/scales';
-import { SKY_TEXTURE } from '../../../visuals/skyVisuals';
+import { SKY_GLOW_GAIN, SKY_TEXTURE } from '../../../visuals/skyVisuals';
 import { useTextureAsset } from '../../../loading/useTextureAsset';
 import { getBestDetailUrl } from '../../../loading/textureLod';
 import { getDeepSpaceLevels } from '../deepSpace/deepSpaceLevels';
@@ -13,10 +13,11 @@ const SKY_SEGMENTS = 64;
 const SKY_ORIENTATION = getSkyOrientation();
 
 /**
- * Photo of the sky as seen from the Solar System, on a sphere centred on the
- * camera, so it never gets closer. It does not write depth and is drawn
- * first, so everything else always lands in front of it. Far outside the
- * Solar System it fades out (see deepSpaceLevels.ts).
+ * Diffuse glow of the Milky Way as seen from the Solar System (a photo with
+ * its stars removed; those are 3D points), on a sphere centred on the camera,
+ * so it never gets closer. It does not write depth and is drawn first, so
+ * everything else always lands in front of it. Far outside the Solar System
+ * it fades out (see deepSpaceLevels.ts).
  */
 const SkyBackground = () => {
   const texture = useTextureAsset(getBestDetailUrl(SKY_TEXTURE));
@@ -29,7 +30,7 @@ const SkyBackground = () => {
     // The Sun is the scene's origin.
     const brightness = getDeepSpaceLevels(camera.position.length()).sky;
     sky.visible = brightness > 0;
-    sky.material.color.setScalar(brightness);
+    sky.material.color.setScalar(brightness / SKY_GLOW_GAIN);
   });
 
   return (

@@ -14,6 +14,9 @@ Hecho con React, Three.js y React Three Fiber.
 | `npm run lint`      | ESLint (incluye las reglas de React Hooks)  |
 | `npm run format`    | Formatea con Prettier                       |
 | `npm run textures`  | Regenera los niveles de detalle de texturas |
+| `npm run sky`       | Quita las estrellas de la foto del cielo    |
+| `npm run stars`     | Regenera el catálogo de estrellas           |
+| `npm run galaxy`    | Pre-renderiza la textura de la galaxia      |
 
 ## Controles
 
@@ -91,14 +94,17 @@ convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.
 Al alejarte del Sol la vista cambia por etapas, como en Eyes on the Solar
 System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
 
-1. **Sistema Solar**: el cielo es una foto en una esfera que sigue a la
-   cámara (las estrellas están "en el infinito").
-2. **Desde ~1.500 UA** aparecen, con un fundido, las **estrellas reales en
-   3D**: ~110.000 del catálogo HYG, con su posición, su magnitud absoluta y
-   su color (índice B−V → temperatura → color de cuerpo negro). El brillo de
-   cada una se calcula en el shader con su distancia real a la cámara, así
-   que al moverte se desplazan entre sí (paralaje) y se encienden o apagan.
-3. **Desde ~30 pc** la foto y las estrellas se apagan, y desde ~100 pc
+1. **Siempre**, también orbitando un planeta, el cielo son las **estrellas
+   reales en 3D**: ~110.000 del catálogo HYG, con su posición, su magnitud
+   absoluta y su color (índice B−V → temperatura → color de cuerpo negro).
+   Detrás hay solo el brillo difuso de la Vía Láctea: una foto del cielo a
+   la que se le borraron las estrellas (`npm run sky`, filtro de mediana),
+   así no hay una "copia plana" de las estrellas que delate el truco.
+2. **Desde ~1.500 UA** ya no se distingue ningún planeta, y las mismas
+   estrellas empiezan a moverse: el brillo de cada una se calcula en el
+   shader con su distancia real a la cámara, así que al alejarte se
+   desplazan entre sí (paralaje) y se encienden o apagan.
+3. **Desde ~30 pc** el brillo difuso y las estrellas se apagan, y desde ~100 pc
    aparece el **modelo de la Vía Láctea** sobre fondo negro, a escala real,
    con bulbo, barra, cuatro brazos espirales logarítmicos, regiones de
    formación estelar, polvo y el brazo de Orión con el Sol a 8,2 kpc del
@@ -111,14 +117,16 @@ System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
 
 Todo está orientado con las coordenadas galácticas reales: la foto del cielo
 (un mapa equirectangular en coordenadas galácticas) coincide con el catálogo
-de estrellas y su banda con el plano del modelo. Cuando el disco del Sol mide
-menos de unos píxeles (desde los planetas exteriores) se dibuja como un punto
-brillante, para que nunca desaparezca.
+de estrellas y su banda con el plano del modelo. El Sol tiene un resplandor
+(`effects/SunGlow`) que nace en el borde de su disco y que tapan los planetas
+que pasan delante; cuando el disco mide menos de unos píxeles (desde los
+planetas exteriores) se dibuja como un punto brillante, para que nunca
+desaparezca.
 
 Rendimiento:
 
-- El catálogo (1,7 MB) se descarga recién al acercarte a esas distancias. Sus
-  arrays van directo a la GPU sin procesarlos (el color de cada estrella se
+- El catálogo (1,7 MB) se descarga junto con las texturas y las estrellas
+  aparecen con un fundido al llegar. Sus arrays van directo a la GPU sin procesarlos (el color de cada estrella se
   calcula en el shader), así que leerlo no congela ningún frame.
 - La galaxia está **pre-renderizada**: `npm run galaxy`
   (`scripts/generate-galaxy-texture.mjs`) genera el modelo procedural
@@ -170,8 +178,10 @@ el manifiesto `src/loading/textureLods.generated.json`:
   (GPU y memoria) cuando volvés a alejarte.
 
 Los dos niveles tienen los mismos mapas, así que cambiar de uno a otro nunca
-recompila shaders. El cielo usa siempre el nivel high (4K), reducido con
-max-pooling para que las estrellas de 1 px no desaparezcan.
+recompila shaders. El cielo (`sky/milky_way_glow.jpg`) lo genera
+`npm run sky` desde la foto original, `assets-src/sky/stars_milky_way.jpg`;
+se guarda 4 veces más brillante para que el degradado no se vea en franjas
+con 8 bits, y la app lo divide de vuelta.
 
 Para agregar o cambiar una textura: ponela en `assets-src/textures`,
 referenciala en `visuals/` y corré `npm run textures`.

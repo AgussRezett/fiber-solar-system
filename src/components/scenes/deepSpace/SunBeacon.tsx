@@ -2,7 +2,6 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   AdditiveBlending,
-  MathUtils,
   Ray,
   Vector3,
   type Points,
@@ -14,11 +13,8 @@ import {
   getRegisteredBody,
 } from '../../../store/bodyRegistry';
 import { getApparentSizePx } from '../../objects/Celestial/utils/apparentSize';
+import { getSunBeaconOpacity } from './sunBeaconOpacity';
 
-/** The beacon shows while the Sun's disc is smaller than this (px)... */
-const HIDDEN_ABOVE_PX = 5;
-/** ...and is fully on once the disc is below this. */
-const VISIBLE_BELOW_PX = 1.5;
 /** Size of the glow, in CSS px. */
 const BEACON_SIZE_PX = 28;
 /** Over the bodies and the galaxy. */
@@ -91,8 +87,7 @@ const SunBeacon = () => {
       camera,
       size.height
     );
-    let opacity =
-      1 - MathUtils.smoothstep(discPx, VISIBLE_BELOW_PX, HIDDEN_ABOVE_PX);
+    let opacity = getSunBeaconOpacity(discPx);
     if (opacity > 0 && isSunHidden(camera.position, distance)) opacity = 0;
 
     points.visible = opacity > 0;

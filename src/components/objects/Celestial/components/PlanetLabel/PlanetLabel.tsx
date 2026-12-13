@@ -28,6 +28,18 @@ const MARKER_SIZE_PX: Record<LabelVariant, number> = {
   star: 20,
 };
 
+/**
+ * The marker: a regular pentagon, point up, centred on the body. Unit
+ * circumradius, shrunk a little so the stroke stays inside the box.
+ */
+const PENTAGON_RADIUS = 0.9;
+const PENTAGON_POINTS = Array.from({ length: 5 }, (_, k) => {
+  const angle = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
+  const x = PENTAGON_RADIUS * Math.cos(angle);
+  const y = PENTAGON_RADIUS * Math.sin(angle);
+  return `${x.toFixed(4)},${y.toFixed(4)}`;
+}).join(' ');
+
 interface Props {
   bodyId: string;
   name: string;
@@ -126,10 +138,15 @@ const PlanetLabel = ({
           onPointerLeave={() => unhover(bodyId)}
           {...tap}
         >
-          <div
-            className={styles.orientationCircle}
-            style={{ borderColor: color }}
-          />
+          <div className={styles.marker}>
+            <svg viewBox="-1 -1 2 2" aria-hidden="true">
+              <polygon
+                points={PENTAGON_POINTS}
+                stroke={color}
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+          </div>
           <span ref={textRef} className={styles.labelText}>
             {name}
           </span>

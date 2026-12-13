@@ -35,8 +35,8 @@ Hecho con React, Three.js y React Three Fiber.
   pantalla). No hay tope en los polos: como en Eyes de la NASA, la cámara
   pasa por encima y sigue de largo, y el cuerpo queda dado vuelta. Al viajar
   a otro cuerpo la vista vuelve a quedar con el norte arriba. Alejándote salís del Sistema Solar
-  hasta ver la Vía Láctea entera (ver "Espacio profundo"). Las lunas tienen
-  un marcador más chico, que aparece cuando su órbita se distingue en
+  hasta ver la Vía Láctea entera (ver "Espacio profundo"). Cada cuerpo se
+  marca con un pentágono fino en su color; las lunas tienen uno más chico, que aparece cuando su órbita se distingue en
   pantalla. El cuerpo que estás orbitando no muestra su marcador (salvo desde
   fuera del Sistema Solar); tocar el marcador de un cuerpo lejano viaja
   hasta él.
@@ -291,7 +291,7 @@ Todo está orientado con las coordenadas galácticas reales: la foto del cielo
 de estrellas y su banda con el plano del modelo. Cuando el disco del Sol mide
 menos de unos píxeles (desde los planetas exteriores) se dibuja como un punto
 brillante, para que nunca desaparezca (`SunBeacon.tsx`). El Sol no lleva
-marcador circular, solo su nombre: lo marca su propio brillo, que fuera del
+marcador (el pentágono), solo su nombre: lo marca su propio brillo, que fuera del
 Sistema Solar crece y suma un halo más amplio y cuatro destellos tenues,
 como en las fotos de estrellas brillantes, así se distingue incluso sobre la
 galaxia.
@@ -423,7 +423,7 @@ de los eventos de R3F), así un clic cerca del borde sigue acertándole al
 cuerpo. Con `enabled: false` se vuelve al render directo.
 
 Las etiquetas se ocultan de a pares (marcador y nombre juntos) sólo cuando el
-nombre de una choca con el de otra; el marcador circular no cuenta.
+nombre de una choca con el de otra; el marcador no cuenta.
 
 ### Texturas
 

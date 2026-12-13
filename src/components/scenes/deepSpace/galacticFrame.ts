@@ -47,6 +47,18 @@ const GALACTIC_AXES = (() => {
   return { towardsCentre, longitude90, north };
 })();
 
+/** The galactic centre (Sagittarius A*), in scene units. */
+export const getGalacticCentre = (
+  sunPosition: Vector3,
+  target = new Vector3()
+) =>
+  target
+    .copy(sunPosition)
+    .addScaledVector(
+      GALACTIC_AXES.towardsCentre,
+      SUN_GALACTIC_RADIUS_KPC * KILOPARSEC_UNITS
+    );
+
 /**
  * Places the galaxy model, which is built in kpc in its own frame, in the
  * scene. That frame has:
@@ -62,9 +74,7 @@ export const getGalaxyMatrix = (
   target = new Matrix4()
 ) => {
   const { towardsCentre, longitude90, north } = GALACTIC_AXES;
-  const centre = sunPosition
-    .clone()
-    .addScaledVector(towardsCentre, SUN_GALACTIC_RADIUS_KPC * KILOPARSEC_UNITS);
+  const centre = getGalacticCentre(sunPosition);
   return target
     .makeBasis(towardsCentre, longitude90, north)
     .scale(new Vector3().setScalar(KILOPARSEC_UNITS))

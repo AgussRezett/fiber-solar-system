@@ -230,7 +230,17 @@ Todo está orientado con las coordenadas galácticas reales: la foto del cielo
 (un mapa equirectangular en coordenadas galácticas) coincide con el catálogo
 de estrellas y su banda con el plano del modelo. Cuando el disco del Sol mide
 menos de unos píxeles (desde los planetas exteriores) se dibuja como un punto
-brillante, para que nunca desaparezca.
+brillante, para que nunca desaparezca (`SunBeacon.tsx`). El Sol no lleva
+marcador circular, solo su nombre: lo marca su propio brillo, que fuera del
+Sistema Solar crece y suma un halo más amplio y cuatro destellos tenues,
+como en las fotos de estrellas brillantes, así se distingue incluso sobre la
+galaxia.
+
+Lejos de la galaxia, si girás la cámara y la Vía Láctea queda fuera de vista,
+aparece un **indicador** en el borde de la pantalla (`hud/GalaxyCompass`): un
+resplandor suave, como si su luz entrara desde ahí, con una flecha y su
+nombre, que se desliza por los bordes a medida que girás. Se enciende recién
+cuando la galaxia salió entera de la pantalla y se apaga al volver a verla.
 
 Rendimiento:
 

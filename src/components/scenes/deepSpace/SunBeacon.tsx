@@ -2,11 +2,13 @@ import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import {
   AdditiveBlending,
+  MathUtils,
   Ray,
   Vector3,
   type Points,
   type ShaderMaterial,
 } from 'three';
+import { AU_UNITS, PARSEC_UNITS } from '../../../consts/scales';
 import { SUN_ID } from '../../../data/celestialBodies';
 import {
   getRegisteredBodies,
@@ -15,8 +17,15 @@ import {
 import { getApparentSizePx } from '../../objects/Celestial/utils/apparentSize';
 import { getSunBeaconOpacity } from './sunBeaconOpacity';
 
-/** Size of the glow, in CSS px. */
+/** Size of the glow, in CSS px: from the planets... */
 const BEACON_SIZE_PX = 28;
+/** ...and from interstellar space, where it is the only mark of the Sun. */
+const DEEP_BEACON_SIZE_PX = 64;
+/**
+ * Camera distances from the Sun over which the beacon grows into its deep
+ * space look (log-distance ramp): past the planets, up to a few parsecs.
+ */
+const DEEP_RAMP = [2_000 * AU_UNITS, 5 * PARSEC_UNITS] as const;
 /** Over the bodies and the galaxy. */
 const BEACON_RENDER_ORDER = 10;
 
@@ -28,13 +37,26 @@ const vertexShader = /* glsl */ `
   }
 `;
 
+/**
+ * A bright core and a soft halo. In deep space (uDeep) the sprite is bigger,
+ * so the core is scaled to keep its size in px, the halo spreads wider and
+ * four faint spikes, as in photos of bright stars, make it read as one
+ * against the galaxy.
+ */
 const fragmentShader = /* glsl */ `
   uniform float uOpacity;
+  uniform float uDeep;
+  uniform float uCoreScale;
   void main() {
     vec2 point = gl_PointCoord * 2.0 - 1.0;
     float radius2 = dot(point, point);
     if (radius2 > 1.0) discard;
-    float light = exp(-radius2 * 60.0) * 2.5 + exp(-radius2 * 7.0) * 0.45;
+    float core = exp(-radius2 * 60.0 * uCoreScale) * 2.5;
+    float halo = exp(-radius2 * mix(7.0, 9.0, uDeep)) * mix(0.45, 0.6, uDeep);
+    vec2 a = abs(point);
+    float spikes =
+      (exp(-a.y * 90.0) + exp(-a.x * 90.0)) * (1.0 - smoothstep(0.0, 1.0, max(a.x, a.y)));
+    float light = core + halo + spikes * 0.5 * uDeep;
     gl_FragColor = vec4(vec3(1.0, 0.93, 0.78) * light * uOpacity, 1.0);
   }
 `;
@@ -68,7 +90,12 @@ const SunBeacon = () => {
   const pointsRef = useRef<Points>(null);
   const materialRef = useRef<ShaderMaterial>(null);
   const uniforms = useMemo(
-    () => ({ uOpacity: { value: 0 }, uSize: { value: BEACON_SIZE_PX } }),
+    () => ({
+      uOpacity: { value: 0 },
+      uSize: { value: BEACON_SIZE_PX },
+      uDeep: { value: 0 },
+      uCoreScale: { value: 1 },
+    }),
     []
   );
 
@@ -92,7 +119,15 @@ const SunBeacon = () => {
 
     points.visible = opacity > 0;
     material.uniforms.uOpacity.value = opacity;
-    material.uniforms.uSize.value = BEACON_SIZE_PX * gl.getPixelRatio();
+    const deep = MathUtils.smoothstep(
+      Math.log(Math.max(distance, 1)),
+      Math.log(DEEP_RAMP[0]),
+      Math.log(DEEP_RAMP[1])
+    );
+    const sizePx = MathUtils.lerp(BEACON_SIZE_PX, DEEP_BEACON_SIZE_PX, deep);
+    material.uniforms.uDeep.value = deep;
+    material.uniforms.uCoreScale.value = (sizePx / BEACON_SIZE_PX) ** 2;
+    material.uniforms.uSize.value = sizePx * gl.getPixelRatio();
   });
 
   return (

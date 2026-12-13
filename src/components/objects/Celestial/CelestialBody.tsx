@@ -82,7 +82,13 @@ const CelestialBody = ({ data, children }: Props) => {
             color={data.color}
             bodyRadius={radius}
             priority={data.radiusKm}
-            variant={data.type === 'satellite' ? 'minor' : 'major'}
+            variant={
+              data.type === 'star'
+                ? 'star'
+                : data.type === 'satellite'
+                  ? 'minor'
+                  : 'major'
+            }
             orbit={labelOrbit}
             onTap={handleMarkerTap}
           />

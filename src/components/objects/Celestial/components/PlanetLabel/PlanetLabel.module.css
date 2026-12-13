@@ -11,6 +11,23 @@
   --label-opacity: 0.7;
 }
 
+/* The Sun: its glow is the marker; the ring stays as a hidden tap target. */
+.star {
+  --marker-size: 20px;
+  --label-font-size: 10px;
+  --label-opacity: 0.9;
+}
+
+.star .orientationCircle,
+.star.hovered .orientationCircle {
+  border-color: transparent !important;
+  box-shadow: none;
+}
+
+.star .orientationCircle::before {
+  display: none;
+}
+
 .labelContainer {
   position: relative;
   width: var(--marker-size);

@@ -6,10 +6,12 @@ import BodySearch from '../BodySearch/BodySearch';
 import LayersHud from '../LayersHud/LayersHud';
 import FullscreenButton from '../FullscreenButton/FullscreenButton';
 import TouchFlightControls from '../TouchFlight/TouchFlightControls';
+import GalaxyCompass from '../GalaxyCompass/GalaxyCompass';
 
 const CameraHud = () => {
   return (
     <>
+      <GalaxyCompass />
       <TargetHud />
       <CameraModeHud />
       <TimeHud />

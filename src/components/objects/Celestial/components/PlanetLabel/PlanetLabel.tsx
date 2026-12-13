@@ -16,11 +16,17 @@ const WRAPPER_STYLE = { pointerEvents: 'none', userSelect: 'none' } as const;
 const LABEL_Z_INDEX_RANGE: [number, number] = [5, 0];
 
 /**
- * Major: stars and planets. Minor: moons, with a smaller marker so they read
- * as secondary next to their planet. Sizes match PlanetLabel.module.css.
+ * Major: planets. Minor: moons, with a smaller marker so they read as
+ * secondary next to their planet. Star: the Sun, whose own glow
+ * (SunBeacon) marks it: only the name shows, over an invisible marker that
+ * still takes the taps. Sizes match PlanetLabel.module.css.
  */
-export type LabelVariant = 'major' | 'minor';
-const MARKER_SIZE_PX: Record<LabelVariant, number> = { major: 20, minor: 12 };
+export type LabelVariant = 'major' | 'minor' | 'star';
+const MARKER_SIZE_PX: Record<LabelVariant, number> = {
+  major: 20,
+  minor: 12,
+  star: 20,
+};
 
 interface Props {
   bodyId: string;

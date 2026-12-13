@@ -1,0 +1,67 @@
+/* Under the HUD panels; it never takes the pointer. */
+.compass {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-hud) - 1);
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
+/* Light of the galaxy coming in from off screen. */
+.glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(190, 205, 235, 0.16),
+    rgba(150, 170, 220, 0.06) 40%,
+    transparent 70%
+  );
+}
+
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+/* A thin chevron pointing out of the screen, towards the galaxy. */
+.arrow {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 14px;
+  height: 14px;
+}
+
+.arrow::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-top: 1.5px solid rgba(215, 225, 245, 0.75);
+  border-right: 1.5px solid rgba(215, 225, 245, 0.75);
+  transform: rotate(45deg);
+  filter: drop-shadow(0 0 4px rgba(170, 190, 240, 0.8));
+}
+
+.name {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgba(215, 225, 245, 0.7);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}

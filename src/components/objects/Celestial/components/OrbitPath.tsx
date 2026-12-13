@@ -25,11 +25,11 @@ import {
  */
 const POINTS_PER_SIDE = 192;
 const SPACING_GROWTH = 8;
-const LINE_WIDTH = 1.25;
+const LINE_WIDTH = 0.8;
 /** Opacity of an orbit at rest: the hovered one stands out at full. */
 const RESTING_OPACITY = 0.75;
 /** While its body is hovered the orbit gets thicker and lighter. */
-const HOVER_LINE_WIDTH = 2.5;
+const HOVER_LINE_WIDTH = 1.6;
 const HOVER_WHITENING = 0.15;
 const WHITE = new Color('#ffffff');
 /** Below this opacity the line is not drawn at all. */

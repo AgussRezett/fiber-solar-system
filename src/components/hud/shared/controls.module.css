@@ -1,0 +1,64 @@
+/* Shared by the HUD's controls (CSS Modules `composes`). */
+
+/* Glass over the scene, as the panels: fields and square buttons. */
+.glass {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* A square button of the top row, as tall as the search box. Its content
+   (an icon or a short code) sits in the exact centre. */
+.squareButton {
+  composes: glass;
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  padding: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.squareButton:hover,
+.squareButton[aria-expanded='true'] {
+  background: var(--surface-hover);
+  color: #ffffff;
+}
+
+.squareButton:focus-visible {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+/* A popover hanging from a control (results, menus, tips). */
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Uppercase label: titles, tags and buttons. */
+.caps {
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+/* A short uppercase tag in a muted tone. */
+.caption {
+  composes: caps;
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+}

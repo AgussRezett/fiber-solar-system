@@ -21,7 +21,7 @@ import { getLayerOpacity } from '../../../store/layerFade';
  */
 const NEAR_SKY = { limitMagnitude: 4.6, faintFalloff: 2.6 };
 const DEEP_SKY = { limitMagnitude: 6.5, faintFalloff: 1 };
-const SKY_RAMP = [7 * AU_UNITS, 1_500 * AU_UNITS] as const;
+const SKY_RAMP = [0.7 * AU_UNITS, 1_500 * AU_UNITS] as const;
 /** Point size of a star at the limit magnitude, in CSS px. */
 const BASE_SIZE_PX = 1.6;
 const MAX_SIZE_PX = 9;

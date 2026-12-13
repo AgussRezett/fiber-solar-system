@@ -4,68 +4,20 @@
 }
 
 .button {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  background: rgba(6, 10, 18, 0.35);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: rgba(220, 230, 245, 0.8);
-  cursor: pointer;
-  transition:
-    background 150ms ease,
-    color 150ms ease;
-}
-
-.button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-}
-
-/* Four corners pointing out (enter) or in (exit), drawn with borders. */
-.icon {
-  position: relative;
-  width: 14px;
-  height: 14px;
-  background:
-    linear-gradient(currentColor, currentColor) top left / 5px 1.5px,
-    linear-gradient(currentColor, currentColor) top left / 1.5px 5px,
-    linear-gradient(currentColor, currentColor) top right / 5px 1.5px,
-    linear-gradient(currentColor, currentColor) top right / 1.5px 5px,
-    linear-gradient(currentColor, currentColor) bottom left / 5px 1.5px,
-    linear-gradient(currentColor, currentColor) bottom left / 1.5px 5px,
-    linear-gradient(currentColor, currentColor) bottom right / 5px 1.5px,
-    linear-gradient(currentColor, currentColor) bottom right / 1.5px 5px;
-  background-repeat: no-repeat;
-}
-
-.exit {
-  transform: scale(0.72);
-  opacity: 0.85;
+  composes: squareButton from '../shared/controls.module.css';
 }
 
 .tip {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
+  composes: popover from '../shared/controls.module.css';
   z-index: calc(var(--z-hud) + 2);
   width: 230px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  background: rgba(6, 10, 18, 0.85);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: rgba(220, 230, 245, 0.9);
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 12px;
-  line-height: 1.45;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
 }
 
 .tip strong {
-  color: #ffffff;
-  font-weight: 600;
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
 }

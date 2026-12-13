@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import TimelinePanel from './TimelinePanel';
 import { useTouchFlight } from '../TouchFlight/useTouchFlight';
 import styles from './TimeHud.module.css';
@@ -11,18 +11,22 @@ import {
   REAL_TIME_RATE_INDEX,
   TIME_RATES,
 } from '../../../simulation/timeRates';
+import { useI18n } from '../../../i18n';
 
-const DATE_FORMAT = new Intl.DateTimeFormat('es-AR', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-});
-const TIME_FORMAT = new Intl.DateTimeFormat('es-AR', {
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hour12: false,
-  timeZoneName: 'short',
+/** The clock's date and time, in the language's own format. */
+const createClockFormat = (intl: string) => ({
+  date: new Intl.DateTimeFormat(intl, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }),
+  time: new Intl.DateTimeFormat(intl, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+    timeZoneName: 'short',
+  }),
 });
 
 /**
@@ -33,6 +37,8 @@ const TIME_FORMAT = new Intl.DateTimeFormat('es-AR', {
  * timeline (TimelinePanel).
  */
 const TimeHud = () => {
+  const { t, intl } = useI18n();
+  const clockFormat = useMemo(() => createClockFormat(intl), [intl]);
   const rateIndex = useSimulationClock((state) => state.rateIndex);
   const paused = useSimulationClock((state) => state.paused);
   const isLive = useSimulationClock(selectIsLive);
@@ -56,8 +62,8 @@ const TimeHud = () => {
 
     const render = () => {
       const date = new Date(getSimulationMs());
-      const dateText = DATE_FORMAT.format(date);
-      const timeText = TIME_FORMAT.format(date);
+      const dateText = clockFormat.date.format(date);
+      const timeText = clockFormat.time.format(date);
       if (dateRef.current && dateText !== lastDate) {
         dateRef.current.textContent = dateText;
         lastDate = dateText;
@@ -71,10 +77,13 @@ const TimeHud = () => {
 
     render();
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [clockFormat]);
 
   const isRealRate = !paused && rateIndex === REAL_TIME_RATE_INDEX;
-  const rateLabel = paused ? 'En pausa' : TIME_RATES[rateIndex].label;
+  const { rate, id: rateId } = TIME_RATES[rateIndex];
+  const rateLabel = paused
+    ? t.time.paused
+    : `${rate < 0 ? '−' : ''}${t.time.rates[rateId]}`;
 
   return (
     <div className={`${styles.bar} ${hidden ? styles.hidden : ''}`}>
@@ -83,12 +92,10 @@ const TimeHud = () => {
         className={`${styles.live} ${isLive ? styles.isLive : ''}`}
         onClick={goLive}
         disabled={isLive}
-        title={
-          isLive ? 'Mostrando el momento actual' : 'Volver al momento actual'
-        }
+        title={isLive ? t.time.showingNow : t.time.backToNow}
       >
         <span className={styles.liveDot} aria-hidden />
-        En vivo
+        {t.time.live}
       </button>
 
       <button
@@ -96,7 +103,7 @@ const TimeHud = () => {
         className={`${styles.clockButton} ${styles.date}`}
         onClick={toggleTimeline}
         aria-expanded={timelineOpen}
-        title="Elegir fecha"
+        title={t.time.chooseDate}
         data-timeline-toggle
       >
         <span ref={dateRef} />
@@ -118,8 +125,8 @@ const TimeHud = () => {
             className={styles.control}
             onClick={() => setRateIndex(rateIndex - 1)}
             disabled={rateIndex === 0}
-            title="Más lento / hacia atrás"
-            aria-label="Más lento"
+            title={t.time.slowerTitle}
+            aria-label={t.time.slower}
           >
             ◀◀
           </button>
@@ -127,8 +134,8 @@ const TimeHud = () => {
             type="button"
             className={styles.control}
             onClick={togglePause}
-            title={paused ? 'Reanudar' : 'Pausar'}
-            aria-label={paused ? 'Reanudar' : 'Pausar'}
+            title={paused ? t.time.resume : t.time.pause}
+            aria-label={paused ? t.time.resume : t.time.pause}
           >
             {paused ? '▶' : '❚❚'}
           </button>
@@ -137,8 +144,8 @@ const TimeHud = () => {
             className={styles.control}
             onClick={() => setRateIndex(rateIndex + 1)}
             disabled={rateIndex === TIME_RATES.length - 1}
-            title="Más rápido"
-            aria-label="Más rápido"
+            title={t.time.faster}
+            aria-label={t.time.faster}
           >
             ▶▶
           </button>
@@ -150,7 +157,7 @@ const TimeHud = () => {
         className={`${styles.clockButton} ${styles.time}`}
         onClick={toggleTimeline}
         aria-expanded={timelineOpen}
-        title="Elegir fecha"
+        title={t.time.chooseDate}
         data-timeline-toggle
       >
         <span ref={timeRef} />

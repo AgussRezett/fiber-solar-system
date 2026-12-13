@@ -35,17 +35,17 @@ export interface CelestialPhysical {
   meanTemperatureC?: number;
 }
 
-/** Physical data of a body, as stored in `data/solarSystem.json` (real units). */
+/**
+ * Physical data of a body, as stored in `data/solarSystem.json` (real units).
+ * Its name and description are texts of the interface: see i18n/messages.
+ */
 export interface CelestialBodyData {
   id: string;
   type: CelestialBodyType;
-  name: string;
   color: string;
   parentId?: string;
   radiusKm: number;
   orbit?: CelestialOrbit;
   rotation: CelestialRotation;
   physical?: CelestialPhysical;
-  /** One or two sentences for the info panel. */
-  description?: string;
 }

@@ -30,8 +30,10 @@ export interface LabelEntry {
   opacity: number;
   /** Opacity on screen: the above, times the labels layer's fade. */
   shown: number;
-  /** Width of the name in px, measured once (0 = not measured yet). */
+  /** Width of the name in px, measured once (0 = not measured yet)... */
   textWidth: number;
+  /** ...for this text: another one (another language) is measured again. */
+  measuredText: string;
 }
 
 const labels = new Map<string, LabelEntry>();
@@ -45,3 +47,8 @@ export const registerLabel = (entry: LabelEntry) => {
 };
 
 export const getLabels = () => labels.values();
+
+// The names change width once the web font has loaded: measured again.
+document.fonts?.addEventListener('loadingdone', () => {
+  for (const entry of labels.values()) entry.textWidth = 0;
+});

@@ -24,11 +24,11 @@
 
 .loadingText {
   margin-top: 2rem;
-  font-family: Inter, system-ui, sans-serif;
-  font-size: 1rem;
-  letter-spacing: 0.12em;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
+  color: var(--text-secondary);
 }
 
 .progressTrack {

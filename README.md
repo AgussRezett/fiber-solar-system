@@ -59,9 +59,12 @@ Hecho con React, Three.js y React Three Fiber.
   (del lado derecho, así el pulgar que mueve queda libre) acelera, y
   **Órbita** vuelve a orbitar el cuerpo más cercano.
 - **Buscador** (arriba a la derecha, `/` para abrirlo): escribí parte del
-  nombre (con o sin acentos), elegí con las flechas y `Enter` o con un clic
-  y la cámara viaja hasta el cuerpo. El nombre de un planeta también lista
-  sus lunas.
+  nombre (con o sin acentos, en cualquiera de los idiomas: "moon" también
+  encuentra la Luna), elegí con las flechas y `Enter` o con un clic y la
+  cámara viaja hasta el cuerpo. El nombre de un planeta también lista sus
+  lunas.
+- **Idioma** (botón junto al buscador): inglés (el principal), español o
+  portugués. La elección se recuerda entre visitas (ver "Idiomas").
 - **Pantalla completa** (botón junto al buscador). En iPhone Safari no
   permite que una página ocupe toda la pantalla: el botón explica cómo
   agregar Solaris a la pantalla de inicio (Compartir → Agregar a inicio),
@@ -102,6 +105,7 @@ src/
     camera/       Máquina de estados de la cámara (libre / transición / órbita)
     effects/      Efectos de pantalla (lente: viñeta y distorsión)
     hud/          Interfaz en HTML sobre el canvas
+  i18n/           Idiomas: textos de la interfaz y de los cuerpos
     scenes/       Cielo, espacio profundo (estrellas 3D, galaxia) y carga
 ```
 
@@ -185,9 +189,56 @@ del Sol para el principal, ~35 UA para Kuiper) o sube sobre la eclíptica
 para verla desde arriba, y se desvanece cuando ya sería solo una mancha
 alrededor del Sol.
 
-Cada cuerpo puede tener `physical` (masa, temperatura media) y una
-`description`, que muestra el panel junto con la gravedad (calculada con
-G·M/r²), los períodos y las distancias al Sol y a la Tierra, en vivo.
+Cada cuerpo puede tener `physical` (masa, temperatura media), que muestra el
+panel junto con la gravedad (calculada con G·M/r²), los períodos y las
+distancias al Sol y a la Tierra, en vivo. El nombre y la descripción no
+están en el JSON: son textos de la interfaz, uno por idioma (ver "Idiomas").
+
+### Idiomas
+
+La interfaz está en inglés (el idioma principal y por defecto), español y
+portugués. Todo vive en `src/i18n/`:
+
+```
+i18n/
+  locales.ts        Los idiomas: nombre propio, formato Intl y textos
+  messages/
+    en/             Inglés: el modelo de todos (index.ts + bodies.ts)
+    es/, pt/        Las traducciones
+  useLocaleStore.ts El idioma elegido (se recuerda) y el lang del <html>
+  useI18n.ts        useI18n(): { locale, intl, t }
+```
+
+- **Los textos se leen por clave, con tipos**: `t.search.placeholder`,
+  `t.layers.names[id]`. Los que llevan valores son funciones
+  (`t.layers.hidden(2)`, `t.search.moonOf(nombre, id)`), así cada idioma
+  arma la frase a su manera (plurales, artículos). `**texto**` marca negrita
+  (`<RichText>`).
+- **El inglés define la forma** (`Messages`): una traducción a la que le
+  falta o le sobra una clave no compila.
+- **Números y fechas** salen de `Intl` con el formato de cada idioma
+  (`58,232 km` / `58.232 km`, `DEC 13, 2026` / `13 DE DIC DE 2026`).
+- **Agregar un idioma**: copiar `messages/en` a una carpeta nueva,
+  traducirla y sumarla en `locales.ts`. Nada más: el menú, el buscador y el
+  formato lo toman solos.
+
+### Tipografía
+
+Una sola familia, **Inter** (servida con la app, `@fontsource-variable/inter`),
+y una escala chica de tokens en `src/index.css`, que usan todos los
+componentes: tamaños (`--text-2xs` 10 px a `--text-lg` 15 px), pesos,
+colores de texto y superficies. Las reglas:
+
+- **Mayúsculas solo para rótulos**: títulos de panel y de sección,
+  etiquetas, botones, la barra del reloj y los nombres en la escena.
+  Siempre en semibold y con el mismo espaciado (`--tracking-caps`).
+- **El contenido en minúsculas** y sin espaciado extra: datos, listas,
+  descripciones, campos.
+- **Lo que se escribe o se elige** (campos, resultados, capas) en 13 px; lo
+  que se lee (datos, controles, descripciones) en 12 px.
+- Los iconos del HUD son SVG de 16 × 16 con el mismo trazo
+  (`hud/icons/icons.tsx`), y los botones de la fila superior tienen la
+  altura del buscador (`--control-height`).
 
 ### Espacio profundo
 

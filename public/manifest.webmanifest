@@ -1,8 +1,8 @@
 {
   "name": "Solaris",
   "short_name": "Solaris",
-  "description": "Simulador del Sistema Solar a escala real",
-  "lang": "es",
+  "description": "A true-to-scale Solar System simulator",
+  "lang": "en",
   "start_url": "/",
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],

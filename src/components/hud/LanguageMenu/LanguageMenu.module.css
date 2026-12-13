@@ -1,0 +1,45 @@
+.wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.button {
+  composes: squareButton caps from '../shared/controls.module.css';
+  font-size: var(--text-xs);
+  /* The tracking adds space after the last letter: centred without it. */
+  text-indent: var(--tracking-caps);
+}
+
+.menu {
+  composes: popover from '../shared/controls.module.css';
+  z-index: calc(var(--z-hud) + 2);
+  min-width: 168px;
+  padding: 4px;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: var(--radius-small);
+  font-size: var(--text-md);
+  cursor: pointer;
+}
+
+.item:hover,
+.item:focus-visible {
+  outline: none;
+  background: var(--surface-hover);
+}
+
+.item[aria-checked='true'] {
+  font-weight: var(--weight-medium);
+}
+
+.check {
+  flex-shrink: 0;
+  color: var(--accent);
+}

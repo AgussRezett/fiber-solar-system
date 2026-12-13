@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import styles from './FullscreenButton.module.css';
+import { CollapseIcon, ExpandIcon } from '../icons/icons';
+import { RichText, useI18n } from '../../../i18n';
 import {
   FULLSCREEN_EVENTS,
   isFullscreen,
@@ -14,6 +16,7 @@ import {
  * it opens without the browser's bars.
  */
 const FullscreenButton = () => {
+  const { t } = useI18n();
   const [fullscreen, setFullscreen] = useState(isFullscreen);
   const [showTip, setShowTip] = useState(false);
   const supported = isFullscreenSupported();
@@ -32,7 +35,7 @@ const FullscreenButton = () => {
   // Nothing to do from the home screen.
   if (!supported && isStandalone()) return null;
 
-  const label = fullscreen ? 'Salir de pantalla completa' : 'Pantalla completa';
+  const label = fullscreen ? t.fullscreen.exit : t.fullscreen.enter;
 
   return (
     <div className={styles.wrapper}>
@@ -50,16 +53,11 @@ const FullscreenButton = () => {
         aria-label={label}
         aria-expanded={supported ? undefined : showTip}
       >
-        <span
-          className={`${styles.icon} ${fullscreen ? styles.exit : ''}`}
-          aria-hidden
-        />
+        {fullscreen ? <CollapseIcon /> : <ExpandIcon />}
       </button>
       {showTip && (
         <p className={styles.tip} role="status">
-          Este navegador no deja ver una página en pantalla completa. Tocá{' '}
-          <strong>Compartir</strong> y <strong>Agregar a inicio</strong>: desde
-          ese ícono Solaris se abre sin las barras del navegador.
+          <RichText text={t.fullscreen.unsupportedTip} />
         </p>
       )}
     </div>

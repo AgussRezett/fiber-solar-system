@@ -6,6 +6,7 @@ import { useCameraStore } from '../../../store/useCameraStore';
 import { registerBody } from '../../../store/bodyRegistry';
 import { useLayer } from '../../../store/layerFade';
 import { KM_TO_UNITS } from '../../../consts/scales';
+import { getBodyName, useI18n } from '../../../i18n';
 import { getVisualRadius } from './utils/visualScale';
 import { useOrbitalMotion } from './hooks/useOrbitalMotion';
 import { useTextureDetail } from './hooks/useTextureDetail';
@@ -26,6 +27,8 @@ const CelestialBody = ({ data, children }: Props) => {
   const showOrbit = useLayer('orbits');
   const showLabel = useLayer('labels');
 
+  const { t } = useI18n();
+  const name = getBodyName(t, data.id);
   const visuals = getCelestialVisuals(data);
   const radius = getVisualRadius(data);
   const textureDetail = useTextureDetail(bodyRef, radius);
@@ -78,7 +81,8 @@ const CelestialBody = ({ data, children }: Props) => {
         {showLabel && (
           <PlanetLabel
             bodyId={data.id}
-            name={data.name}
+            name={name}
+            goToLabel={t.body.goTo(name)}
             color={data.color}
             bodyRadius={radius}
             priority={data.radiusKm}

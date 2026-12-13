@@ -1,4 +1,64 @@
+/*
+ * Design tokens. Every component takes its type, text colours and surfaces
+ * from here, so the whole interface reads as one.
+ *
+ * Type rules:
+ * - One family, Inter (self-hosted, @fontsource-variable/inter).
+ * - UPPERCASE only for labels, never for content: panel and section titles,
+ *   tags, buttons, the clock bar and the names in the scene. Uppercase text
+ *   is always semibold and tracked with --tracking-caps.
+ * - Content (data, lists, descriptions, fields) in sentence case, without
+ *   tracking.
+ * - Sizes from the scale below, nothing in between.
+ */
 :root {
+  --font-sans:
+    'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+
+  /* Names of the moons in the scene: below the scale, a step down from the
+     planets'. */
+  --text-3xs: 9px;
+  /* Captions: tags, eyebrows, the names in the scene, axis ticks. */
+  --text-2xs: 10px;
+  /* Labels and buttons. */
+  --text-xs: 11px;
+  /* Read-only content: data, the controls list, descriptions, hints. */
+  --text-sm: 12px;
+  /* What is typed or picked: fields, search results, layers, events. */
+  --text-md: 13px;
+  /* Titles and the clock. */
+  --text-lg: 15px;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --tracking-caps: 0.12em;
+  --leading-body: 1.5;
+
+  --text-primary: rgba(232, 238, 248, 0.95);
+  --text-secondary: rgba(200, 212, 232, 0.8);
+  --text-muted: rgba(170, 186, 212, 0.62);
+  --text-live: rgb(110, 225, 145);
+  --text-warning: rgb(245, 200, 110);
+  --text-shadow-scene:
+    0 1px 3px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.6);
+
+  /* Glass over the scene: panels, fields and buttons. */
+  --surface: rgba(6, 10, 18, 0.35);
+  --surface-raised: rgba(6, 10, 18, 0.72);
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-focus: rgba(140, 180, 255, 0.5);
+  --divider: rgba(138, 180, 248, 0.15);
+  --accent: rgb(140, 180, 255);
+  --radius: 10px;
+  --radius-small: 7px;
+  /* Height of the top row: search box and its buttons. */
+  --control-height: 38px;
+
   --z-hud: 10;
   --z-loading-screen: 20;
   /* Margins of the HUD, clear of notches and rounded corners. */
@@ -21,6 +81,25 @@ body,
   height: 100%;
   overflow: hidden;
   background: #01010a;
+}
+
+body {
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-regular);
+  line-height: 1.35;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Controls take the page's type, not the browser's. */
+button,
+input,
+kbd {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
 }
 
 /* The scene handles every gesture: no browser scroll or zoom over it. */

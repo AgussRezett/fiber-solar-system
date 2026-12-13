@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './TimelinePanel.module.css';
 import {
   getSimulationMs,
@@ -8,6 +8,7 @@ import {
 } from '../../../simulation/useSimulationClock';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { NOTABLE_EVENTS } from './notableEvents';
+import { useI18n } from '../../../i18n';
 
 const DAY_MS = 86_400_000;
 const MIN_YEAR = new Date(MIN_SIMULATION_MS).getUTCFullYear();
@@ -17,13 +18,6 @@ const TICK_YEARS = Array.from(
   { length: Math.floor((MAX_YEAR - MIN_YEAR) / 50) + 1 },
   (_, index) => MIN_YEAR + index * 50
 );
-
-const EVENT_DATE = new Intl.DateTimeFormat('es-AR', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
 
 const toDateValue = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const toTimeValue = (ms: number) => new Date(ms).toISOString().slice(11, 16);
@@ -42,6 +36,17 @@ interface Props {
  * notable dates.
  */
 const TimelinePanel = ({ onClose }: Props) => {
+  const { t, intl } = useI18n();
+  const eventDate = useMemo(
+    () =>
+      new Intl.DateTimeFormat(intl, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }),
+    [intl]
+  );
   const jumpTo = useSimulationClock((state) => state.jumpTo);
   const pauseAt = useSimulationClock((state) => state.pauseAt);
   const focusBody = useCameraStore((state) => state.focusBody);
@@ -108,7 +113,7 @@ const TimelinePanel = ({ onClose }: Props) => {
       ref={panelRef}
       className={styles.panel}
       role="dialog"
-      aria-label="Elegir fecha"
+      aria-label={t.time.chooseDate}
     >
       <div className={styles.timeline}>
         <input
@@ -123,7 +128,7 @@ const TimelinePanel = ({ onClose }: Props) => {
           onPointerUp={() => (dragging.current = false)}
           onBlur={() => (dragging.current = false)}
           onChange={onSlide}
-          aria-label="Línea de tiempo"
+          aria-label={t.time.timeline}
         />
         <div className={styles.ticks} aria-hidden>
           {TICK_YEARS.map((year) => (
@@ -146,7 +151,7 @@ const TimelinePanel = ({ onClose }: Props) => {
           min={toDateValue(MIN_SIMULATION_MS)}
           max={toDateValue(MAX_SIMULATION_MS - DAY_MS)}
           onChange={(event) => setDate(event.target.value)}
-          aria-label="Fecha (UTC)"
+          aria-label={t.time.dateUtc}
           required
         />
         <input
@@ -154,16 +159,16 @@ const TimelinePanel = ({ onClose }: Props) => {
           type="time"
           value={time}
           onChange={(event) => setTime(event.target.value)}
-          aria-label="Hora (UTC)"
+          aria-label={t.time.timeUtc}
         />
         <span className={styles.zone}>UTC</span>
         <button type="submit" className={styles.go}>
-          Ir
+          {t.time.go}
         </button>
       </form>
 
       <div className={styles.events}>
-        <span className={styles.heading}>Fechas destacadas</span>
+        <span className={styles.heading}>{t.time.notableDates}</span>
         {NOTABLE_EVENTS.map((event) => {
           const ms = Date.parse(event.utc);
           return (
@@ -179,8 +184,8 @@ const TimelinePanel = ({ onClose }: Props) => {
                 setTime(toTimeValue(ms));
               }}
             >
-              <span>{event.label}</span>
-              <span className={styles.eventDate}>{EVENT_DATE.format(ms)}</span>
+              <span>{t.time.events[event.kind]}</span>
+              <span className={styles.eventDate}>{eventDate.format(ms)}</span>
             </button>
           );
         })}

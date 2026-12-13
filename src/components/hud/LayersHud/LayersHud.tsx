@@ -1,34 +1,34 @@
 import styles from './LayersHud.module.css';
 import HudPanel from '../HudPanel/HudPanel';
-import { LAYERS, useLayersStore } from '../../../store/useLayersStore';
+import { LAYER_IDS, useLayersStore } from '../../../store/useLayersStore';
+import { useI18n } from '../../../i18n';
 
 /** Switches for what the scene shows (remembered between visits). */
 const LayersHud = () => {
+  const { t } = useI18n();
   const visible = useLayersStore((state) => state.visible);
   const toggle = useLayersStore((state) => state.toggle);
-  const hidden = LAYERS.filter(({ id }) => !visible[id]).length;
+  const hidden = LAYER_IDS.filter((id) => !visible[id]).length;
 
   return (
     <HudPanel
       position="inline"
       defaultCollapsed
-      contentLabel="capas"
+      contentLabel={t.layers.panelContent}
       header={
         <div className={styles.header}>
-          <span className={styles.title}>Capas</span>
+          <span className={styles.title}>{t.layers.title}</span>
           {hidden > 0 && (
-            <span className={styles.count}>
-              {hidden} {hidden === 1 ? 'oculta' : 'ocultas'}
-            </span>
+            <span className={styles.count}>{t.layers.hidden(hidden)}</span>
           )}
         </div>
       }
     >
       <ul className={styles.list}>
-        {LAYERS.map(({ id, label }) => (
+        {LAYER_IDS.map((id) => (
           <li key={id}>
             <label className={styles.layer}>
-              <span>{label}</span>
+              <span>{t.layers.names[id]}</span>
               <input
                 type="checkbox"
                 className={styles.switch}

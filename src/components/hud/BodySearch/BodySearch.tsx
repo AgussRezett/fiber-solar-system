@@ -1,15 +1,19 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import styles from './BodySearch.module.css';
 import { searchBodies } from './searchBodies';
+import { SearchIcon } from '../icons/icons';
 import { useCameraStore } from '../../../store/useCameraStore';
+import { useI18n } from '../../../i18n';
 import { isTypingTarget } from '../../../utils/isTypingTarget';
 
 /**
- * Search box for every body: type part of a name (accents optional),
- * pick with the arrows and Enter or a click, and the camera flies there.
- * "/" focuses it from anywhere; Escape leaves it.
+ * Search box for every body: type part of a name (accents optional, in any
+ * language), pick with the arrows and Enter or a click, and the camera
+ * flies there. "/" focuses it from anywhere; Escape leaves it.
  */
 const BodySearch = () => {
+  const i18n = useI18n();
+  const { t } = i18n;
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -18,7 +22,7 @@ const BodySearch = () => {
   const listId = useId();
   const focusBody = useCameraStore((state) => state.focusBody);
 
-  const results = useMemo(() => searchBodies(query), [query]);
+  const results = useMemo(() => searchBodies(query, i18n), [query, i18n]);
   const activeIndex = Math.min(active, results.length - 1);
 
   useEffect(() => {
@@ -66,7 +70,7 @@ const BodySearch = () => {
   return (
     <div className={styles.search}>
       <div className={styles.field}>
-        <span className={styles.icon} aria-hidden />
+        <SearchIcon className={styles.icon} />
         <input
           ref={inputRef}
           className={styles.input}
@@ -74,7 +78,7 @@ const BodySearch = () => {
           type="text"
           inputMode="search"
           enterKeyHint="go"
-          placeholder="Buscar un cuerpo"
+          placeholder={t.search.placeholder}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -86,6 +90,7 @@ const BodySearch = () => {
           onBlur={() => setOpen(false)}
           onKeyDown={onKeyDown}
           role="combobox"
+          aria-label={t.search.placeholder}
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
@@ -100,7 +105,7 @@ const BodySearch = () => {
 
       {showList && (
         <ul ref={listRef} id={listId} className={styles.results} role="listbox">
-          {results.map(({ body, detail }, index) => (
+          {results.map(({ body, name, detail }, index) => (
             <li
               key={body.id}
               id={`${listId}-${index}`}
@@ -120,14 +125,14 @@ const BodySearch = () => {
                 style={{ backgroundColor: body.color }}
                 aria-hidden
               />
-              <span className={styles.name}>{body.name}</span>
+              <span className={styles.name}>{name}</span>
               <span className={styles.detail}>{detail}</span>
             </li>
           ))}
         </ul>
       )}
       {open && results.length === 0 && (
-        <p className={styles.empty}>Sin resultados</p>
+        <p className={styles.empty}>{t.search.noResults}</p>
       )}
     </div>
   );

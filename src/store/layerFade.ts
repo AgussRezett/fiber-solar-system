@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { MathUtils } from 'three';
-import { LAYERS, useLayersStore, type LayerId } from './useLayersStore';
+import { LAYER_IDS, useLayersStore, type LayerId } from './useLayersStore';
 
 /** How long a layer takes to appear or to disappear. */
 const FADE_SECONDS = 0.6;
@@ -11,7 +11,7 @@ const initiallyVisible = useLayersStore.getState().visible;
 
 /** 0 (gone) .. 1 (shown), linear in time; eased when read. */
 const progress = Object.fromEntries(
-  LAYERS.map(({ id }) => [id, initiallyVisible[id] ? 1 : 0])
+  LAYER_IDS.map((id) => [id, initiallyVisible[id] ? 1 : 0])
 ) as Record<LayerId, number>;
 
 interface LayerPresence {
@@ -26,10 +26,10 @@ const useLayerPresence = create<LayerPresence>(() => ({
 // A layer turned on mounts right away and fades in from there.
 useLayersStore.subscribe(({ visible }) => {
   const { mounted } = useLayerPresence.getState();
-  const appearing = LAYERS.filter(({ id }) => visible[id] && !mounted[id]);
+  const appearing = LAYER_IDS.filter((id) => visible[id] && !mounted[id]);
   if (appearing.length === 0) return;
   const next = { ...mounted };
-  for (const { id } of appearing) next[id] = true;
+  for (const id of appearing) next[id] = true;
   useLayerPresence.setState({ mounted: next });
 });
 
@@ -42,7 +42,7 @@ export const tickLayerFades = (delta: number) => {
   const step = Math.min(delta, MAX_STEP_SECONDS) / FADE_SECONDS;
   let gone: LayerId[] | undefined;
 
-  for (const { id } of LAYERS) {
+  for (const id of LAYER_IDS) {
     const target = visible[id] ? 1 : 0;
     const current = progress[id];
     if (current === target) continue;

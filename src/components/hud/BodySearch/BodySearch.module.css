@@ -3,91 +3,76 @@
 .search {
   flex: 1;
   min-width: 0;
-  font-family: 'Inter', system-ui, sans-serif;
-  color: rgba(220, 230, 245, 0.95);
 }
 
+/* Icon, input and shortcut in a row, all centred on the same line. */
 .field {
-  position: relative;
+  composes: glass from '../shared/controls.module.css';
   display: flex;
   align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-  background: rgba(6, 10, 18, 0.35);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  gap: 8px;
+  height: var(--control-height);
+  padding: 0 9px 0 12px;
   transition:
     border-color 150ms ease,
     background 150ms ease;
 }
 
 .field:focus-within {
-  border-color: rgba(140, 180, 255, 0.45);
+  border-color: var(--border-focus);
   background: rgba(6, 10, 18, 0.6);
 }
 
-/* A magnifying glass drawn with borders. */
 .icon {
-  position: absolute;
-  left: 13px;
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid rgba(200, 212, 230, 0.6);
-  border-radius: 50%;
+  flex-shrink: 0;
+  color: var(--text-muted);
   pointer-events: none;
 }
 
-.icon::after {
-  content: '';
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 5px;
-  height: 1.5px;
-  background: rgba(200, 212, 230, 0.6);
-  transform: rotate(45deg);
+.field:focus-within .icon {
+  color: var(--text-secondary);
 }
 
 .input {
   flex: 1;
   min-width: 0;
-  padding: 10px 12px 10px 34px;
+  height: 100%;
   border: none;
   outline: none;
   background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  letter-spacing: 0.02em;
+  font-size: var(--text-md);
+}
+
+.input,
+.input::placeholder {
+  /* A narrow box (phones) cuts the hint with an ellipsis. */
+  text-overflow: ellipsis;
 }
 
 .input::placeholder {
-  color: rgba(190, 200, 220, 0.5);
+  color: var(--text-muted);
+  opacity: 1;
 }
 
+/* The "/" shortcut: a key cap, its glyph in the exact centre. */
 .shortcut {
-  margin-right: 10px;
-  padding: 1px 6px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 4px;
-  color: rgba(200, 212, 230, 0.6);
-  font: inherit;
-  font-size: 11px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1;
 }
 
 /* Over whatever is below the box (the layers panel). */
 .results,
 .empty {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
+  composes: popover from '../shared/controls.module.css';
   left: 0;
-  margin: 0;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 10px;
-  background: rgba(6, 10, 18, 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 .results {
@@ -100,8 +85,8 @@
 
 .empty {
   padding: 10px 14px;
-  font-size: 12px;
-  color: rgba(190, 200, 220, 0.6);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
 .result {
@@ -110,12 +95,12 @@
   align-items: center;
   gap: 10px;
   padding: 7px 10px;
-  border-radius: 7px;
+  border-radius: var(--radius-small);
   cursor: pointer;
 }
 
 .active {
-  background: rgba(255, 255, 255, 0.09);
+  background: var(--surface-hover);
 }
 
 .dot {
@@ -125,19 +110,16 @@
 }
 
 .name {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
 }
 
 .detail {
+  composes: caption from '../shared/controls.module.css';
   overflow: hidden;
-  font-size: 10px;
-  letter-spacing: 0.1em;
   text-align: right;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
-  color: rgba(180, 195, 220, 0.6);
 }
 
 /* No keyboard shortcut to show on touch screens. */

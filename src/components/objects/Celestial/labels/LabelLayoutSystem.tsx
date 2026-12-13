@@ -84,11 +84,15 @@ const getOrbitVisibility = (
 };
 
 /**
- * Measured once and cached: reading layout every frame, between style writes,
- * would force a reflow per label.
+ * Measured once per text and cached: reading layout every frame, between
+ * style writes, would force a reflow per label. (Reading the text does not.)
  */
 const getTextWidth = ({ entry, textElement }: Candidate) => {
-  if (entry.textWidth === 0) entry.textWidth = textElement.offsetWidth;
+  const text = textElement.textContent ?? '';
+  if (entry.textWidth === 0 || entry.measuredText !== text) {
+    entry.textWidth = textElement.offsetWidth;
+    entry.measuredText = text;
+  }
   return entry.textWidth;
 };
 

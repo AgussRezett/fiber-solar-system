@@ -1,4 +1,4 @@
-/* Search, fullscreen and layers, stacked on the right. */
+/* Search, language, fullscreen and layers, stacked on the right. */
 .side {
   position: fixed;
   top: calc(20px + var(--safe-top));
@@ -7,13 +7,19 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 288px;
+  width: 300px;
 }
 
 .row {
   position: relative;
-  /* Its popovers (search results) go over the layers panel. */
+  /* Its popovers (search results, menus) go over the layers panel. */
   z-index: calc(var(--z-hud) + 1);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.buttons {
   display: flex;
   gap: 8px;
 }
@@ -22,7 +28,15 @@
   .side {
     top: calc(12px + var(--safe-top));
     right: calc(12px + var(--safe-right));
-    width: min(260px, calc(100vw - 216px));
+    width: min(272px, calc(100vw - 216px));
+  }
+}
+
+/* A narrow phone: the buttons stack beside the box, which keeps its room. */
+@media (max-width: 480px) {
+  .buttons {
+    flex-direction: column;
+    gap: 6px;
   }
 }
 
@@ -32,6 +46,6 @@
     top: calc(8px + var(--safe-top));
     right: calc(12px + var(--safe-right));
     gap: 6px;
-    width: 240px;
+    width: 260px;
   }
 }

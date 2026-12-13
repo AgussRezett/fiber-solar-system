@@ -5,6 +5,7 @@ import HoldButton from './HoldButton';
 import { useTouchFlight } from './useTouchFlight';
 import { flightInput, resetFlightInput } from '../../camera/flightInput';
 import { orbitNearestBody } from '../../camera/orbitNearestBody';
+import { useI18n } from '../../../i18n';
 
 /** The hint at the top fades after this long (ms). */
 const HINT_MS = 4500;
@@ -19,9 +20,10 @@ const updateVertical = () => {
  * Game-like controls for the free camera on touch screens: the left stick
  * moves (like WASD), the right one turns the view (a finger dragged over
  * the scene does too), buttons go up and down (E / Q) and boost (Shift),
- * and "Órbita" lands on the nearest body.
+ * and the orbit button lands on the nearest body.
  */
 const TouchFlightControls = () => {
+  const { t } = useI18n();
   const active = useTouchFlight();
   const [hintVisible, setHintVisible] = useState(true);
 
@@ -44,16 +46,16 @@ const TouchFlightControls = () => {
     <div className={styles.controls}>
       <button type="button" className={styles.exit} onClick={orbitNearestBody}>
         <span className={styles.exitIcon} aria-hidden />
-        Órbita
+        {t.flight.orbit}
       </button>
 
       <p className={`${styles.hint} ${hintVisible ? '' : styles.hidden}`}>
-        Stick izquierdo: moverte · derecho o arrastrar: mirar
+        {t.flight.hint}
       </p>
 
       <div className={`${styles.cluster} ${styles.left}`}>
         <VirtualStick
-          label="Moverse"
+          label={t.flight.move}
           onChange={(x, y) => {
             flightInput.move.x = x;
             flightInput.move.y = y;
@@ -64,14 +66,14 @@ const TouchFlightControls = () => {
       <div className={`${styles.cluster} ${styles.right}`}>
         <div className={styles.buttons}>
           <HoldButton
-            label="Turbo"
+            label={t.flight.turbo}
             className={styles.boost}
             onHold={(held) => (flightInput.boost = held)}
           >
-            Turbo
+            {t.flight.turbo}
           </HoldButton>
           <HoldButton
-            label="Subir"
+            label={t.flight.up}
             onHold={(held) => {
               upHeld = held;
               updateVertical();
@@ -80,7 +82,7 @@ const TouchFlightControls = () => {
             <span className={`${styles.arrow} ${styles.up}`} aria-hidden />
           </HoldButton>
           <HoldButton
-            label="Bajar"
+            label={t.flight.down}
             onHold={(held) => {
               downHeld = held;
               updateVertical();
@@ -90,7 +92,7 @@ const TouchFlightControls = () => {
           </HoldButton>
         </div>
         <VirtualStick
-          label="Mirar"
+          label={t.flight.look}
           onChange={(x, y) => {
             flightInput.look.x = x;
             flightInput.look.y = y;

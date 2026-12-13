@@ -5,33 +5,7 @@ import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCoarsePointer } from '../../../hooks/useCoarsePointer';
 import { orbitNearestBody } from '../../camera/orbitNearestBody';
 import { useTouchFlight } from '../TouchFlight/useTouchFlight';
-
-const FREE_CAMERA_CONTROLS = [
-  ['Arrastrar', 'Mirar'],
-  ['W A S D / flechas', 'Moverse'],
-  ['E / Q', 'Subir / Bajar'],
-  ['Shift', 'Acelerar'],
-  ['Rueda', 'Avanzar / Retroceder'],
-  ['Rueda + arrastrar', 'Velocidad'],
-] as const;
-
-const ORBIT_CAMERA_CONTROLS = [
-  ['Arrastrar', 'Rotar'],
-  ['Rueda', 'Zoom'],
-  ['A / D', 'Rotar a los lados'],
-  ['E / Q', 'Rotar arriba / abajo'],
-  ['W / S', 'Acercar / Alejar'],
-  ['Z / C', 'Inclinar la vista'],
-  ['Clic en el cuerpo', 'Volver a girar'],
-  ['Esc', 'Cámara libre'],
-] as const;
-
-const TOUCH_ORBIT_CONTROLS = [
-  ['Arrastrar', 'Rotar'],
-  ['Pellizcar', 'Zoom'],
-  ['Tocar un cuerpo', 'Viajar / volver a girar'],
-  ['Volar', 'Cámara libre con sticks'],
-] as const;
+import { useI18n } from '../../../i18n';
 
 /**
  * Camera mode, with a switch between orbit and free flight, and its
@@ -40,16 +14,17 @@ const TOUCH_ORBIT_CONTROLS = [
  * steps aside.
  */
 const CameraModeHud = () => {
+  const { t } = useI18n();
   const mode = useCameraStore((state) => state.mode);
   const enterFreeMode = useCameraStore((state) => state.enterFreeMode);
   const touch = useCoarsePointer();
   const touchFlight = useTouchFlight();
   const isFree = mode === CAMERA_MODE.FREE;
   const controls = isFree
-    ? FREE_CAMERA_CONTROLS
+    ? t.camera.controls.free
     : touch
-      ? TOUCH_ORBIT_CONTROLS
-      : ORBIT_CAMERA_CONTROLS;
+      ? t.camera.controls.orbitTouch
+      : t.camera.controls.orbit;
 
   return (
     <HudPanel
@@ -57,23 +32,21 @@ const CameraModeHud = () => {
       defaultCollapsed
       visible={!touchFlight}
       className={styles.panel}
-      contentLabel="controles"
+      contentLabel={t.camera.panelContent}
       header={
         <div className={styles.mode}>
-          <span className={styles.label}>Cámara</span>
+          <span className={styles.label}>{t.camera.label}</span>
           {/* A transition always ends in orbit mode, so it is shown as such. */}
-          <span className={styles.value}>{isFree ? 'Libre' : 'Órbita'}</span>
+          <span className={styles.value}>
+            {isFree ? t.camera.free : t.camera.orbit}
+          </span>
           <button
             type="button"
             className={styles.switch}
             onClick={isFree ? orbitNearestBody : enterFreeMode}
-            title={
-              isFree
-                ? 'Orbitar el cuerpo más cercano'
-                : 'Volar con la cámara libre'
-            }
+            title={isFree ? t.camera.orbitTitle : t.camera.flyTitle}
           >
-            {isFree ? 'Orbitar' : 'Volar'}
+            {isFree ? t.camera.orbitAction : t.camera.fly}
           </button>
         </div>
       }
@@ -81,7 +54,7 @@ const CameraModeHud = () => {
       <ul className={styles.controls}>
         {controls.map(([key, action]) => (
           <li key={key}>
-            <span>{key}</span> {action}
+            <kbd>{key}</kbd> {action}
           </li>
         ))}
       </ul>

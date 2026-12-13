@@ -7,7 +7,9 @@ import LayersHud from '../LayersHud/LayersHud';
 import FullscreenButton from '../FullscreenButton/FullscreenButton';
 import TouchFlightControls from '../TouchFlight/TouchFlightControls';
 import GalaxyCompass from '../GalaxyCompass/GalaxyCompass';
+import LanguageMenu from '../LanguageMenu/LanguageMenu';
 
+/** Everything laid over the scene. */
 const CameraHud = () => {
   return (
     <>
@@ -19,7 +21,10 @@ const CameraHud = () => {
       <div className={styles.side}>
         <div className={styles.row}>
           <BodySearch />
-          <FullscreenButton />
+          <div className={styles.buttons}>
+            <LanguageMenu />
+            <FullscreenButton />
+          </div>
         </div>
         <LayersHud />
       </div>

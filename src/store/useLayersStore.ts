@@ -1,18 +1,19 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export const LAYERS = [
-  { id: 'orbits', label: 'Órbitas' },
-  { id: 'labels', label: 'Nombres y marcadores' },
-  { id: 'atmospheres', label: 'Atmósferas' },
-  { id: 'clouds', label: 'Nubes' },
-  { id: 'asteroidBelt', label: 'Cinturón de asteroides' },
-  { id: 'kuiperBelt', label: 'Cinturón de Kuiper' },
-  { id: 'stars', label: 'Estrellas' },
-  { id: 'milkyWay', label: 'Vía Láctea' },
+/** In the order the layers panel lists them (names: i18n `layers.names`). */
+export const LAYER_IDS = [
+  'orbits',
+  'labels',
+  'atmospheres',
+  'clouds',
+  'asteroidBelt',
+  'kuiperBelt',
+  'stars',
+  'milkyWay',
 ] as const;
 
-export type LayerId = (typeof LAYERS)[number]['id'];
+export type LayerId = (typeof LAYER_IDS)[number];
 
 interface LayersStore {
   visible: Record<LayerId, boolean>;
@@ -20,7 +21,7 @@ interface LayersStore {
 }
 
 const ALL_VISIBLE = Object.fromEntries(
-  LAYERS.map(({ id }) => [id, true])
+  LAYER_IDS.map((id) => [id, true])
 ) as Record<LayerId, boolean>;
 
 /** What the scene shows, remembered between visits. */

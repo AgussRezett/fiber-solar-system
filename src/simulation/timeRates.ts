@@ -1,23 +1,28 @@
-/** Simulated seconds per real second, from fastest backwards to fastest forwards. */
+/**
+ * Simulated seconds per real second, forwards. `id` names the rate in the
+ * interface (i18n `time.rates`).
+ */
 const FORWARD_RATES = [
-  { rate: 1, label: 'Tiempo real' },
-  { rate: 60, label: '1 min/s' },
-  { rate: 3_600, label: '1 hora/s' },
-  { rate: 86_400, label: '1 día/s' },
-  { rate: 604_800, label: '1 semana/s' },
-  { rate: 2_629_800, label: '1 mes/s' },
-  { rate: 31_557_600, label: '1 año/s' },
+  { rate: 1, id: 'realTime' },
+  { rate: 60, id: 'minute' },
+  { rate: 3_600, id: 'hour' },
+  { rate: 86_400, id: 'day' },
+  { rate: 604_800, id: 'week' },
+  { rate: 2_629_800, id: 'month' },
+  { rate: 31_557_600, id: 'year' },
 ] as const;
 
+export type TimeRateId = (typeof FORWARD_RATES)[number]['id'];
+
 export interface TimeRate {
+  /** Negative: backwards. */
   rate: number;
-  label: string;
+  id: TimeRateId;
 }
 
+/** From fastest backwards to fastest forwards. */
 export const TIME_RATES: TimeRate[] = [
-  ...[...FORWARD_RATES]
-    .reverse()
-    .map(({ rate, label }) => ({ rate: -rate, label: `−${label}` })),
+  ...[...FORWARD_RATES].reverse().map(({ rate, id }) => ({ rate: -rate, id })),
   ...FORWARD_RATES,
 ];
 

@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { Canvas, events as createPointerEvents } from '@react-three/fiber';
 import { ACESFilmicToneMapping } from 'three';
+import '@fontsource-variable/inter';
 import './index.css';
 import App from './App';
 import CameraHud from './components/hud/CameraHud/CameraHud';

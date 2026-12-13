@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Vector3 } from 'three';
 import styles from './TargetHud.module.css';
 import HudPanel from '../HudPanel/HudPanel';
@@ -6,17 +6,9 @@ import { useCameraStore } from '../../../store/useCameraStore';
 import { getBodyById, SUN_ID } from '../../../data/celestialBodies';
 import { getRegisteredBody } from '../../../store/bodyRegistry';
 import { KM_TO_UNITS } from '../../../consts/scales';
+import { getBodyName, getBodyText, useI18n } from '../../../i18n';
 import type { CelestialBodyData } from '../../../types/celestialBody.type';
-import { BODY_TYPE_LABELS } from '../bodyTypeLabels';
-import {
-  formatDistance,
-  formatGravity,
-  formatKm,
-  formatMass,
-  formatOrbitalPeriod,
-  formatRotation,
-  formatTemperature,
-} from './formatBodyData';
+import { createBodyFormat, type BodyFormat } from './formatBodyData';
 
 const EARTH_ID = 'PL_EARTH';
 /** The distances move with the clock: refreshed a few times a second. */
@@ -43,8 +35,14 @@ const Row = ({ label, value }: { label: string; value?: string }) =>
     </div>
   ) : null;
 
+interface DetailsProps {
+  body: CelestialBodyData;
+  format: BodyFormat;
+}
+
 /** Distances to the Sun and to the Earth, as the simulation runs. */
-const LiveDistances = ({ bodyId }: { bodyId: string }) => {
+const LiveDistances = ({ body, format }: DetailsProps) => {
+  const { t } = useI18n();
   const [distances, setDistances] = useState<{ sun?: number; earth?: number }>(
     {}
   );
@@ -52,30 +50,30 @@ const LiveDistances = ({ bodyId }: { bodyId: string }) => {
   useEffect(() => {
     const update = () =>
       setDistances({
-        sun: bodyId === SUN_ID ? undefined : getDistanceKm(bodyId, SUN_ID),
+        sun: body.id === SUN_ID ? undefined : getDistanceKm(body.id, SUN_ID),
         earth:
-          bodyId === EARTH_ID ? undefined : getDistanceKm(bodyId, EARTH_ID),
+          body.id === EARTH_ID ? undefined : getDistanceKm(body.id, EARTH_ID),
       });
     update();
     const interval = window.setInterval(update, DISTANCE_REFRESH_MS);
     return () => window.clearInterval(interval);
-  }, [bodyId]);
+  }, [body.id]);
 
   return (
     <>
       <Row
-        label="Distancia al Sol"
+        label={t.body.distanceToSun}
         value={
           distances.sun !== undefined
-            ? formatDistance(distances.sun)
+            ? format.distance(distances.sun)
             : undefined
         }
       />
       <Row
-        label="Distancia a la Tierra"
+        label={t.body.distanceToEarth}
         value={
           distances.earth !== undefined
-            ? formatDistance(distances.earth)
+            ? format.distance(distances.earth)
             : undefined
         }
       />
@@ -83,41 +81,44 @@ const LiveDistances = ({ bodyId }: { bodyId: string }) => {
   );
 };
 
-const BodyDetails = ({ body }: { body: CelestialBodyData }) => {
+const BodyDetails = ({ body, format }: DetailsProps) => {
+  const { t } = useI18n();
   const temperature = body.physical?.meanTemperatureC;
+  const description = getBodyText(t, body.id)?.description;
   return (
     <>
       <dl className={styles.rows}>
-        <Row label="Radio" value={formatKm(body.radiusKm)} />
+        <Row label={t.body.radius} value={format.km(body.radiusKm)} />
         <Row
-          label="Masa"
-          value={body.physical && formatMass(body.physical.massKg)}
+          label={t.body.mass}
+          value={body.physical && format.mass(body.physical.massKg)}
         />
-        <Row label="Gravedad" value={formatGravity(body)} />
-        <Row label="Rotación" value={formatRotation(body)} />
+        <Row label={t.body.gravity} value={format.gravity(body)} />
+        <Row label={t.body.rotation} value={format.rotation(body)} />
         <Row
-          label={body.type === 'satellite' ? 'Órbita' : 'Año'}
-          value={formatOrbitalPeriod(body)}
+          label={body.type === 'satellite' ? t.body.orbit : t.body.year}
+          value={format.orbitalPeriod(body)}
         />
         <Row
-          label={body.type === 'star' ? 'Superficie' : 'Temperatura'}
+          label={body.type === 'star' ? t.body.surface : t.body.temperature}
           value={
             temperature !== undefined
-              ? formatTemperature(temperature)
+              ? format.temperature(temperature)
               : undefined
           }
         />
-        <LiveDistances bodyId={body.id} />
+        <LiveDistances body={body} format={format} />
       </dl>
-      {body.description && (
-        <p className={styles.description}>{body.description}</p>
-      )}
+      {description && <p className={styles.description}>{description}</p>}
     </>
   );
 };
 
 /** Name and data of the focused body. Collapses down to its name. */
 const TargetHud = () => {
+  const i18n = useI18n();
+  const { t } = i18n;
+  const format = useMemo(() => createBodyFormat(i18n), [i18n]);
   const focusTargetId = useCameraStore((state) => state.focusTargetId);
   const body = focusTargetId ? getBodyById(focusTargetId) : undefined;
 
@@ -129,24 +130,24 @@ const TargetHud = () => {
     <HudPanel
       position="topLeft"
       visible={!!body}
-      contentLabel="datos del cuerpo"
+      contentLabel={t.body.panelContent}
       className={styles.panel}
       header={
         shownBody && (
           <>
-            <div className={styles.title}>{shownBody.name}</div>
+            <div className={styles.title}>{getBodyName(t, shownBody.id)}</div>
             <div className={styles.subtitle}>
               <span
                 className={styles.dot}
                 style={{ background: shownBody.color }}
               />
-              {BODY_TYPE_LABELS[shownBody.type]}
+              {t.bodyTypes[shownBody.type]}
             </div>
           </>
         )
       }
     >
-      {shownBody && <BodyDetails body={shownBody} />}
+      {shownBody && <BodyDetails body={shownBody} format={format} />}
     </HudPanel>
   );
 };

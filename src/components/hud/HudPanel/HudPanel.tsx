@@ -1,5 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import styles from './HudPanel.module.css';
+import { ChevronIcon } from '../icons/icons';
+import { useI18n } from '../../../i18n';
 
 interface Props {
   /** Always visible, also while collapsed. */
@@ -10,7 +12,7 @@ interface Props {
   defaultCollapsed?: boolean;
   /** Fades the whole panel out (e.g. when there is nothing to show). */
   visible?: boolean;
-  /** What the panel holds, for the toggle's accessible name. */
+  /** What the panel holds (translated), for the toggle's accessible name. */
   contentLabel: string;
   /** Extra class for the panel, e.g. a different width. */
   className?: string;
@@ -30,6 +32,7 @@ const HudPanel = ({
   contentLabel,
   className,
 }: Props) => {
+  const { t } = useI18n();
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const contentId = useId();
 
@@ -54,10 +57,10 @@ const HudPanel = ({
           aria-expanded={!collapsed}
           aria-controls={contentId}
           title={
-            collapsed ? `Mostrar ${contentLabel}` : `Ocultar ${contentLabel}`
+            collapsed ? t.panel.show(contentLabel) : t.panel.hide(contentLabel)
           }
         >
-          <span className={styles.chevron} aria-hidden />
+          <ChevronIcon className={styles.chevron} />
         </button>
       </div>
 

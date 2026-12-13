@@ -5,6 +5,7 @@ import { getActiveCamera } from '../../camera/activeCamera';
 import { getRegisteredBody } from '../../../store/bodyRegistry';
 import { SUN_ID } from '../../../data/celestialBodies';
 import { readGalaxyCompass } from './galaxyDirection';
+import { useI18n } from '../../../i18n';
 
 /** Distance kept from the edges of the screen (px)... */
 const EDGE_MARGIN_PX = 44;
@@ -27,6 +28,7 @@ const sunPosition = new Vector3();
  * the galaxy is out of view, and takes no clicks.
  */
 const GalaxyCompass = () => {
+  const { t } = useI18n();
   const rootRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLDivElement>(null);
   const arrowRef = useRef<HTMLDivElement>(null);
@@ -121,7 +123,7 @@ const GalaxyCompass = () => {
       <div ref={markerRef} className={styles.marker}>
         <div ref={arrowRef} className={styles.arrow} />
         <span ref={nameRef} className={styles.name}>
-          Vía Láctea
+          {t.compass.milkyWay}
         </span>
       </div>
     </div>

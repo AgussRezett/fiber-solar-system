@@ -5,6 +5,7 @@ import {
   selectLoadingProgress,
   useLoadingStore,
 } from '../../../store/useLoadingStore';
+import { useI18n } from '../../../i18n';
 
 /** Must match the opacity transition in LoadingScreen.module.css. */
 const FADE_OUT_MS = 500;
@@ -14,6 +15,7 @@ const FADE_OUT_MS = 500;
  * and shaders compiled (see SceneWarmup).
  */
 const LoadingScreen = () => {
+  const { t } = useI18n();
   const ready = useLoadingStore((state) => state.ready);
   const progress = useLoadingStore(selectLoadingProgress);
   const [mounted, setMounted] = useState(true);
@@ -40,7 +42,7 @@ const LoadingScreen = () => {
         <MiniSolarSystem />
       </div>
 
-      <div className={styles.loadingText}>Cargando</div>
+      <div className={styles.loadingText}>{t.loading}</div>
       <div className={styles.progressTrack}>
         <div
           className={styles.progressBar}

@@ -31,6 +31,8 @@ const MARKER_SIZE_PX: Record<LabelVariant, number> = {
 interface Props {
   bodyId: string;
   name: string;
+  /** Accessible name of the label: where tapping it goes. */
+  goToLabel: string;
   color: string;
   /** Radius of the body in scene units. */
   bodyRadius: number;
@@ -49,6 +51,7 @@ interface Props {
 const PlanetLabel = ({
   bodyId,
   name,
+  goToLabel,
   color,
   bodyRadius,
   priority,
@@ -90,6 +93,7 @@ const PlanetLabel = ({
         opacity: 0,
         shown: 0,
         textWidth: 0,
+        measuredText: '',
       }),
     [bodyId, bodyRadius, markerSizePx, orbitParentId, orbitDiameter, priority]
   );
@@ -117,7 +121,7 @@ const PlanetLabel = ({
           }`}
           style={{ opacity: 0, pointerEvents: 'none' }}
           role="button"
-          aria-label={`Navegar a ${name}`}
+          aria-label={goToLabel}
           onPointerEnter={() => hover(bodyId)}
           onPointerLeave={() => unhover(bodyId)}
           {...tap}

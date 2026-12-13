@@ -2,7 +2,7 @@
    the vignette darkening the bottom of the screen. */
 .bar {
   position: fixed;
-  bottom: 18px;
+  bottom: calc(18px + var(--safe-bottom));
   left: 50%;
   z-index: var(--z-hud);
   display: grid;
@@ -156,7 +156,7 @@
 
 @media (max-width: 720px) {
   .bar {
-    bottom: 12px;
+    bottom: calc(12px + var(--safe-bottom));
     left: 0;
     right: 0;
     transform: none;
@@ -186,6 +186,53 @@
   .live {
     grid-area: live;
     justify-self: end;
+    font-size: 11px;
+  }
+
+  .rate {
+    grid-area: rate;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .rateLabel {
+    font-size: 11px;
+  }
+}
+
+/* Phone on its side: two compact rows in the bottom right corner, clear of
+   the camera panel. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .bar {
+    right: calc(14px + var(--safe-right));
+    bottom: calc(8px + var(--safe-bottom));
+    left: auto;
+    transform: none;
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'date time'
+      'live rate';
+    justify-items: end;
+    gap: 2px 16px;
+    letter-spacing: 0.06em;
+  }
+
+  .date,
+  .time {
+    min-width: 0;
+    font-size: 13px;
+  }
+
+  .date {
+    grid-area: date;
+  }
+
+  .time {
+    grid-area: time;
+  }
+
+  .live {
+    grid-area: live;
     font-size: 11px;
   }
 

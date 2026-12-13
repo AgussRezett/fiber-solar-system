@@ -1,8 +1,8 @@
+/* The results hang from the nearest positioned ancestor: the HUD row that
+   holds the box, so they take its whole width. */
 .search {
-  position: relative;
-  /* Above the layers panel below it. */
-  z-index: calc(var(--z-hud) + 1);
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   font-family: 'Inter', system-ui, sans-serif;
   color: rgba(220, 230, 245, 0.95);
 }

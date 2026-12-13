@@ -4,6 +4,7 @@ import TargetHud from '../TargetHud/TargetHud';
 import TimeHud from '../TimeHud/TimeHud';
 import BodySearch from '../BodySearch/BodySearch';
 import LayersHud from '../LayersHud/LayersHud';
+import FullscreenButton from '../FullscreenButton/FullscreenButton';
 
 const CameraHud = () => {
   return (
@@ -12,7 +13,10 @@ const CameraHud = () => {
       <CameraModeHud />
       <TimeHud />
       <div className={styles.side}>
-        <BodySearch />
+        <div className={styles.row}>
+          <BodySearch />
+          <FullscreenButton />
+        </div>
         <LayersHud />
       </div>
     </>

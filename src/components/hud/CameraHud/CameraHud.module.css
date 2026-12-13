@@ -1,19 +1,37 @@
-/* Search and layers, stacked on the right. */
+/* Search, fullscreen and layers, stacked on the right. */
 .side {
   position: fixed;
-  top: 20px;
-  right: 20px;
+  top: calc(20px + var(--safe-top));
+  right: calc(20px + var(--safe-right));
   z-index: var(--z-hud);
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 240px;
+  width: 288px;
+}
+
+.row {
+  position: relative;
+  /* Its popovers (search results) go over the layers panel. */
+  z-index: calc(var(--z-hud) + 1);
+  display: flex;
+  gap: 8px;
 }
 
 @media (max-width: 720px) {
   .side {
-    top: 12px;
-    right: 12px;
-    width: min(220px, calc(100vw - 216px));
+    top: calc(12px + var(--safe-top));
+    right: calc(12px + var(--safe-right));
+    width: min(260px, calc(100vw - 216px));
+  }
+}
+
+/* Phone on its side: little height, narrower columns. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .side {
+    top: calc(8px + var(--safe-top));
+    right: calc(12px + var(--safe-right));
+    gap: 6px;
+    width: 240px;
   }
 }

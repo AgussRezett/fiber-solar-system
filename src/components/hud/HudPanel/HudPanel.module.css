@@ -31,13 +31,13 @@
 }
 
 .topLeft {
-  top: 20px;
-  left: 20px;
+  top: calc(20px + var(--safe-top));
+  left: calc(20px + var(--safe-left));
 }
 
 .bottomLeft {
-  bottom: 20px;
-  left: 20px;
+  bottom: calc(20px + var(--safe-bottom));
+  left: calc(20px + var(--safe-left));
 }
 
 /* Collapsed: just a slim header, almost part of the scene. */
@@ -123,14 +123,40 @@
   }
 
   .topLeft {
-    top: 12px;
-    left: 12px;
+    top: calc(12px + var(--safe-top));
+    left: calc(12px + var(--safe-left));
   }
 
   /* Above the clock, which takes the bottom of a narrow screen. */
   .bottomLeft {
-    bottom: 76px;
-    left: 12px;
+    bottom: calc(76px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+  }
+}
+
+/* Phone on its side: little height. Long contents scroll. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .panel {
+    width: var(--hud-panel-width-mobile, 200px);
+  }
+
+  .topLeft {
+    top: calc(8px + var(--safe-top));
+    left: calc(12px + var(--safe-left));
+  }
+
+  .bottomLeft {
+    bottom: calc(8px + var(--safe-bottom));
+    left: calc(12px + var(--safe-left));
+  }
+
+  .header {
+    padding: 7px 8px 7px 12px;
+  }
+
+  .panel:not(.collapsed) .bodyInner {
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
   }
 }
 

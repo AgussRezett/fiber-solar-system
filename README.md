@@ -44,6 +44,11 @@ Hecho con React, Three.js y React Three Fiber.
   nombre (con o sin acentos), elegí con las flechas y `Enter` o con un clic
   y la cámara viaja hasta el cuerpo. El nombre de un planeta también lista
   sus lunas.
+- **Pantalla completa** (botón junto al buscador). En iPhone Safari no
+  permite que una página ocupe toda la pantalla: el botón explica cómo
+  agregar Solaris a la pantalla de inicio (Compartir → Agregar a inicio),
+  desde donde se abre sin las barras del navegador. El HUD respeta el notch
+  y tiene un diseño compacto para el celular en horizontal.
 - **Capas** (debajo del buscador): mostrar u ocultar órbitas, nombres y
   marcadores, atmósferas, nubes, los cinturones de asteroides y de Kuiper,
   las estrellas y la Vía Láctea. La elección se recuerda entre visitas.

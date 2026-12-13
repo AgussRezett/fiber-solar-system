@@ -11,11 +11,16 @@ export type CloudsVisual = {
 };
 
 export type RingsVisual = {
-  innerRadiusMultiplier: number;
-  outerRadiusMultiplier: number;
-  colorMap: string;
-  alphaMap: string;
-  opacity?: number;
+  /**
+   * RGBA strip from the inner edge to the outer one (`npm run rings`):
+   * colour in RGB, opacity in A.
+   */
+  texture: string;
+  /** Radii of the strip's ends, km (RING_RANGES in the script). */
+  innerRadiusKm: number;
+  outerRadiusKm: number;
+  /** Brightness of the sunlit face (the texture's colour × this). */
+  brightness?: number;
 };
 
 /** Per km, for red, green and blue light. */
@@ -197,12 +202,12 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
           scaleHeightKm: 150,
         },
       },
+      // D ring to past the F ring.
       rings: {
-        innerRadiusMultiplier: 1.3,
-        outerRadiusMultiplier: 2.3,
-        colorMap: 'saturn/rings_color.jpg',
-        alphaMap: 'saturn/rings_alpha.png',
-        opacity: 0.85,
+        texture: 'saturn/rings.png',
+        innerRadiusKm: 69_474,
+        outerRadiusKm: 141_018,
+        brightness: 1.5,
       },
     },
   },
@@ -215,12 +220,12 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
         heightKm: 800,
         rayleigh: { scattering: [0.0001, 0.00028, 0.0004], scaleHeightKm: 100 },
       },
+      // Rings 6 to ε, and the faint ν ring further out.
       rings: {
-        innerRadiusMultiplier: 1.2,
-        outerRadiusMultiplier: 1.8,
-        colorMap: 'uranus/rings_color.jpg',
-        alphaMap: 'uranus/rings_alpha.gif',
-        opacity: 0.6,
+        texture: 'uranus/rings.png',
+        innerRadiusKm: 41_000,
+        outerRadiusKm: 71_000,
+        brightness: 3,
       },
     },
   },

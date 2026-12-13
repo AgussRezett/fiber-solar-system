@@ -18,6 +18,7 @@ Hecho con React, Three.js y React Three Fiber.
 | `npm run stars`       | Regenera el catálogo de estrellas           |
 | `npm run galaxy`      | Pre-renderiza la textura de la galaxia      |
 | `npm run moons`       | Genera los mapas procedurales de las lunas  |
+| `npm run rings`       | Genera las texturas de los anillos          |
 | `npm run ephemerides` | Ajusta las efemérides de las lunas a JPL    |
 
 ## Controles
@@ -267,6 +268,31 @@ penumbra suave de los eclipses reales:
 `ShadowSystem` busca cada frame, para cada cuerpo, los que pueden
 sombrearlo (los que tienen su cono de penumbra encima) y se los pasa a sus
 materiales relativos a su centro, así los números son chicos y precisos.
+
+### Anillos
+
+Los de Saturno y Urano están a sus **radios reales** y se dibujan con su
+propio shader (`Celestial/components/ringShader.ts`):
+
+- Cada textura es una tira de 4096 × 4 (color + opacidad, del borde
+  interno al externo) que genera `npm run rings`
+  (`scripts/generate-ring-textures.mjs`). La de Saturno sale de la foto de
+  `assets-src/rings/saturn-rings-8k.png`, calibrada con los bordes de los
+  anillos B y A (la división de Encke cae a 13 km de la real). La de Urano
+  se arma con los 13 anillos (6, 5, 4, α, β, η, γ, δ, λ, ε, ν), su radio,
+  ancho y profundidad óptica, más el polvo entre ellos.
+- El radio se calcula por píxel, así los anillos finos son círculos
+  exactos y no siguen los lados del polígono. Opacidad suave con mipmaps,
+  sin alpha test ni filtrado anisotrópico: esos dos los rompían en puntos
+  que titilaban al alejarse.
+- Iluminación de capa de partículas: del lado iluminado, la ley de
+  Lommel–Seeliger (no se apagan con el Sol bajo); del lado oscuro sólo
+  brilla la luz que pasa entre las partículas (los anillos C y la división
+  de Cassini se ven, el B queda oscuro). Con un mínimo para que se sigan
+  viendo cerca de los equinoccios.
+- Reciben la sombra del planeta: con el Sol a pocos grados sobre el plano
+  (Saturno en 2025–2027) esa sombra es larga y tapa una buena cuña de los
+  anillos detrás del planeta, como en las fotos reales.
 
 ### Atmósferas
 

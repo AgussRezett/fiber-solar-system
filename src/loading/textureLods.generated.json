@@ -112,12 +112,9 @@
     "low": "/assets/textures/low/saturn/map.jpg",
     "high": "/assets/textures/high/saturn/map.jpg"
   },
-  "saturn/rings_alpha.png": {
-    "low": "/assets/textures/low/saturn/rings_alpha.png",
-    "high": "/assets/textures/high/saturn/rings_alpha.png"
-  },
-  "saturn/rings_color.jpg": {
-    "low": "/assets/textures/low/saturn/rings_color.jpg"
+  "saturn/rings.png": {
+    "low": "/assets/textures/low/saturn/rings.png",
+    "high": "/assets/textures/high/saturn/rings.png"
   },
   "sky/milky_way_glow.jpg": {
     "low": "/assets/textures/low/sky/milky_way_glow.jpg",
@@ -154,11 +151,9 @@
     "low": "/assets/textures/low/uranus/map1.jpg",
     "high": "/assets/textures/high/uranus/map1.jpg"
   },
-  "uranus/rings_alpha.gif": {
-    "low": "/assets/textures/low/uranus/rings_alpha.png"
-  },
-  "uranus/rings_color.jpg": {
-    "low": "/assets/textures/low/uranus/rings_color.jpg"
+  "uranus/rings.png": {
+    "low": "/assets/textures/low/uranus/rings.png",
+    "high": "/assets/textures/high/uranus/rings.png"
   },
   "venus/atmosphere.jpg": {
     "low": "/assets/textures/low/venus/atmosphere.jpg",

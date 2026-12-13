@@ -1,100 +1,124 @@
 import { useEffect, useMemo } from 'react';
-import { DoubleSide, NoColorSpace, RingGeometry, SRGBColorSpace } from 'three';
+import {
+  DoubleSide,
+  RingGeometry,
+  ShaderMaterial,
+  SRGBColorSpace,
+  Vector2,
+  Vector3,
+  type Camera,
+  type Mesh,
+  type Scene,
+  type WebGLRenderer,
+} from 'three';
 import { useLodTexture } from '../../../../loading/useLodTexture';
 import type { TextureDetail } from '../../../../loading/textureLod';
-import { useShadowReceiver } from '../../../effects/shadows/useShadowReceiver';
-import { setRingShadow } from '../../../effects/shadows/shadowUniforms';
+import { KM_TO_UNITS } from '../../../../consts/scales';
+import {
+  getShadowUniforms,
+  setRingShadow,
+} from '../../../effects/shadows/shadowUniforms';
+import {
+  applyRingMap,
+  ringFragmentShader,
+  ringVertexShader,
+} from './ringShader';
 
-const RING_SEGMENTS = 256;
-const ALPHA_TEST = 0.05;
+/** Enough for a round outline even with the rings filling the screen. */
+const RING_SEGMENTS = 512;
+const DEFAULT_BRIGHTNESS = 1.4;
+/** A little light on the night side (planetshine, scattered starlight). */
+const AMBIENT = 0.05;
 
 interface Props {
   bodyId: string;
-  radius: number;
   textureDetail: TextureDetail;
-  innerRadiusMultiplier: number;
-  outerRadiusMultiplier: number;
-  colorMap: string;
-  alphaMap: string;
-  opacity?: number;
+  texture: string;
+  innerRadiusKm: number;
+  outerRadiusKm: number;
+  brightness?: number;
+}
+
+const centre = new Vector3();
+
+/** Before each draw: the camera's offset from the planet, on the CPU. */
+function updateCamera(
+  this: Mesh,
+  _renderer: WebGLRenderer,
+  _scene: Scene,
+  camera: Camera
+) {
+  const material = this.material as ShaderMaterial;
+  centre.setFromMatrixPosition(this.matrixWorld);
+  (material.uniforms.uCameraPosition.value as Vector3)
+    .setFromMatrixPosition(camera.matrixWorld)
+    .sub(centre);
 }
 
 /**
- * Ring geometry whose U coordinate runs along the radius, so a 1D strip
- * texture (inner edge → outer edge) maps correctly.
+ * The planet's rings, at their real radii, lit like a layer of particles
+ * (ringShader). Must be rendered inside the orientation group: it lies on
+ * the equator.
  */
-const createRadialRingGeometry = (innerRadius: number, outerRadius: number) => {
-  const geometry = new RingGeometry(innerRadius, outerRadius, RING_SEGMENTS);
-  const position = geometry.attributes.position;
-  const uv = geometry.attributes.uv;
-
-  for (let i = 0; i < position.count; i++) {
-    const distance = Math.hypot(position.getX(i), position.getY(i));
-    uv.setXY(i, (distance - innerRadius) / (outerRadius - innerRadius), 0.5);
-  }
-  uv.needsUpdate = true;
-
-  return geometry;
-};
-
-/** Must be rendered inside the orientation group: it lies on the equator. */
 const PlanetRings = ({
   bodyId,
-  radius,
   textureDetail,
-  innerRadiusMultiplier,
-  outerRadiusMultiplier,
-  colorMap,
-  alphaMap,
-  opacity = 1,
+  texture,
+  innerRadiusKm,
+  outerRadiusKm,
+  brightness = DEFAULT_BRIGHTNESS,
 }: Props) => {
-  const map = useLodTexture(colorMap, textureDetail, SRGBColorSpace);
-  const alpha = useLodTexture(alphaMap, textureDetail, NoColorSpace);
+  const map = useLodTexture(texture, textureDetail, SRGBColorSpace);
+  const innerRadius = innerRadiusKm * KM_TO_UNITS;
+  const outerRadius = outerRadiusKm * KM_TO_UNITS;
 
   const geometry = useMemo(
-    () =>
-      createRadialRingGeometry(
-        radius * innerRadiusMultiplier,
-        radius * outerRadiusMultiplier
-      ),
-    [radius, innerRadiusMultiplier, outerRadiusMultiplier]
+    () => new RingGeometry(innerRadius, outerRadius, RING_SEGMENTS, 1),
+    [innerRadius, outerRadius]
   );
-
   useEffect(() => () => geometry.dispose(), [geometry]);
 
-  // The planet is shadowed by them (and they by the planet).
-  const shadowReceiver = useShadowReceiver(bodyId, true);
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        uniforms: {
+          ...getShadowUniforms(bodyId),
+          uRingMap: { value: null },
+          uCameraPosition: { value: new Vector3() },
+          uBrightness: { value: brightness },
+          uAmbient: { value: AMBIENT },
+          uRadii: { value: new Vector2(innerRadius, outerRadius) },
+        },
+        vertexShader: ringVertexShader,
+        fragmentShader: ringFragmentShader,
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+        // One pass: both faces are the same plane.
+        forceSinglePass: true,
+      }),
+    [bodyId, brightness, innerRadius, outerRadius]
+  );
+  useEffect(() => () => material.dispose(), [material]);
+
+  // Swapped in when the detailed strip arrives.
   useEffect(() => {
-    setRingShadow(
-      bodyId,
-      alpha,
-      radius * innerRadiusMultiplier,
-      radius * outerRadiusMultiplier,
-      opacity
-    );
+    if (map) applyRingMap(material, map);
+  }, [map, material]);
+
+  // The planet is shadowed by them (and they by the planet).
+  useEffect(() => {
+    setRingShadow(bodyId, map, innerRadius, outerRadius, 1);
     return () => setRingShadow(bodyId, null, 0, 0, 0);
-  }, [
-    bodyId,
-    alpha,
-    radius,
-    innerRadiusMultiplier,
-    outerRadiusMultiplier,
-    opacity,
-  ]);
+  }, [bodyId, map, innerRadius, outerRadius]);
 
   return (
-    <mesh geometry={geometry} rotation={[Math.PI / 2, 0, 0]}>
-      <meshStandardMaterial
-        ref={shadowReceiver}
-        map={map}
-        alphaMap={alpha}
-        transparent
-        side={DoubleSide}
-        depthWrite={false}
-        alphaTest={ALPHA_TEST}
-        opacity={opacity}
-      />
-    </mesh>
+    <mesh
+      geometry={geometry}
+      material={material}
+      rotation={[Math.PI / 2, 0, 0]}
+      onBeforeRender={updateCamera}
+    />
   );
 };
 

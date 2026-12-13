@@ -16,7 +16,8 @@
     "galaxy": "node scripts/generate-galaxy-texture.mjs",
     "sky": "node scripts/generate-sky-glow.mjs",
     "moons": "node scripts/generate-moon-textures.mjs",
-    "ephemerides": "node scripts/fit-moon-ephemerides.mjs"
+    "ephemerides": "node scripts/fit-moon-ephemerides.mjs",
+    "rings": "node scripts/generate-ring-textures.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

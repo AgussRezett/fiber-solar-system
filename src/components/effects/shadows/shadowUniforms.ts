@@ -22,6 +22,7 @@ export interface ShadowUniforms {
   uShadowRingNormal: { value: Vector3 };
   uShadowRingRadii: { value: Vector2 };
   uShadowRingOpacity: { value: number };
+  /** The rings' texture: opacity in A. */
   uShadowRingAlpha: { value: Texture | null };
 }
 

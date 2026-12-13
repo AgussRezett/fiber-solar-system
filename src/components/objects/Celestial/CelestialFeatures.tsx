@@ -37,7 +37,6 @@ const CelestialFeatures = ({
       {features.rings && (
         <PlanetRings
           bodyId={bodyId}
-          radius={radius}
           textureDetail={textureDetail}
           {...features.rings}
         />

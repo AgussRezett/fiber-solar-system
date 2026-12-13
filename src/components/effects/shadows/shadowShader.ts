@@ -32,10 +32,18 @@ export const SHADOW_FUNCTIONS = /* glsl */ `
   float discOverlap(float r1, float r2, float d) {
     if (d >= r1 + r2) return 0.0;
     if (d <= abs(r1 - r2)) return min(r1, r2) * min(r1, r2) / (r1 * r1);
+    if (r2 > 50.0 * r1) {
+      // Far bigger than the Sun (a planet seen from its rings): its edge is
+      // a straight line across the disc. The general formula subtracts
+      // nearly equal large areas there, and in single precision its noise
+      // lit stray bright dots along the shadow's edge.
+      float x = clamp((d - r2) / r1, -1.0, 1.0);
+      return (acos(x) - x * sqrt(1.0 - x * x)) / PI;
+    }
     float a1 = acos(clamp((d * d + r1 * r1 - r2 * r2) / (2.0 * d * r1), -1.0, 1.0));
     float a2 = acos(clamp((d * d + r2 * r2 - r1 * r1) / (2.0 * d * r2), -1.0, 1.0));
     float kite = sqrt(max((-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2), 0.0));
-    return (r1 * r1 * a1 + r2 * r2 * a2 - 0.5 * kite) / (PI * r1 * r1);
+    return clamp((r1 * r1 * a1 + r2 * r2 * a2 - 0.5 * kite) / (PI * r1 * r1), 0.0, 1.0);
   }
 
   // Sunlight reaching a point (relative to the body's centre), 0..1 per
@@ -72,15 +80,16 @@ export const SHADOW_FUNCTIONS = /* glsl */ `
       glow += occluderGlow * covered;
     }
 
-    // Rings between the point and the Sun.
+    // Rings between the point and the Sun. Points on the rings themselves
+    // (t ≈ 0) must not shadow themselves.
     if (uShadowRingOpacity > 0.0) {
       float facing = dot(sunDirection, uShadowRingNormal);
       float t = -dot(point, uShadowRingNormal) / facing;
-      if (abs(facing) > 1e-4 && t > 0.0) {
+      if (abs(facing) > 1e-4 && t > uShadowBodyRadius * 1e-3) {
         float radius = length(point + sunDirection * t);
         float across = (radius - uShadowRingRadii.x) / (uShadowRingRadii.y - uShadowRingRadii.x);
         if (across > 0.0 && across < 1.0) {
-          float alpha = texture2D(uShadowRingAlpha, vec2(across, 0.5)).g;
+          float alpha = texture2D(uShadowRingAlpha, vec2(across, 0.5)).a;
           visible *= 1.0 - alpha * uShadowRingOpacity;
         }
       }

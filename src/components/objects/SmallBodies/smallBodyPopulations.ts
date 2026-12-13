@@ -57,9 +57,7 @@ const createRandom = (seed: number) => {
     /** Rayleigh distribution: how eccentricities and inclinations spread. */
     rayleigh: (sigma: number) => sigma * Math.sqrt(-2 * Math.log(1 - next())),
     gaussian: (sigma: number) =>
-      sigma *
-      Math.sqrt(-2 * Math.log(1 - next())) *
-      Math.cos(TAU * next()),
+      sigma * Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(TAU * next()),
   };
 };
 type Random = ReturnType<typeof createRandom>;

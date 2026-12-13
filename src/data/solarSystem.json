@@ -158,7 +158,6 @@
     "parentId": "PL_MARS",
     "radiusKm": 11.27,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 9376,
       "eccentricity": 0.0151,
       "inclinationDeg": 1.093,
@@ -185,7 +184,6 @@
     "parentId": "PL_MARS",
     "radiusKm": 6.2,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 23458,
       "eccentricity": 0.00033,
       "inclinationDeg": 0.93,
@@ -266,7 +264,6 @@
     "parentId": "PL_JUPITER",
     "radiusKm": 1821.6,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 421700,
       "eccentricity": 0.0041,
       "inclinationDeg": 0.036,
@@ -294,7 +291,6 @@
     "parentId": "PL_JUPITER",
     "radiusKm": 1560.8,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 671034,
       "eccentricity": 0.009,
       "inclinationDeg": 0.466,
@@ -322,7 +318,6 @@
     "parentId": "PL_JUPITER",
     "radiusKm": 2634.1,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 1070412,
       "eccentricity": 0.0013,
       "inclinationDeg": 0.177,
@@ -350,7 +345,6 @@
     "parentId": "PL_JUPITER",
     "radiusKm": 2410.3,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 1882709,
       "eccentricity": 0.0074,
       "inclinationDeg": 0.192,
@@ -405,7 +399,6 @@
     "parentId": "PL_SATURN",
     "radiusKm": 198.2,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 185539,
       "eccentricity": 0.0196,
       "inclinationDeg": 1.574,
@@ -432,7 +425,6 @@
     "parentId": "PL_SATURN",
     "radiusKm": 252.1,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 237948,
       "eccentricity": 0.0047,
       "inclinationDeg": 0.009,
@@ -460,7 +452,6 @@
     "parentId": "PL_SATURN",
     "radiusKm": 531.1,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 294619,
       "eccentricity": 0.0001,
       "inclinationDeg": 1.091,
@@ -487,7 +478,6 @@
     "parentId": "PL_SATURN",
     "radiusKm": 561.4,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 377396,
       "eccentricity": 0.0022,
       "inclinationDeg": 0.028,
@@ -514,7 +504,6 @@
     "parentId": "PL_SATURN",
     "radiusKm": 763.8,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 527108,
       "eccentricity": 0.0013,
       "inclinationDeg": 0.345,
@@ -541,7 +530,6 @@
     "parentId": "PL_SATURN",
     "radiusKm": 2574.7,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 1221870,
       "eccentricity": 0.0288,
       "inclinationDeg": 0.348,
@@ -569,7 +557,6 @@
     "parentId": "PL_SATURN",
     "radiusKm": 734.5,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 3560820,
       "eccentricity": 0.0286,
       "inclinationDeg": 15.47,
@@ -623,7 +610,6 @@
     "parentId": "PL_URANUS",
     "radiusKm": 235.8,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 129390,
       "eccentricity": 0.0013,
       "inclinationDeg": 4.232,
@@ -650,7 +636,6 @@
     "parentId": "PL_URANUS",
     "radiusKm": 578.9,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 190900,
       "eccentricity": 0.0012,
       "inclinationDeg": 0.26,
@@ -677,7 +662,6 @@
     "parentId": "PL_URANUS",
     "radiusKm": 584.7,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 266000,
       "eccentricity": 0.0039,
       "inclinationDeg": 0.128,
@@ -704,7 +688,6 @@
     "parentId": "PL_URANUS",
     "radiusKm": 788.4,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 435910,
       "eccentricity": 0.0011,
       "inclinationDeg": 0.34,
@@ -731,7 +714,6 @@
     "parentId": "PL_URANUS",
     "radiusKm": 761.4,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 583520,
       "eccentricity": 0.0014,
       "inclinationDeg": 0.058,
@@ -785,7 +767,6 @@
     "parentId": "PL_NEPTUNE",
     "radiusKm": 1353.4,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 354759,
       "eccentricity": 1.6e-5,
       "inclinationDeg": 156.885,
@@ -840,7 +821,6 @@
     "parentId": "DW_PLUTO",
     "radiusKm": 606,
     "orbit": {
-      "frame": "parentEquator",
       "semiMajorAxisKm": 19591,
       "eccentricity": 0.0002,
       "inclinationDeg": 0.08,

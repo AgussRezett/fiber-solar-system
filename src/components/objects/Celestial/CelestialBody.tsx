@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { MathUtils, type Group } from 'three';
+import type { Group } from 'three';
 import type { CelestialBodyData } from '../../../types/celestialBody.type';
 import { getCelestialVisuals } from '../../../visuals/celestialVisuals';
 import { useCameraStore } from '../../../store/useCameraStore';
@@ -20,13 +20,13 @@ interface Props {
 
 const CelestialBody = ({ data, children }: Props) => {
   const bodyRef = useRef<Group>(null);
+  const orientationRef = useRef<Group>(null);
   const focusBody = useCameraStore((state) => state.focusBody);
 
   const visuals = getCelestialVisuals(data);
   const radius = getVisualRadius(data);
   const textureDetail = useTextureDetail(bodyRef, radius);
-  const axialTilt = MathUtils.degToRad(data.rotation.axialTiltDeg);
-  useOrbitalMotion(bodyRef, data.orbit);
+  useOrbitalMotion(data, bodyRef, orientationRef);
   const labelOrbit = useMemo(
     () =>
       data.orbit && data.parentId
@@ -54,7 +54,7 @@ const CelestialBody = ({ data, children }: Props) => {
       {data.orbit && (
         <OrbitPath
           bodyId={data.id}
-          orbit={data.orbit}
+          body={data}
           bodyRef={bodyRef}
           bodyRadius={radius}
           color={data.color}
@@ -66,7 +66,7 @@ const CelestialBody = ({ data, children }: Props) => {
           bodyId={data.id}
           visuals={visuals}
           radius={radius}
-          axialTilt={axialTilt}
+          orientationRef={orientationRef}
           rotationPeriodHours={data.rotation.periodHours}
           textureDetail={textureDetail}
           onTap={handleTap}

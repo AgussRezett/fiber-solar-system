@@ -1,12 +1,16 @@
 import { useMemo, useRef, type ComponentRef, type RefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
-import { Color, MathUtils, Vector3, type Group, type Object3D } from 'three';
+import { Color, Vector3, type Group, type Object3D } from 'three';
 import { KM_TO_UNITS } from '../../../../consts/scales';
-import type { CelestialOrbit } from '../../../../types/celestialBody.type';
-import { getTrueAnomalyAt } from '../utils/orbitPosition';
+import type { CelestialBodyData } from '../../../../types/celestialBody.type';
 import { useApparentSizeFade } from '../hooks/useApparentSizeFade';
 import { getFrameJulianDay } from '../../../../simulation/frameTime';
+import { getOrbitState } from '../../../../simulation/ephemeris/bodyEphemeris';
+import {
+  orbitPointAt,
+  type OrbitState,
+} from '../../../../simulation/ephemeris/orbitState';
 import {
   easeHover,
   stepHover,
@@ -43,33 +47,6 @@ const ANOMALY_OFFSETS = (() => {
 })();
 const POINT_COUNT = ANOMALY_OFFSETS.length;
 
-/**
- * Scene position (units, in the parent's frame) for a true anomaly, without
- * allocating: the orbit's rotation is precomputed. Same maths as
- * getEclipticPosition + eclipticToScene.
- */
-const createOrbitSampler = (orbit: CelestialOrbit) => {
-  const a = orbit.semiMajorAxisKm * KM_TO_UNITS;
-  const e = orbit.eccentricity;
-  const i = MathUtils.degToRad(orbit.inclinationDeg);
-  const node = MathUtils.degToRad(orbit.longitudeOfAscendingNodeDeg);
-  const periapsis = MathUtils.degToRad(orbit.argumentOfPeriapsisDeg);
-  const [cosNode, sinNode] = [Math.cos(node), Math.sin(node)];
-  const [cosI, sinI] = [Math.cos(i), Math.sin(i)];
-
-  return (trueAnomaly: number, target: Vector3) => {
-    const r = (a * (1 - e * e)) / (1 + e * Math.cos(trueAnomaly));
-    const cosU = Math.cos(periapsis + trueAnomaly);
-    const sinU = Math.sin(periapsis + trueAnomaly);
-    // Ecliptic (x, y, z) → scene (x, z, −y).
-    return target.set(
-      r * (cosNode * cosU - sinNode * sinU * cosI),
-      r * (sinU * sinI),
-      -r * (sinNode * cosU + cosNode * sinU * cosI)
-    );
-  };
-};
-
 /** Placeholder points with the right count; the frame loop fills them. */
 const INITIAL_POINTS = Array.from(
   { length: POINT_COUNT },
@@ -81,7 +58,8 @@ const point = new Vector3();
 
 interface Props {
   bodyId: string;
-  orbit: CelestialOrbit;
+  /** The orbiting body: its orbit comes from simulation/ephemeris. */
+  body: CelestialBodyData;
   /** The orbiting body; the line fades with its apparent size. */
   bodyRef: RefObject<Object3D | null>;
   bodyRadius: number;
@@ -100,7 +78,7 @@ interface Props {
  */
 const OrbitPath = ({
   bodyId,
-  orbit,
+  body,
   bodyRef,
   bodyRadius,
   color = '#ffffff',
@@ -110,11 +88,10 @@ const OrbitPath = ({
   const fade = useRef(0);
   const hover = useRef(0);
   /** Last values applied to the line, to skip frames where nothing moves. */
-  const applied = useRef({ fade: -1, hover: -1, trueAnomaly: NaN });
+  const applied = useRef({ fade: -1, hover: -1, julianDay: NaN });
   const baseColor = useMemo(() => new Color(color), [color]);
-  const sample = useMemo(() => createOrbitSampler(orbit), [orbit]);
   // Apoapsis to periapsis: the major axis.
-  const diameter = orbit.semiMajorAxisKm * 2 * KM_TO_UNITS;
+  const diameter = (body.orbit?.semiMajorAxisKm ?? 0) * 2 * KM_TO_UNITS;
 
   useApparentSizeFade({
     targetRef: bodyRef,
@@ -127,10 +104,11 @@ const OrbitPath = ({
   });
 
   /** Rebuilds the polyline around the body's current position. */
-  const rebuild = (trueAnomaly: number) => {
+  const rebuild = (state: OrbitState) => {
     const line = lineRef.current;
     if (!line) return;
-    sample(trueAnomaly, bodyPosition);
+    const { trueAnomaly } = state;
+    orbitPointAt(state, trueAnomaly, bodyPosition);
     line.position.copy(bodyPosition);
 
     // Segment pairs (start, end) of LineSegmentsGeometry, written in place.
@@ -139,7 +117,9 @@ const OrbitPath = ({
     const segments = attribute.data.array as Float32Array;
     // Point k ends segment k − 1 and starts segment k.
     for (let k = 0; k < POINT_COUNT; k++) {
-      sample(trueAnomaly + ANOMALY_OFFSETS[k], point).sub(bodyPosition);
+      orbitPointAt(state, trueAnomaly + ANOMALY_OFFSETS[k], point).sub(
+        bodyPosition
+      );
       if (k > 0) point.toArray(segments, (k - 1) * 6 + 3);
       if (k < POINT_COUNT - 1) point.toArray(segments, k * 6);
     }
@@ -152,10 +132,11 @@ const OrbitPath = ({
     const last = applied.current;
 
     if (fade.current > VISIBILITY_EPSILON) {
-      const trueAnomaly = getTrueAnomalyAt(orbit, getFrameJulianDay());
-      if (trueAnomaly !== last.trueAnomaly) {
-        last.trueAnomaly = trueAnomaly;
-        rebuild(trueAnomaly);
+      const julianDay = getFrameJulianDay();
+      const state = getOrbitState(body, julianDay);
+      if (state && julianDay !== last.julianDay) {
+        last.julianDay = julianDay;
+        rebuild(state);
       }
     }
 

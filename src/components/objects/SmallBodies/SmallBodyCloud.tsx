@@ -11,7 +11,10 @@ import {
 } from 'three';
 import { AU_UNITS } from '../../../consts/scales';
 import { getFrameJulianDay } from '../../../simulation/frameTime';
-import { daysSinceJ2000, type SmallBodyPopulation } from './smallBodyPopulations';
+import {
+  daysSinceJ2000,
+  type SmallBodyPopulation,
+} from './smallBodyPopulations';
 
 const vertexShader = /* glsl */ `
   #include <common>

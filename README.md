@@ -6,18 +6,19 @@ Hecho con React, Three.js y React Three Fiber.
 
 ## Scripts
 
-| Comando             | Qué hace                                    |
-| ------------------- | ------------------------------------------- |
-| `npm run dev`       | Servidor de desarrollo (Vite)               |
-| `npm run build`     | Chequeo de tipos + build de producción      |
-| `npm run typecheck` | Solo chequeo de tipos                       |
-| `npm run lint`      | ESLint (incluye las reglas de React Hooks)  |
-| `npm run format`    | Formatea con Prettier                       |
-| `npm run textures`  | Regenera los niveles de detalle de texturas |
-| `npm run sky`       | Quita las estrellas de la foto del cielo    |
-| `npm run stars`     | Regenera el catálogo de estrellas           |
-| `npm run galaxy`    | Pre-renderiza la textura de la galaxia      |
-| `npm run moons`     | Genera los mapas procedurales de las lunas  |
+| Comando               | Qué hace                                    |
+| --------------------- | ------------------------------------------- |
+| `npm run dev`         | Servidor de desarrollo (Vite)               |
+| `npm run build`       | Chequeo de tipos + build de producción      |
+| `npm run typecheck`   | Solo chequeo de tipos                       |
+| `npm run lint`        | ESLint (incluye las reglas de React Hooks)  |
+| `npm run format`      | Formatea con Prettier                       |
+| `npm run textures`    | Regenera los niveles de detalle de texturas |
+| `npm run sky`         | Quita las estrellas de la foto del cielo    |
+| `npm run stars`       | Regenera el catálogo de estrellas           |
+| `npm run galaxy`      | Pre-renderiza la textura de la galaxia      |
+| `npm run moons`       | Genera los mapas procedurales de las lunas  |
+| `npm run ephemerides` | Ajusta las efemérides de las lunas a JPL    |
 
 ## Controles
 
@@ -103,12 +104,26 @@ Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.
 
 Hay 32 cuerpos: el Sol, los 8 planetas, Ceres y Plutón (planetas enanos) y 20
-lunas. Las órbitas de casi todas las lunas se refieren al **ecuador de su
-planeta** (`orbit.frame: 'parentEquator'`), no a la eclíptica: por eso las de
-Saturno giran en el plano de los anillos y las de Urano casi verticales, como
-su eje. Sus tamaños, formas, inclinaciones y períodos son reales, pero no en
-qué punto de la órbita está cada una en una fecha dada (no hay todavía
-efemérides de satélites). Plutón usa los elementos aproximados de JPL.
+lunas, **en sus posiciones reales** para cada fecha (`simulation/ephemeris`):
+
+- **La Luna y las lunas galileanas** de Júpiter: `astronomy-engine` (MIT),
+  con teorías lunar y de satélites completas. Los eclipses caen en su fecha:
+  el 8/4/2024 la Luna queda a 0,35° del Sol visto desde el centro de la
+  Tierra, justo el parámetro γ oficial de ese eclipse.
+- **Las demás lunas**: elementos medios con su precesión (plano de Laplace,
+  nodo y periapsis que giran, y la libración de Mimas y Tetis en su
+  resonancia), ajustados a las efemérides de JPL Horizons 2010–2030 por
+  `npm run ephemerides` (`scripts/fit-moon-ephemerides.mjs`, datos de los
+  paquetes `astraeus-data-*`, MIT). Errores de centésimas a décimas de grado
+  en la órbita (~1° Mimas y Miranda), y crecen despacio fuera de ese rango.
+- **Planetas y planetas enanos**: sus elementos keplerianos (Plutón con los
+  aproximados de JPL).
+
+Cada cuerpo se orienta con su **polo y meridiano IAU** (WGCCRE): las lunas
+quedan en el plano de los anillos, Urano y Tritón giran al revés y la Tierra
+muestra el lado correcto al Sol a cada hora. Las lunas, en rotación
+sincrónica, miran siempre a su planeta con su meridiano 0°. Cada órbita
+dibujada es la elipse osculante del momento, así siempre pasa por su cuerpo.
 
 Los **cinturones** son nubes de partículas (`objects/SmallBodies`): no son
 asteroides reales sino ~78.000 órbitas con elementos sorteados según las

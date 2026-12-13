@@ -1,24 +1,14 @@
 export type CelestialBodyType = 'star' | 'planet' | 'dwarfPlanet' | 'satellite';
 
 /**
- * Plane the orbital elements are referred to:
- * - ecliptic: planets, dwarf planets and the Moon.
- * - parentEquator: most moons, which orbit close to their planet's equator
- *   (and its rings): Saturn's and Uranus's are steeply tilted to the
- *   ecliptic. The parent's axial tilt is applied on top.
- */
-export type OrbitFrame = 'ecliptic' | 'parentEquator';
-
-/**
- * Keplerian elements. Distances in real km.
+ * Keplerian elements, referred to the ecliptic and equinox of J2000.
+ * Distances in real km.
  *
- * Moons use node, periapsis and mean anomaly 0 at J2000: their sizes,
- * shapes, tilts and periods are real, but where along the orbit each one is
- * on a given date is not (no satellite ephemeris yet).
+ * They place the planets and dwarf planets. The moons are placed by their
+ * ephemerides (simulation/ephemeris); for them these are the reference
+ * values shown in the panel and used for sizes and fades.
  */
 export interface CelestialOrbit {
-  /** Defaults to 'ecliptic'. */
-  frame?: OrbitFrame;
   semiMajorAxisKm: number;
   eccentricity: number;
   inclinationDeg: number;
@@ -32,7 +22,10 @@ export interface CelestialOrbit {
 export interface CelestialRotation {
   /** Sidereal period. Negative values mark retrograde rotation (fact-sheet convention). */
   periodHours: number;
-  /** Obliquity. Values above 90° already describe a retrograde spin. */
+  /**
+   * Obliquity, for the panel (the bodies are oriented with the IAU poles,
+   * simulation/ephemeris/bodyOrientation.ts).
+   */
   axialTiltDeg: number;
 }
 

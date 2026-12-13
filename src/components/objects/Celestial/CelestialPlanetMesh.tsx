@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type RefObject } from 'react';
 import type { Group, Mesh } from 'three';
 import type { CelestialVisual } from '../../../visuals/celestialVisuals';
 import type { TextureDetail } from '../../../loading/textureLod';
@@ -17,7 +17,8 @@ interface Props {
   bodyId: string;
   visuals: CelestialVisual;
   radius: number;
-  axialTilt: number;
+  /** Turned by useOrbitalMotion: pole and spin. */
+  orientationRef: RefObject<Group | null>;
   rotationPeriodHours: number;
   textureDetail: TextureDetail;
   onTap: () => void;
@@ -28,14 +29,14 @@ const setCursor = (cursor: 'pointer' | 'default') => {
 };
 
 /**
- * Surface and features of a body. Everything lives inside the axial-tilt
- * group and spins around its local Y axis, so the pole stays fixed.
+ * Surface and features of a body, inside its orientation group: local +Y is
+ * its north pole and the group spins with it (see bodyOrientation.ts).
  */
 const CelestialPlanetMesh = ({
   bodyId,
   visuals,
   radius,
-  axialTilt,
+  orientationRef,
   rotationPeriodHours,
   textureDetail,
   onTap,
@@ -53,10 +54,10 @@ const CelestialPlanetMesh = ({
     visuals.shininess ?? DEFAULT_SHININESS
   );
   const tap = useTap(onTap);
-  useCelestialMotion({ surfaceRef: meshRef, cloudRef, rotationPeriodHours });
+  useCelestialMotion({ cloudRef, rotationPeriodHours });
 
   return (
-    <group rotation={[0, 0, axialTilt]}>
+    <group ref={orientationRef}>
       <mesh
         ref={meshRef}
         {...tap}

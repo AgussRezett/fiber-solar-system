@@ -101,8 +101,9 @@
     "low": "/assets/textures/low/oberon/map.jpg",
     "high": "/assets/textures/high/oberon/map.jpg"
   },
-  "phobos/map.jpg": {
-    "low": "/assets/textures/low/phobos/map.jpg"
+  "phobos/map.tif": {
+    "low": "/assets/textures/low/phobos/map.jpg",
+    "high": "/assets/textures/high/phobos/map.jpg"
   },
   "pluto/map.jpg": {
     "low": "/assets/textures/low/pluto/map.jpg",

@@ -324,20 +324,6 @@ const at = (lonDeg, latDeg) => direction(lonDeg * DEG, latDeg * DEG);
 // ─── Recipes ────────────────────────────────────────────────────────────────
 
 const RECIPES = {
-  phobos: (s) => {
-    paintTerrain(s, ['#3f3830', '#5e554b', '#7a7065'].map(hex), {
-      frequency: 3,
-    });
-    s.crater(at(-45, 1), 0.33, { depth: 0.35, rim: 0.3 }); // Stickney
-    s.craters(500, 0.008, 0.12, { depth: 0.3 });
-    // Grooves radiating from Stickney.
-    s.lines(25, {
-      width: 0.008,
-      length: 1.6,
-      color: hex('#2f2a24'),
-      strength: 0.5,
-    });
-  },
   deimos: (s) => {
     paintTerrain(s, ['#5c5248', '#7a6e62', '#93877a'].map(hex), {
       frequency: 2.5,
@@ -759,7 +745,6 @@ const RECIPES = {
 
 /** Bigger bodies get more texels: they can fill the screen. */
 const WIDTHS = {
-  phobos: 1024,
   deimos: 1024,
   mimas: 1024,
   enceladus: 1024,

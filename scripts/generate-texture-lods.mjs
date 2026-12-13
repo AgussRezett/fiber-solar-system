@@ -28,7 +28,16 @@ const PUBLIC_URL = '/assets/textures';
 
 /** Max width per level. Equirectangular maps are 2:1, so 1024×512 and 4096×2048. */
 const LEVELS = { low: 1024, high: 4096 };
-const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.gif']);
+const IMAGE_EXTENSIONS = new Set([
+  '.jpg',
+  '.jpeg',
+  '.png',
+  '.gif',
+  '.tif',
+  '.tiff',
+]);
+/** Photos: served as JPG unless they have alpha. */
+const PHOTO_EXTENSIONS = new Set(['.jpg', '.jpeg', '.tif', '.tiff']);
 /** Folders kept only as history; never served. */
 const IGNORED_DIRS = new Set(['old']);
 const listImages = async (dir) => {
@@ -47,10 +56,13 @@ const listImages = async (dir) => {
   return files.flat();
 };
 
-/** JPGs stay JPG (smaller); anything with possible alpha becomes PNG. */
-const getOutputPath = (sourcePath) => {
+/**
+ * Photos (JPG, TIFF) become JPG, smaller; anything with alpha, and data
+ * maps saved as PNG (normal maps...), stay lossless PNG.
+ */
+const getOutputPath = (sourcePath, hasAlpha) => {
   const ext = extname(sourcePath).toLowerCase();
-  const outExt = ext === '.jpg' || ext === '.jpeg' ? '.jpg' : '.png';
+  const outExt = PHOTO_EXTENSIONS.has(ext) && !hasAlpha ? '.jpg' : '.png';
   return relative(SOURCE_DIR, sourcePath).slice(0, -ext.length) + outExt;
 };
 
@@ -85,11 +97,11 @@ const main = async () => {
   const manifest = {};
 
   for (const source of sources) {
-    const { width, channels } = await sharp(source, {
+    const { width, channels, hasAlpha } = await sharp(source, {
       limitInputPixels: false,
     }).metadata();
     const key = toUrlPath(relative(SOURCE_DIR, source));
-    const outputPath = getOutputPath(source);
+    const outputPath = getOutputPath(source, hasAlpha);
     manifest[key] = {};
 
     for (const [level, maxWidth] of Object.entries(LEVELS)) {

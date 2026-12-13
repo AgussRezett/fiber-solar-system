@@ -49,6 +49,15 @@ export type CelestialFeaturesVisual = {
   clouds?: CloudsVisual;
 };
 
+/** Lights of the night side (city lights), on 'phong' surfaces. */
+export type NightLightsVisual = {
+  /** Grayscale: how bright each place is at night. */
+  map: string;
+  /** Colour of the lights. */
+  color: string;
+  intensity: number;
+};
+
 export type CelestialVisual = {
   /** 'sun': animated surface (SunMaterial.tsx), with `map` as its base. */
   material: 'basic' | 'phong' | 'sun';
@@ -60,6 +69,7 @@ export type CelestialVisual = {
   displacementScale?: number;
   shininess?: number;
   toneMapped?: boolean;
+  nightLights?: NightLightsVisual;
   features?: CelestialFeaturesVisual;
 };
 
@@ -113,6 +123,13 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
     displacementMap: 'earth/displacement.jpg',
     displacementScale: 0.15,
     shininess: 30,
+    // NASA's "Earth's City Lights", without its dark background (see the
+    // README, "Texturas"). Warm: sodium street lamps still dominate.
+    nightLights: {
+      map: 'earth/night_lights.jpg',
+      color: '#ffc27a',
+      intensity: 2.2,
+    },
     features: {
       clouds: {
         map: 'earth/clouds.jpg',

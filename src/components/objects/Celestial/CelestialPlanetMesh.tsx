@@ -1,11 +1,12 @@
-import { useRef, type RefObject } from 'react';
-import type { Group, Mesh } from 'three';
+import { useCallback, useRef, type RefObject } from 'react';
+import type { Group, Material, Mesh } from 'three';
 import type { CelestialVisual } from '../../../visuals/celestialVisuals';
 import type { TextureDetail } from '../../../loading/textureLod';
 import { usePlanetTextures } from './hooks/usePlanetTexture';
 import { useCelestialHover } from './hooks/useCelestialHover';
 import { useCelestialMotion } from './hooks/useCelestialMotion';
 import { useTap } from './hooks/useTap';
+import { useNightLights } from './hooks/useNightLights';
 import CelestialFeatures from './CelestialFeatures';
 import SunMaterial from './SunMaterial';
 import { useShadowReceiver } from '../../effects/shadows/useShadowReceiver';
@@ -56,6 +57,18 @@ const CelestialPlanetMesh = ({
   );
   const tap = useTap(onTap);
   const shadowReceiver = useShadowReceiver(bodyId);
+  const nightLights = useNightLights(
+    bodyId,
+    visuals.nightLights,
+    textures.nightLightsMap
+  );
+  const surfaceMaterial = useCallback(
+    (material: Material | null) => {
+      shadowReceiver(material);
+      nightLights(material);
+    },
+    [shadowReceiver, nightLights]
+  );
   useCelestialMotion({ cloudRef, rotationPeriodHours });
 
   return (
@@ -83,7 +96,7 @@ const CelestialPlanetMesh = ({
           />
         ) : (
           <meshPhongMaterial
-            ref={shadowReceiver}
+            ref={surfaceMaterial}
             map={textures.map}
             normalMap={textures.normalMap}
             specularMap={textures.specularMap}

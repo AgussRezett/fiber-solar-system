@@ -8,6 +8,7 @@ export interface SurfaceTextures {
   normalMap: Texture | null;
   specularMap: Texture | null;
   displacementMap: Texture | null;
+  nightLightsMap: Texture | null;
 }
 
 /**
@@ -22,4 +23,5 @@ export const usePlanetTextures = (
   normalMap: useLodTexture(visuals.normalMap, detail, NoColorSpace),
   specularMap: useLodTexture(visuals.specularMap, detail, NoColorSpace),
   displacementMap: useLodTexture(visuals.displacementMap, detail, NoColorSpace),
+  nightLightsMap: useLodTexture(visuals.nightLights?.map, detail, NoColorSpace),
 });

@@ -13,6 +13,7 @@ const getBodyTextureIds = () => {
       visual.normalMap,
       visual.specularMap,
       visual.displacementMap,
+      visual.nightLights?.map,
       features?.clouds?.map,
       features?.rings?.texture,
     ].forEach((id) => id && ids.add(id));

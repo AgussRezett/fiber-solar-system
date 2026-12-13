@@ -440,6 +440,20 @@ con 8 bits, y la app lo divide de vuelta.
 Para agregar o cambiar una textura: ponela en `assets-src/textures`,
 referenciala en `visuals/` y corré `npm run textures`.
 
+**Luces de noche de la Tierra** (`earth/night_lights.jpg`): el mapa
+"Earth's City Lights" de la NASA (dominio público), sin su fondo oscuro: queda
+solo el brillo de cada lugar, en gris, guardado algo más claro para que los
+pueblos más tenues no se pierdan en 8 bits. El shader
+(`Celestial/shaders/nightLights.ts`) le da un color cálido y lo suma como luz
+propia del lado de noche: las ciudades se van encendiendo desde un poco antes
+de la puesta del Sol hasta unos 9° por debajo del horizonte. Se mira la
+esfera, no el relieve, así ningún valle se ilumina antes de tiempo. Cualquier
+cuerpo puede tenerlas con `nightLights` en `visuals/`.
+
+Los shaders de los materiales de three se amplían con
+`effects/patchMaterial.ts`: cada cambio (sombras, luces de noche) se suma a
+los anteriores, y los materiales con los mismos cambios comparten programa.
+
 Las lunas y los planetas enanos (salvo la Luna) tienen por ahora **mapas
 procedurales** (`npm run moons`, `scripts/generate-moon-textures.mjs`): ruido,
 cráteres y los rasgos más conocidos de cada uno (las líneas de Europa, las dos

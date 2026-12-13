@@ -32,6 +32,10 @@
   "earth/map.jpg": {
     "low": "/assets/textures/low/earth/map.jpg"
   },
+  "earth/night_lights.jpg": {
+    "low": "/assets/textures/low/earth/night_lights.jpg",
+    "high": "/assets/textures/high/earth/night_lights.jpg"
+  },
   "earth/normal.png": {
     "low": "/assets/textures/low/earth/normal.png",
     "high": "/assets/textures/high/earth/normal.png"

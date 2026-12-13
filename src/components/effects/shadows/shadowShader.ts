@@ -1,4 +1,5 @@
-import type { Material, WebGLProgramParametersWithUniforms } from 'three';
+import type { Material } from 'three';
+import { patchMaterial } from '../patchMaterial';
 import { getShadowUniforms, MAX_OCCLUDERS } from './shadowUniforms';
 
 /**
@@ -111,45 +112,37 @@ export const receiveShadows = (
   material: Material,
   bodyId: string,
   { selfShadow = false }: ShadowOptions = {}
-) => {
-  const key = `${bodyId}:${selfShadow}`;
-  if (material.userData.receivesShadows === key) return;
-  material.userData.receivesShadows = key;
-  const previous = material.onBeforeCompile.bind(material);
-  material.onBeforeCompile = (
-    shader: WebGLProgramParametersWithUniforms,
-    renderer
-  ) => {
-    previous(shader, renderer);
-    Object.assign(shader.uniforms, getShadowUniforms(bodyId));
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying vec3 vShadowPosition;'
-      )
-      .replace(
-        '#include <project_vertex>',
-        // Offset from the body's centre: rotation and scale, no translation.
-        '#include <project_vertex>\nvShadowPosition = mat3(modelMatrix) * transformed;'
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>\nvarying vec3 vShadowPosition;\n${SHADOW_FUNCTIONS}`
-      )
-      .replace(
-        '#include <lights_fragment_end>',
-        `#include <lights_fragment_end>
-        {
-          vec3 sunlight = getSunlight(vShadowPosition, ${selfShadow});
-          reflectedLight.directDiffuse *= sunlight;
-          reflectedLight.directSpecular *= sunlight;
-        }`
-      );
-  };
+) =>
   // Same code for every body: they share the program, each with its
   // uniforms.
-  material.customProgramCacheKey = () =>
-    selfShadow ? 'body-shadows-self' : 'body-shadows';
-  material.needsUpdate = true;
-};
+  patchMaterial(
+    material,
+    selfShadow ? 'body-shadows-self' : 'body-shadows',
+    (shader) => {
+      Object.assign(shader.uniforms, getShadowUniforms(bodyId));
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          '#include <common>\nvarying vec3 vShadowPosition;'
+        )
+        .replace(
+          '#include <project_vertex>',
+          // Offset from the body's centre: rotation and scale, no translation.
+          '#include <project_vertex>\nvShadowPosition = mat3(modelMatrix) * transformed;'
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>\nvarying vec3 vShadowPosition;\n${SHADOW_FUNCTIONS}`
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          {
+            vec3 sunlight = getSunlight(vShadowPosition, ${selfShadow});
+            reflectedLight.directDiffuse *= sunlight;
+            reflectedLight.directSpecular *= sunlight;
+          }`
+        );
+    }
+  );

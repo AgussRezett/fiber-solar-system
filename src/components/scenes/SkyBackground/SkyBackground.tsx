@@ -7,6 +7,7 @@ import { useTextureAsset } from '../../../loading/useTextureAsset';
 import { getBestDetailUrl } from '../../../loading/textureLod';
 import { getDeepSpaceLevels } from '../deepSpace/deepSpaceLevels';
 import { getSkyOrientation } from '../deepSpace/galacticFrame';
+import { getLayerOpacity } from '../../../store/layerFade';
 
 const SKY_SEGMENTS = 64;
 /** The photo lines up with the real stars and the galaxy model. */
@@ -28,7 +29,9 @@ const SkyBackground = () => {
     if (!sky) return;
     sky.position.copy(camera.position);
     // The Sun is the scene's origin.
-    const brightness = getDeepSpaceLevels(camera.position.length()).sky;
+    const brightness =
+      getDeepSpaceLevels(camera.position.length()).sky *
+      getLayerOpacity('milkyWay');
     sky.visible = brightness > 0;
     sky.material.color.setScalar(brightness / SKY_GLOW_GAIN);
   });

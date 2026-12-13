@@ -33,6 +33,7 @@
 
 .right {
   right: calc(22px + var(--safe-right));
+  align-items: flex-end;
 }
 
 .stick {
@@ -108,7 +109,8 @@
   background: rgba(245, 180, 80, 0.3);
 }
 
-.vertical {
+/* Turbo with the look stick: the thumb on the move stick stays free. */
+.buttons {
   display: flex;
   gap: 10px;
 }

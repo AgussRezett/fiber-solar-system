@@ -46,7 +46,8 @@ Hecho con React, Three.js y React Three Fiber.
   libre, que en pantallas táctiles muestra controles de juego: el stick
   izquierdo mueve (como `W A S D`), el derecho gira la vista (arrastrar el
   dedo sobre la escena también), `▲` / `▼` suben y bajan, **Turbo**
-  acelera, y **Órbita** vuelve a orbitar el cuerpo más cercano.
+  (del lado derecho, así el pulgar que mueve queda libre) acelera, y
+  **Órbita** vuelve a orbitar el cuerpo más cercano.
 - **Buscador** (arriba a la derecha, `/` para abrirlo): escribí parte del
   nombre (con o sin acentos), elegí con las flechas y `Enter` o con un clic
   y la cámara viaja hasta el cuerpo. El nombre de un planeta también lista
@@ -58,7 +59,9 @@ Hecho con React, Three.js y React Three Fiber.
   y tiene un diseño compacto para el celular en horizontal.
 - **Capas** (debajo del buscador): mostrar u ocultar órbitas, nombres y
   marcadores, atmósferas, nubes, los cinturones de asteroides y de Kuiper,
-  las estrellas y la Vía Láctea. La elección se recuerda entre visitas.
+  las estrellas y la Vía Láctea. Cada capa aparece y desaparece con el
+  mismo fundido (`store/layerFade.ts`). La elección se recuerda entre
+  visitas.
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
   por segundo) y "En vivo" para volver a la fecha actual. Tocando la fecha
   se abre la **línea de tiempo**: un deslizador de 1800 a 2200, una fecha
@@ -203,6 +206,11 @@ System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
    mira a la cámara para el bulbo (se achata al verla de canto). Alrededor de
    la cámara el disco se desvanece, así la galaxia "se arma" al salir de ella.
 4. El zoom se detiene a **35 kpc**, con la galaxia entera en pantalla.
+
+El zoom se acelera a medida que la vista se vacía: un poco entre las
+órbitas de los planetas y mucho pasado el cinturón de Kuiper (desde ~100 UA
+duplica la distancia en cada paso de la rueda). Así, desde la Tierra, las
+estrellas empiezan a moverse con paralaje en unos 40 pasos en vez de casi 60.
 
 Todo está orientado con las coordenadas galácticas reales: la foto del cielo
 (un mapa equirectangular en coordenadas galácticas) coincide con el catálogo

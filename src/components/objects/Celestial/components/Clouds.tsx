@@ -4,12 +4,14 @@ import {
   SRGBColorSpace,
   Vector2,
   type Group,
+  type Material,
   type Texture,
 } from 'three';
 import type { CloudsVisual } from '../../../../visuals/celestialVisuals';
 import { useLodTexture } from '../../../../loading/useLodTexture';
 import type { TextureDetail } from '../../../../loading/textureLod';
 import { useShadowReceiver } from '../../../effects/shadows/useShadowReceiver';
+import { getLayerOpacity } from '../../../../store/layerFade';
 
 const CLOUD_SEGMENTS = 96;
 const DEFAULT_CLOUD_SCALE = 1.01;
@@ -45,7 +47,12 @@ const Clouds = ({
 
   return (
     <group ref={ref}>
-      <mesh>
+      <mesh
+        onBeforeRender={(_renderer, _scene, _camera, _geometry, material) => {
+          (material as Material).opacity =
+            clouds.opacity * getLayerOpacity('clouds');
+        }}
+      >
         <sphereGeometry
           args={[
             radius * (clouds.scale ?? DEFAULT_CLOUD_SCALE),

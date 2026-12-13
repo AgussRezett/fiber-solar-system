@@ -47,6 +47,7 @@ export const atmosphereFragmentShader = /* glsl */ `
   uniform float uMieHeight;
   uniform float uMieAnisotropy;
   uniform float uSunIntensity;
+  uniform float uOpacity;
 
   varying vec3 vRelative;
 
@@ -123,7 +124,10 @@ export const atmosphereFragmentShader = /* glsl */ `
     vec3 color = uSunIntensity * (
       rayleighSum * uRayleigh * rayleighPhase + mieSum * uMieScattering * miePhase);
     vec3 transmittance = exp(-(uRayleigh * depth.x + uMieExtinction * depth.y));
-    gl_FragColor = vec4(color, dot(transmittance, vec3(1.0 / 3.0)));
+    // Fading (the layer turned on or off): less light added, more of what
+    // is behind let through.
+    float through = dot(transmittance, vec3(1.0 / 3.0));
+    gl_FragColor = vec4(color * uOpacity, mix(1.0, through, uOpacity));
 
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

@@ -6,6 +6,7 @@ import { KM_TO_UNITS } from '../../../../consts/scales';
 import type { CelestialBodyData } from '../../../../types/celestialBody.type';
 import { useApparentSizeFade } from '../hooks/useApparentSizeFade';
 import { getFrameJulianDay } from '../../../../simulation/frameTime';
+import { getLayerOpacity } from '../../../../store/layerFade';
 import { getOrbitState } from '../../../../simulation/ephemeris/bodyEphemeris';
 import {
   orbitPointAt,
@@ -130,8 +131,9 @@ const OrbitPath = ({
     const line = lineRef.current;
     if (!line) return;
     const last = applied.current;
+    const shown = fade.current * getLayerOpacity('orbits');
 
-    if (fade.current > VISIBILITY_EPSILON) {
+    if (shown > VISIBILITY_EPSILON) {
       const julianDay = getFrameJulianDay();
       const state = getOrbitState(body, julianDay);
       if (state && julianDay !== last.julianDay) {
@@ -142,13 +144,12 @@ const OrbitPath = ({
 
     const hovered = useHoverStore.getState().hoveredId === bodyId;
     hover.current = stepHover(hover.current, hovered, delta);
-    if (last.fade === fade.current && last.hover === hover.current) return;
-    last.fade = fade.current;
+    if (last.fade === shown && last.hover === hover.current) return;
+    last.fade = shown;
     last.hover = hover.current;
 
     const amount = easeHover(hover.current);
-    const opacity =
-      fade.current * (RESTING_OPACITY + (1 - RESTING_OPACITY) * amount);
+    const opacity = shown * (RESTING_OPACITY + (1 - RESTING_OPACITY) * amount);
     line.visible = opacity > VISIBILITY_EPSILON;
     line.material.opacity = opacity;
     line.material.linewidth =

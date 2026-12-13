@@ -17,6 +17,7 @@ import { GALAXY_PRELOAD_DISTANCE, getDeepSpaceLevels } from './deepSpaceLevels';
 import { textureCache } from '../../../loading/textureCache';
 import { uploadTextureInIdleFrame } from '../../../loading/gpuUploadQueue';
 import { precompile } from '../../../loading/precompile';
+import { getLayerOpacity } from '../../../store/layerFade';
 
 /** Baked by `npm run galaxy` (scripts/generate-galaxy-texture.mjs). */
 const GALAXY_TEXTURE_URL = '/assets/galaxy/milky_way.webp';
@@ -245,7 +246,8 @@ const MilkyWay = () => {
       (ref) => ref.current?.material
     );
     if (!group || !disc || !haze || !bulge) return;
-    const opacity = getDeepSpaceLevels(distance).galaxy;
+    const opacity =
+      getDeepSpaceLevels(distance).galaxy * getLayerOpacity('milkyWay');
     group.visible = opacity > 0;
     disc.uniforms.uOpacity.value = opacity;
     // The haze layers share one material.

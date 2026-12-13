@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { AU_UNITS } from '../../../consts/scales';
 import SmallBodyCloud from './SmallBodyCloud';
-import { useLayer } from '../../../store/useLayersStore';
+import { useLayer } from '../../../store/layerFade';
 import { createAsteroidBelt, createKuiperBelt } from './smallBodyPopulations';
 
 /** Rocky, grey-brown asteroids. */
@@ -37,9 +37,19 @@ const SmallBodies = () => {
   return (
     <>
       {showAsteroids && (
-        <SmallBodyCloud population={asteroids} {...ASTEROID_BELT} />
+        <SmallBodyCloud
+          layer="asteroidBelt"
+          population={asteroids}
+          {...ASTEROID_BELT}
+        />
       )}
-      {showKuiper && <SmallBodyCloud population={kuiper} {...KUIPER_BELT} />}
+      {showKuiper && (
+        <SmallBodyCloud
+          layer="kuiperBelt"
+          population={kuiper}
+          {...KUIPER_BELT}
+        />
+      )}
     </>
   );
 };

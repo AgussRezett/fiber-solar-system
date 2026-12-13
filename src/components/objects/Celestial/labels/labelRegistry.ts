@@ -28,6 +28,8 @@ export interface LabelEntry {
   priority: number;
   /** Current, smoothed opacity. Owned by the layout system. */
   opacity: number;
+  /** Opacity on screen: the above, times the labels layer's fade. */
+  shown: number;
   /** Width of the name in px, measured once (0 = not measured yet). */
   textWidth: number;
 }

@@ -52,13 +52,6 @@ const TouchFlightControls = () => {
       </p>
 
       <div className={`${styles.cluster} ${styles.left}`}>
-        <HoldButton
-          label="Turbo"
-          className={styles.boost}
-          onHold={(held) => (flightInput.boost = held)}
-        >
-          Turbo
-        </HoldButton>
         <VirtualStick
           label="Moverse"
           onChange={(x, y) => {
@@ -69,7 +62,14 @@ const TouchFlightControls = () => {
       </div>
 
       <div className={`${styles.cluster} ${styles.right}`}>
-        <div className={styles.vertical}>
+        <div className={styles.buttons}>
+          <HoldButton
+            label="Turbo"
+            className={styles.boost}
+            onHold={(held) => (flightInput.boost = held)}
+          >
+            Turbo
+          </HoldButton>
           <HoldButton
             label="Subir"
             onHold={(held) => {

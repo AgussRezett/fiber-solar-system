@@ -16,6 +16,7 @@ import {
   OPACITY_SNAP_EPSILON,
 } from '../hooks/useApparentSizeFade';
 import { getLabels, type LabelEntry } from './labelRegistry';
+import { getLayerOpacity } from '../../../../store/layerFade';
 import { projectToScreenPx } from '../../../effects/lens/lensProjection';
 import { isBeyondSolarSystem } from '../../../scenes/deepSpace/deepSpaceLevels';
 
@@ -118,11 +119,15 @@ const isOccluded = (candidate: Candidate, discs: ScreenDisc[]) =>
 const applyOpacity = (
   entry: LabelEntry,
   element: HTMLElement,
-  opacity: number
+  opacity: number,
+  layerOpacity: number
 ) => {
   entry.opacity = opacity;
-  element.style.opacity = String(opacity);
-  element.style.pointerEvents = opacity > INTERACTIVE_OPACITY ? 'auto' : 'none';
+  const shown = opacity * layerOpacity;
+  if (entry.shown === shown) return;
+  entry.shown = shown;
+  element.style.opacity = String(shown);
+  element.style.pointerEvents = shown > INTERACTIVE_OPACITY ? 'auto' : 'none';
 };
 
 /**
@@ -138,6 +143,7 @@ const applyOpacity = (
 const LabelLayoutSystem = () => {
   useFrame(({ camera, size }, delta) => {
     const { width, height } = size;
+    const labelsLayer = getLayerOpacity('labels');
     const { focusTargetId, mode } = useCameraStore.getState();
     // While orbiting a body its marker is in the way of what you are looking
     // at (and the HUD already names it), so it fades out. Outside the Solar
@@ -220,10 +226,12 @@ const LabelLayoutSystem = () => {
       }
 
       const { entry, element } = candidate;
-      if (entry.opacity === target) continue;
-      let next = MathUtils.damp(entry.opacity, target, FADE_DAMPING, delta);
-      if (Math.abs(next - target) < OPACITY_SNAP_EPSILON) next = target;
-      applyOpacity(entry, element, next);
+      let next = entry.opacity;
+      if (next !== target) {
+        next = MathUtils.damp(next, target, FADE_DAMPING, delta);
+        if (Math.abs(next - target) < OPACITY_SNAP_EPSILON) next = target;
+      }
+      applyOpacity(entry, element, next, labelsLayer);
     }
   });
 

@@ -11,6 +11,8 @@ import {
 } from 'three';
 import { AU_UNITS } from '../../../consts/scales';
 import { getFrameJulianDay } from '../../../simulation/frameTime';
+import { getLayerOpacity } from '../../../store/layerFade';
+import type { LayerId } from '../../../store/useLayersStore';
 import {
   daysSinceJ2000,
   type SmallBodyPopulation,
@@ -95,6 +97,8 @@ const fadeIn = (distance: number, [from, to]: readonly [number, number]) =>
 const ELEVATION_FADE_IN_DEG = [15, 40] as const;
 
 interface Props {
+  /** The layer that shows it (fades with it). */
+  layer: LayerId;
   population: SmallBodyPopulation;
   color: string;
   /** Overall brightness of a particle (additive). */
@@ -123,6 +127,7 @@ interface Props {
  * to scene units) around the Sun, the scene's origin.
  */
 const SmallBodyCloud = ({
+  layer,
   population,
   color,
   intensity,
@@ -174,7 +179,8 @@ const SmallBodyCloud = ({
       fadeIn(distance, fadeInDistance),
       MathUtils.smoothstep(elevationDeg, ...ELEVATION_FADE_IN_DEG)
     );
-    const opacity = shown * (1 - fadeIn(distance, fadeOutDistance));
+    const opacity =
+      shown * (1 - fadeIn(distance, fadeOutDistance)) * getLayerOpacity(layer);
     points.visible = opacity > 0.001;
     if (!points.visible) return;
     material.uniforms.uOpacity.value = opacity;

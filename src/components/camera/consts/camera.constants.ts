@@ -1,4 +1,4 @@
-import { KILOPARSEC_UNITS } from '../../../consts/scales';
+import { AU_UNITS, KILOPARSEC_UNITS } from '../../../consts/scales';
 
 /**
  * Farthest the camera may get from the Sun: 35 kpc, where the whole Milky
@@ -8,12 +8,16 @@ import { KILOPARSEC_UNITS } from '../../../consts/scales';
 export const MAX_CAMERA_DISTANCE = 35 * KILOPARSEC_UNITS;
 /**
  * The orbit zoom is exponential, and from a planet to the galaxy there are
- * ~10 orders of magnitude: out of the Solar System each wheel step goes this
- * many times further, so the trip does not take hundreds of steps.
+ * ~10 orders of magnitude, most of them empty. Each stage multiplies the
+ * zoom speed by up to 1 + `extra` over its range of distances (units), so
+ * the steps grow as the view empties: a bit across the planets' orbits, and
+ * a lot past the Kuiper belt (about ×2 the distance a wheel step), so the
+ * stars start to shift (parallax) soon after leaving the planets behind.
  */
-export const DEEP_SPACE_ZOOM_BOOST = 1.8;
-/** Between these distances (units) the zoom speeds up to the boost. */
-export const ZOOM_BOOST_RANGE = [1e8, 1e10] as const;
+export const ZOOM_BOOST_STAGES = [
+  { range: [1 * AU_UNITS, 30 * AU_UNITS], extra: 0.5 },
+  { range: [100 * AU_UNITS, 3_000 * AU_UNITS], extra: 2.1 },
+] as const;
 
 // Free camera. Speed is relative to the distance to the nearest surface, so
 // the same keys cross the Solar System or skim a moon.

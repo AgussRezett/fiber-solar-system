@@ -11,6 +11,7 @@ import { AU_UNITS, PARSEC_UNITS } from '../../../consts/scales';
 import { loadStarCatalog } from './starCatalog';
 import { precompile } from '../../../loading/precompile';
 import { getDeepSpaceLevels } from './deepSpaceLevels';
+import { getLayerOpacity } from '../../../store/layerFade';
 
 /**
  * Stars this faint (apparent magnitude) or brighter are fully visible, and
@@ -161,7 +162,8 @@ const StarField = () => {
     const distance = camera.position.length();
     const opacity =
       getDeepSpaceLevels(distance).stars *
-      MathUtils.smoothstep(appear.current, 0, 1);
+      MathUtils.smoothstep(appear.current, 0, 1) *
+      getLayerOpacity('stars');
     const deep = MathUtils.smoothstep(
       Math.log(Math.max(distance, 1)),
       Math.log(SKY_RAMP[0]),

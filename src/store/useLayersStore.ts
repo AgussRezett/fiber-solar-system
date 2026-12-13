@@ -47,7 +47,3 @@ export const useLayersStore = create<LayersStore>()(
     }
   )
 );
-
-/** Whether a layer is shown, for the components that draw it. */
-export const useLayer = (id: LayerId) =>
-  useLayersStore((state) => state.visible[id]);

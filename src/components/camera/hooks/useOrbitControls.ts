@@ -20,13 +20,12 @@ import { getRegisteredBody } from '../../../store/bodyRegistry';
 import {
   AUTO_ORBIT_EASING,
   AUTO_ORBIT_SPEED,
-  DEEP_SPACE_ZOOM_BOOST,
   MAX_CAMERA_DISTANCE,
   MIN_ORBIT_DISTANCE_IN_RADII,
   ORBIT_CONTROLS_FRAME_PRIORITY,
   ORBIT_DRAGGING_SMOOTH_TIME,
   ORBIT_SMOOTH_TIME,
-  ZOOM_BOOST_RANGE,
+  ZOOM_BOOST_STAGES,
 } from '../consts/camera.constants';
 
 // camera-controls only needs this subset of three (keeps it tree-shakeable).
@@ -53,13 +52,13 @@ const targetPosition = new Vector3();
 
 /** Zoom speed multiplier at this distance from the pivot. */
 const getZoomBoost = (distance: number) =>
-  1 +
-  (DEEP_SPACE_ZOOM_BOOST - 1) *
-    MathUtils.smoothstep(
-      Math.log(distance),
-      Math.log(ZOOM_BOOST_RANGE[0]),
-      Math.log(ZOOM_BOOST_RANGE[1])
-    );
+  ZOOM_BOOST_STAGES.reduce(
+    (boost, { range: [from, to], extra }) =>
+      boost +
+      extra *
+        MathUtils.smoothstep(Math.log(distance), Math.log(from), Math.log(to)),
+    1
+  );
 
 const createControls = (
   camera: ConstructorParameters<typeof CameraControlsImpl>[0]

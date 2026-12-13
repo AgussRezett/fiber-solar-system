@@ -1,7 +1,7 @@
 import StarField from './StarField';
 import MilkyWay from './MilkyWay';
 import SunBeacon from './SunBeacon';
-import { useLayer } from '../../../store/useLayersStore';
+import { useLayer } from '../../../store/layerFade';
 
 /**
  * Everything beyond the Solar System: the real stars around the Sun in 3D,

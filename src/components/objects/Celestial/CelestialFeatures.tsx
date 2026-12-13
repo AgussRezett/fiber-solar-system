@@ -6,7 +6,7 @@ import type { TextureDetail } from '../../../loading/textureLod';
 import Clouds from './components/Clouds';
 import Atmosphere from './components/Atmosphere';
 import PlanetRings from './components/PlanetRings';
-import { useLayer } from '../../../store/useLayersStore';
+import { useLayer } from '../../../store/layerFade';
 
 interface Props {
   bodyId: string;

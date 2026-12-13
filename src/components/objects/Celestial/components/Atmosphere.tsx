@@ -14,6 +14,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { getShadowUniforms } from '../../../effects/shadows/shadowUniforms';
+import { getLayerOpacity } from '../../../../store/layerFade';
 import type { AtmosphereVisual } from '../../../../visuals/celestialVisuals';
 import {
   atmosphereFragmentShader,
@@ -67,6 +68,7 @@ const Atmosphere = ({
         uMieHeight: { value: (mie?.scaleHeightKm ?? 1) / radiusKm },
         uMieAnisotropy: { value: mie?.anisotropy ?? DEFAULT_ANISOTROPY },
         uSunIntensity: { value: sunIntensity },
+        uOpacity: { value: 1 },
       },
       vertexShader: atmosphereVertexShader,
       fragmentShader: atmosphereFragmentShader,
@@ -117,6 +119,7 @@ function updateCamera(
   const topRadius = uniforms.uPlanetRadius.value * uniforms.uTop.value;
   const inside = offset.length() < topRadius;
   uniforms.uInside.value = inside;
+  uniforms.uOpacity.value = getLayerOpacity('atmospheres');
   material.side = inside ? BackSide : FrontSide;
 }
 

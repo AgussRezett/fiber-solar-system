@@ -11,7 +11,8 @@ import LabelLayoutSystem from './components/objects/Celestial/labels/LabelLayout
 import SceneWarmup from './loading/SceneWarmup';
 import SimulationClockTicker from './simulation/SimulationClockTicker';
 import LensEffects from './components/effects/lens/LensEffects';
-import { useLayer } from './store/useLayersStore';
+import LayerFadeTicker from './components/systems/LayerFadeTicker';
+import { useLayer } from './store/layerFade';
 
 const BACKGROUND_COLOR = '#01010a';
 
@@ -22,6 +23,7 @@ const App = () => {
     <>
       <color attach="background" args={[BACKGROUND_COLOR]} />
       <SimulationClockTicker />
+      <LayerFadeTicker />
       <SunLight />
       <ShadowSystem />
       <LensEffects />

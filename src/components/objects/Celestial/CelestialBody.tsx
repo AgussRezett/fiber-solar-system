@@ -4,7 +4,7 @@ import type { CelestialBodyData } from '../../../types/celestialBody.type';
 import { getCelestialVisuals } from '../../../visuals/celestialVisuals';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { registerBody } from '../../../store/bodyRegistry';
-import { useLayer } from '../../../store/useLayersStore';
+import { useLayer } from '../../../store/layerFade';
 import { KM_TO_UNITS } from '../../../consts/scales';
 import { getVisualRadius } from './utils/visualScale';
 import { useOrbitalMotion } from './hooks/useOrbitalMotion';

@@ -82,6 +82,7 @@ const PlanetLabel = ({
             : undefined,
         priority,
         opacity: 0,
+        shown: 0,
         textWidth: 0,
       }),
     [bodyId, bodyRadius, markerSizePx, orbitParentId, orbitDiameter, priority]

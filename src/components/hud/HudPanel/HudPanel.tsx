@@ -11,6 +11,8 @@ interface Props {
   visible?: boolean;
   /** What the panel holds, for the toggle's accessible name. */
   contentLabel: string;
+  /** Extra class for the panel, e.g. a different width. */
+  className?: string;
 }
 
 /**
@@ -25,6 +27,7 @@ const HudPanel = ({
   defaultCollapsed = false,
   visible = true,
   contentLabel,
+  className,
 }: Props) => {
   const [collapsed, setCollapsed] = useState(defaultCollapsed);
   const contentId = useId();
@@ -36,6 +39,7 @@ const HudPanel = ({
         styles[position],
         visible ? styles.visible : '',
         collapsed ? styles.collapsed : '',
+        className ?? '',
       ].join(' ')}
       aria-hidden={!visible}
       inert={!visible}

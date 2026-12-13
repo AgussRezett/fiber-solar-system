@@ -191,11 +191,51 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
       },
     },
   },
+  /*
+   * Moons and dwarf planets without a real map yet: procedural stand-ins
+   * (`npm run moons`, scripts/generate-moon-textures.mjs).
+   */
+  MO_PHOBOS: { material: 'phong', map: 'phobos/map.jpg', shininess: 5 },
+  MO_DEIMOS: { material: 'phong', map: 'deimos/map.jpg', shininess: 5 },
+  MO_IO: { material: 'phong', map: 'io/map.jpg', shininess: 5 },
+  MO_EUROPA: { material: 'phong', map: 'europa/map.jpg', shininess: 5 },
+  MO_GANYMEDE: { material: 'phong', map: 'ganymede/map.jpg', shininess: 5 },
+  MO_CALLISTO: { material: 'phong', map: 'callisto/map.jpg', shininess: 5 },
+  MO_MIMAS: { material: 'phong', map: 'mimas/map.jpg', shininess: 5 },
+  MO_ENCELADUS: { material: 'phong', map: 'enceladus/map.jpg', shininess: 5 },
+  MO_TETHYS: { material: 'phong', map: 'tethys/map.jpg', shininess: 5 },
+  MO_DIONE: { material: 'phong', map: 'dione/map.jpg', shininess: 5 },
+  MO_RHEA: { material: 'phong', map: 'rhea/map.jpg', shininess: 5 },
+  MO_TITAN: {
+    material: 'phong',
+    map: 'titan/map.jpg',
+    shininess: 5,
+    features: {
+      // A thick orange haze hides most of the surface.
+      atmosphere: {
+        color: '#d9a35a',
+        opacity: 0.7,
+        scale: 1.08,
+        intensity: 0.8,
+      },
+    },
+  },
+  MO_IAPETUS: { material: 'phong', map: 'iapetus/map.jpg', shininess: 5 },
+  MO_MIRANDA: { material: 'phong', map: 'miranda/map.jpg', shininess: 5 },
+  MO_ARIEL: { material: 'phong', map: 'ariel/map.jpg', shininess: 5 },
+  MO_UMBRIEL: { material: 'phong', map: 'umbriel/map.jpg', shininess: 5 },
+  MO_TITANIA: { material: 'phong', map: 'titania/map.jpg', shininess: 5 },
+  MO_OBERON: { material: 'phong', map: 'oberon/map.jpg', shininess: 5 },
+  MO_TRITON: { material: 'phong', map: 'triton/map.jpg', shininess: 5 },
+  DW_CERES: { material: 'phong', map: 'ceres/map.jpg', shininess: 5 },
+  DW_PLUTO: { material: 'phong', map: 'pluto/map.jpg', shininess: 5 },
+  MO_CHARON: { material: 'phong', map: 'charon/map.jpg', shininess: 5 },
 };
 
 const DEFAULT_VISUALS_BY_TYPE: Record<CelestialBodyType, CelestialVisual> = {
   star: { material: 'basic', toneMapped: false },
   planet: { material: 'phong' },
+  dwarfPlanet: { material: 'phong' },
   satellite: { material: 'phong' },
 };
 

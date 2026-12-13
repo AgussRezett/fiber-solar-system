@@ -8,7 +8,12 @@
     "rotation": {
       "periodHours": 609.12,
       "axialTiltDeg": 7.25
-    }
+    },
+    "physical": {
+      "massKg": 1.989e30,
+      "meanTemperatureC": 5500
+    },
+    "description": "La estrella del Sistema Solar: una esfera de plasma que concentra el 99,8 % de su masa. En su núcleo, la fusión de hidrógeno en helio libera la energía que ilumina a los planetas."
   },
   {
     "id": "PL_MERCURY",
@@ -30,7 +35,12 @@
     "rotation": {
       "periodHours": 1407.6,
       "axialTiltDeg": 0.03
-    }
+    },
+    "physical": {
+      "massKg": 3.301e23,
+      "meanTemperatureC": 167
+    },
+    "description": "El planeta más chico y el más cercano al Sol. Casi no tiene atmósfera, así que pasa de 430 °C de día a −180 °C de noche."
   },
   {
     "id": "PL_VENUS",
@@ -52,7 +62,12 @@
     "rotation": {
       "periodHours": -5832.5,
       "axialTiltDeg": 177.4
-    }
+    },
+    "physical": {
+      "massKg": 4.867e24,
+      "meanTemperatureC": 464
+    },
+    "description": "Casi del tamaño de la Tierra, pero su atmósfera densa de dióxido de carbono provoca un efecto invernadero extremo: es el planeta más caliente, con unos 465 °C en la superficie."
   },
   {
     "id": "PL_EARTH",
@@ -74,7 +89,12 @@
     "rotation": {
       "periodHours": 23.93,
       "axialTiltDeg": 23.44
-    }
+    },
+    "physical": {
+      "massKg": 5.972e24,
+      "meanTemperatureC": 15
+    },
+    "description": "Nuestro planeta: el único conocido con agua líquida en la superficie y con vida. Su campo magnético y su atmósfera lo protegen de la radiación solar."
   },
   {
     "id": "MO_MOON",
@@ -96,7 +116,12 @@
     "rotation": {
       "periodHours": 655.72,
       "axialTiltDeg": 6.68
-    }
+    },
+    "physical": {
+      "massKg": 7.346e22,
+      "meanTemperatureC": -20
+    },
+    "description": "El único satélite natural de la Tierra. Siempre nos muestra la misma cara: tarda lo mismo en girar sobre sí misma que en dar una vuelta a la Tierra."
   },
   {
     "id": "PL_MARS",
@@ -118,7 +143,12 @@
     "rotation": {
       "periodHours": 24.62,
       "axialTiltDeg": 25.19
-    }
+    },
+    "physical": {
+      "massKg": 6.417e23,
+      "meanTemperatureC": -65
+    },
+    "description": "El planeta rojo: el óxido de hierro tiñe su superficie. Tiene el volcán más alto del Sistema Solar, el Monte Olimpo, y huellas de que alguna vez corrió agua líquida."
   },
   {
     "id": "MO_PHOBOS",
@@ -128,6 +158,7 @@
     "parentId": "PL_MARS",
     "radiusKm": 11.27,
     "orbit": {
+      "frame": "parentEquator",
       "semiMajorAxisKm": 9376,
       "eccentricity": 0.0151,
       "inclinationDeg": 1.093,
@@ -140,7 +171,65 @@
     "rotation": {
       "periodHours": 7.65,
       "axialTiltDeg": 0
-    }
+    },
+    "physical": {
+      "massKg": 1.0659e16
+    },
+    "description": "La mayor de las dos lunas de Marte, un cuerpo irregular de unos 27 km. Orbita tan cerca que se acerca un poco más cada siglo: terminará despedazada o chocando con Marte."
+  },
+  {
+    "id": "MO_DEIMOS",
+    "type": "satellite",
+    "name": "Deimos",
+    "color": "#A08C78",
+    "parentId": "PL_MARS",
+    "radiusKm": 6.2,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 23458,
+      "eccentricity": 0.00033,
+      "inclinationDeg": 0.93,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 1.263,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 30.31,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1476200000000000.0
+    },
+    "description": "La luna más pequeña y lejana de Marte, de apenas 12 km. Como Fobos, podría ser un asteroide capturado."
+  },
+  {
+    "id": "DW_CERES",
+    "type": "dwarfPlanet",
+    "name": "Ceres",
+    "color": "#9E9A94",
+    "parentId": "SOL_001",
+    "radiusKm": 469.7,
+    "orbit": {
+      "semiMajorAxisKm": 414012107,
+      "eccentricity": 0.0785,
+      "inclinationDeg": 10.587,
+      "longitudeOfAscendingNodeDeg": 80.25,
+      "argumentOfPeriapsisDeg": 73.6,
+      "meanAnomalyAtEpochDeg": 291.4,
+      "periodDays": 1681.6,
+      "epochJulianDay": 2459600.5
+    },
+    "rotation": {
+      "periodHours": 9.074,
+      "axialTiltDeg": 4
+    },
+    "physical": {
+      "massKg": 9.38e20,
+      "meanTemperatureC": -105
+    },
+    "description": "El cuerpo más grande del cinturón de asteroides y el único planeta enano del Sistema Solar interior. En el cráter Occator tiene manchas brillantes de sales."
   },
   {
     "id": "PL_JUPITER",
@@ -162,7 +251,12 @@
     "rotation": {
       "periodHours": 9.93,
       "axialTiltDeg": 3.13
-    }
+    },
+    "physical": {
+      "massKg": 1.898e27,
+      "meanTemperatureC": -110
+    },
+    "description": "El planeta más grande: tiene más del doble de masa que todos los demás juntos. La Gran Mancha Roja es una tormenta más grande que la Tierra que dura hace siglos."
   },
   {
     "id": "MO_IO",
@@ -172,6 +266,7 @@
     "parentId": "PL_JUPITER",
     "radiusKm": 1821.6,
     "orbit": {
+      "frame": "parentEquator",
       "semiMajorAxisKm": 421700,
       "eccentricity": 0.0041,
       "inclinationDeg": 0.036,
@@ -184,7 +279,96 @@
     "rotation": {
       "periodHours": 42.5,
       "axialTiltDeg": 0
-    }
+    },
+    "physical": {
+      "massKg": 8.932e22,
+      "meanTemperatureC": -143
+    },
+    "description": "El cuerpo con más actividad volcánica del Sistema Solar: las mareas de Júpiter calientan su interior y mantienen cientos de volcanes activos."
+  },
+  {
+    "id": "MO_EUROPA",
+    "type": "satellite",
+    "name": "Europa",
+    "color": "#C9B79C",
+    "parentId": "PL_JUPITER",
+    "radiusKm": 1560.8,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 671034,
+      "eccentricity": 0.009,
+      "inclinationDeg": 0.466,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 3.551181,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 85.23,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 4.8e22,
+      "meanTemperatureC": -160
+    },
+    "description": "Bajo su corteza de hielo hay un océano global de agua salada, con más agua que todos los océanos de la Tierra. Uno de los mejores lugares para buscar vida."
+  },
+  {
+    "id": "MO_GANYMEDE",
+    "type": "satellite",
+    "name": "Ganímedes",
+    "color": "#A89F91",
+    "parentId": "PL_JUPITER",
+    "radiusKm": 2634.1,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 1070412,
+      "eccentricity": 0.0013,
+      "inclinationDeg": 0.177,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 7.154553,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 171.71,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.482e23,
+      "meanTemperatureC": -163
+    },
+    "description": "La luna más grande del Sistema Solar, más grande que Mercurio. Es la única con campo magnético propio y también esconde un océano bajo el hielo."
+  },
+  {
+    "id": "MO_CALLISTO",
+    "type": "satellite",
+    "name": "Calisto",
+    "color": "#7D7468",
+    "parentId": "PL_JUPITER",
+    "radiusKm": 2410.3,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 1882709,
+      "eccentricity": 0.0074,
+      "inclinationDeg": 0.192,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 16.689018,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 400.54,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.076e23,
+      "meanTemperatureC": -139
+    },
+    "description": "Una de las superficies más antiguas y llenas de cráteres del Sistema Solar: casi no cambió en 4.000 millones de años."
   },
   {
     "id": "PL_SATURN",
@@ -206,7 +390,203 @@
     "rotation": {
       "periodHours": 10.7,
       "axialTiltDeg": 26.73
-    }
+    },
+    "physical": {
+      "massKg": 5.683e26,
+      "meanTemperatureC": -140
+    },
+    "description": "Famoso por sus anillos de hielo y roca, que miden unos 280.000 km de diámetro pero en general menos de 1 km de espesor. Es el planeta menos denso: flotaría en el agua."
+  },
+  {
+    "id": "MO_MIMAS",
+    "type": "satellite",
+    "name": "Mimas",
+    "color": "#B8B4AE",
+    "parentId": "PL_SATURN",
+    "radiusKm": 198.2,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 185539,
+      "eccentricity": 0.0196,
+      "inclinationDeg": 1.574,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 0.942422,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 22.62,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 3.75e19
+    },
+    "description": "Una luna chica de Saturno con un cráter enorme, Herschel, de unos 130 km: casi un tercio de su diámetro."
+  },
+  {
+    "id": "MO_ENCELADUS",
+    "type": "satellite",
+    "name": "Encélado",
+    "color": "#F2F4F7",
+    "parentId": "PL_SATURN",
+    "radiusKm": 252.1,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 237948,
+      "eccentricity": 0.0047,
+      "inclinationDeg": 0.009,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 1.370218,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 32.89,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.08e20,
+      "meanTemperatureC": -201
+    },
+    "description": "Lanza chorros de vapor de agua y hielo desde su polo sur, que alimentan el anillo E de Saturno. Debajo tiene un océano de agua líquida."
+  },
+  {
+    "id": "MO_TETHYS",
+    "type": "satellite",
+    "name": "Tetis",
+    "color": "#D9D6D0",
+    "parentId": "PL_SATURN",
+    "radiusKm": 531.1,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 294619,
+      "eccentricity": 0.0001,
+      "inclinationDeg": 1.091,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 1.887802,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 45.31,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 6.17e20
+    },
+    "description": "Una luna helada de Saturno, cruzada por un cañón de unos 2.000 km de largo: Ithaca Chasma."
+  },
+  {
+    "id": "MO_DIONE",
+    "type": "satellite",
+    "name": "Dione",
+    "color": "#CFCAC2",
+    "parentId": "PL_SATURN",
+    "radiusKm": 561.4,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 377396,
+      "eccentricity": 0.0022,
+      "inclinationDeg": 0.028,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 2.736915,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 65.69,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.095e21
+    },
+    "description": "Una luna de hielo y roca de Saturno, con acantilados de hielo brillantes de cientos de metros de alto."
+  },
+  {
+    "id": "MO_RHEA",
+    "type": "satellite",
+    "name": "Rea",
+    "color": "#C4C0B9",
+    "parentId": "PL_SATURN",
+    "radiusKm": 763.8,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 527108,
+      "eccentricity": 0.0013,
+      "inclinationDeg": 0.345,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 4.518212,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 108.44,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 2.307e21
+    },
+    "description": "La segunda luna más grande de Saturno: una bola de hielo con algo de roca, muy fría y llena de cráteres."
+  },
+  {
+    "id": "MO_TITAN",
+    "type": "satellite",
+    "name": "Titán",
+    "color": "#E3A857",
+    "parentId": "PL_SATURN",
+    "radiusKm": 2574.7,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 1221870,
+      "eccentricity": 0.0288,
+      "inclinationDeg": 0.348,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 15.945421,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 382.69,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.345e23,
+      "meanTemperatureC": -179
+    },
+    "description": "La luna más grande de Saturno y la única del Sistema Solar con una atmósfera densa. Tiene lagos y ríos, pero de metano y etano líquidos."
+  },
+  {
+    "id": "MO_IAPETUS",
+    "type": "satellite",
+    "name": "Jápeto",
+    "color": "#9C8F7E",
+    "parentId": "PL_SATURN",
+    "radiusKm": 734.5,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 3560820,
+      "eccentricity": 0.0286,
+      "inclinationDeg": 15.47,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 79.3215,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 1903.72,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.806e21
+    },
+    "description": "Tiene dos caras: una oscura como el carbón y otra brillante como la nieve. Una cordillera recorre su ecuador como una costura."
   },
   {
     "id": "PL_URANUS",
@@ -228,7 +608,147 @@
     "rotation": {
       "periodHours": -17.24,
       "axialTiltDeg": 97.77
-    }
+    },
+    "physical": {
+      "massKg": 8.681e25,
+      "meanTemperatureC": -195
+    },
+    "description": "Gira acostado: su eje está inclinado 98°, probablemente por un choque gigante. El metano de su atmósfera le da el color celeste."
+  },
+  {
+    "id": "MO_MIRANDA",
+    "type": "satellite",
+    "name": "Miranda",
+    "color": "#B5B1AA",
+    "parentId": "PL_URANUS",
+    "radiusKm": 235.8,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 129390,
+      "eccentricity": 0.0013,
+      "inclinationDeg": 4.232,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 1.413479,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 33.92,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 6.4e19
+    },
+    "description": "La más chica de las grandes lunas de Urano, con una superficie caótica y acantilados de hasta 20 km de alto, los más altos conocidos."
+  },
+  {
+    "id": "MO_ARIEL",
+    "type": "satellite",
+    "name": "Ariel",
+    "color": "#C7C3BC",
+    "parentId": "PL_URANUS",
+    "radiusKm": 578.9,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 190900,
+      "eccentricity": 0.0012,
+      "inclinationDeg": 0.26,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 2.520379,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 60.49,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.251e21
+    },
+    "description": "La más brillante de las lunas de Urano, con una superficie joven surcada por valles y cañones."
+  },
+  {
+    "id": "MO_UMBRIEL",
+    "type": "satellite",
+    "name": "Umbriel",
+    "color": "#6E6A64",
+    "parentId": "PL_URANUS",
+    "radiusKm": 584.7,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 266000,
+      "eccentricity": 0.0039,
+      "inclinationDeg": 0.128,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 4.144177,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 99.46,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.275e21
+    },
+    "description": "La más oscura de las grandes lunas de Urano: su superficie antigua y llena de cráteres refleja muy poca luz."
+  },
+  {
+    "id": "MO_TITANIA",
+    "type": "satellite",
+    "name": "Titania",
+    "color": "#B0A79C",
+    "parentId": "PL_URANUS",
+    "radiusKm": 788.4,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 435910,
+      "eccentricity": 0.0011,
+      "inclinationDeg": 0.34,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 8.705872,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 208.94,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 3.4e21
+    },
+    "description": "La luna más grande de Urano. Sus enormes cañones sugieren que su interior se expandió al congelarse."
+  },
+  {
+    "id": "MO_OBERON",
+    "type": "satellite",
+    "name": "Oberón",
+    "color": "#9A9087",
+    "parentId": "PL_URANUS",
+    "radiusKm": 761.4,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 583520,
+      "eccentricity": 0.0014,
+      "inclinationDeg": 0.058,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 13.463239,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 323.12,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 3.076e21
+    },
+    "description": "La más lejana de las grandes lunas de Urano, oscura y llena de cráteres antiguos."
   },
   {
     "id": "PL_NEPTUNE",
@@ -250,6 +770,93 @@
     "rotation": {
       "periodHours": 16.11,
       "axialTiltDeg": 28.32
-    }
+    },
+    "physical": {
+      "massKg": 1.024e26,
+      "meanTemperatureC": -200
+    },
+    "description": "El planeta más lejano, con los vientos más rápidos del Sistema Solar: superan los 2.000 km/h. Fue descubierto con cálculos antes que con el telescopio."
+  },
+  {
+    "id": "MO_TRITON",
+    "type": "satellite",
+    "name": "Tritón",
+    "color": "#D8C4BE",
+    "parentId": "PL_NEPTUNE",
+    "radiusKm": 1353.4,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 354759,
+      "eccentricity": 1.6e-5,
+      "inclinationDeg": 156.885,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 5.876854,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 141.04,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 2.139e22,
+      "meanTemperatureC": -235
+    },
+    "description": "La luna más grande de Neptuno y la única grande que orbita al revés: probablemente es un objeto del cinturón de Kuiper capturado. Tiene géiseres de nitrógeno."
+  },
+  {
+    "id": "DW_PLUTO",
+    "type": "dwarfPlanet",
+    "name": "Plutón",
+    "color": "#C8A27E",
+    "parentId": "SOL_001",
+    "radiusKm": 1188.3,
+    "orbit": {
+      "semiMajorAxisKm": 5906440597,
+      "eccentricity": 0.2488273,
+      "inclinationDeg": 17.14001206,
+      "longitudeOfAscendingNodeDeg": 110.30393684,
+      "argumentOfPeriapsisDeg": 113.764979,
+      "meanAnomalyAtEpochDeg": 14.860122,
+      "periodDays": 90560,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": -153.29,
+      "axialTiltDeg": 122.53
+    },
+    "physical": {
+      "massKg": 1.303e22,
+      "meanTemperatureC": -225
+    },
+    "description": "Fue el noveno planeta hasta 2006, cuando se lo reclasificó como planeta enano. La sonda New Horizons reveló un enorme glaciar de nitrógeno con forma de corazón."
+  },
+  {
+    "id": "MO_CHARON",
+    "type": "satellite",
+    "name": "Caronte",
+    "color": "#9B958E",
+    "parentId": "DW_PLUTO",
+    "radiusKm": 606,
+    "orbit": {
+      "frame": "parentEquator",
+      "semiMajorAxisKm": 19591,
+      "eccentricity": 0.0002,
+      "inclinationDeg": 0.08,
+      "longitudeOfAscendingNodeDeg": 0,
+      "argumentOfPeriapsisDeg": 0,
+      "meanAnomalyAtEpochDeg": 0,
+      "periodDays": 6.387221,
+      "epochJulianDay": 2451545.0
+    },
+    "rotation": {
+      "periodHours": 153.29,
+      "axialTiltDeg": 0
+    },
+    "physical": {
+      "massKg": 1.586e21
+    },
+    "description": "La luna más grande de Plutón, con la mitad de su tamaño. Los dos están sincronizados: siempre se muestran la misma cara."
   }
 ]

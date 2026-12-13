@@ -1,4 +1,27 @@
 {
+  "ariel/map.jpg": {
+    "low": "/assets/textures/low/ariel/map.jpg",
+    "high": "/assets/textures/high/ariel/map.jpg"
+  },
+  "callisto/map.jpg": {
+    "low": "/assets/textures/low/callisto/map.jpg",
+    "high": "/assets/textures/high/callisto/map.jpg"
+  },
+  "ceres/map.jpg": {
+    "low": "/assets/textures/low/ceres/map.jpg",
+    "high": "/assets/textures/high/ceres/map.jpg"
+  },
+  "charon/map.jpg": {
+    "low": "/assets/textures/low/charon/map.jpg",
+    "high": "/assets/textures/high/charon/map.jpg"
+  },
+  "deimos/map.jpg": {
+    "low": "/assets/textures/low/deimos/map.jpg"
+  },
+  "dione/map.jpg": {
+    "low": "/assets/textures/low/dione/map.jpg",
+    "high": "/assets/textures/high/dione/map.jpg"
+  },
   "earth/clouds.jpg": {
     "low": "/assets/textures/low/earth/clouds.jpg",
     "high": "/assets/textures/high/earth/clouds.jpg"
@@ -15,6 +38,25 @@
   },
   "earth/specular.jpg": {
     "low": "/assets/textures/low/earth/specular.jpg"
+  },
+  "enceladus/map.jpg": {
+    "low": "/assets/textures/low/enceladus/map.jpg"
+  },
+  "europa/map.jpg": {
+    "low": "/assets/textures/low/europa/map.jpg",
+    "high": "/assets/textures/high/europa/map.jpg"
+  },
+  "ganymede/map.jpg": {
+    "low": "/assets/textures/low/ganymede/map.jpg",
+    "high": "/assets/textures/high/ganymede/map.jpg"
+  },
+  "iapetus/map.jpg": {
+    "low": "/assets/textures/low/iapetus/map.jpg",
+    "high": "/assets/textures/high/iapetus/map.jpg"
+  },
+  "io/map.jpg": {
+    "low": "/assets/textures/low/io/map.jpg",
+    "high": "/assets/textures/high/io/map.jpg"
   },
   "jupiter/map.jpg": {
     "low": "/assets/textures/low/jupiter/map.jpg",
@@ -34,6 +76,12 @@
     "low": "/assets/textures/low/mercury/map.jpg",
     "high": "/assets/textures/high/mercury/map.jpg"
   },
+  "mimas/map.jpg": {
+    "low": "/assets/textures/low/mimas/map.jpg"
+  },
+  "miranda/map.jpg": {
+    "low": "/assets/textures/low/miranda/map.jpg"
+  },
   "moon/displacement.jpg": {
     "low": "/assets/textures/low/moon/displacement.jpg",
     "high": "/assets/textures/high/moon/displacement.jpg"
@@ -44,6 +92,21 @@
   },
   "neptune/map.jpg": {
     "low": "/assets/textures/low/neptune/map.jpg"
+  },
+  "oberon/map.jpg": {
+    "low": "/assets/textures/low/oberon/map.jpg",
+    "high": "/assets/textures/high/oberon/map.jpg"
+  },
+  "phobos/map.jpg": {
+    "low": "/assets/textures/low/phobos/map.jpg"
+  },
+  "pluto/map.jpg": {
+    "low": "/assets/textures/low/pluto/map.jpg",
+    "high": "/assets/textures/high/pluto/map.jpg"
+  },
+  "rhea/map.jpg": {
+    "low": "/assets/textures/low/rhea/map.jpg",
+    "high": "/assets/textures/high/rhea/map.jpg"
   },
   "saturn/map.jpg": {
     "low": "/assets/textures/low/saturn/map.jpg",
@@ -63,6 +126,26 @@
   "sun/map.jpg": {
     "low": "/assets/textures/low/sun/map.jpg",
     "high": "/assets/textures/high/sun/map.jpg"
+  },
+  "tethys/map.jpg": {
+    "low": "/assets/textures/low/tethys/map.jpg",
+    "high": "/assets/textures/high/tethys/map.jpg"
+  },
+  "titan/map.jpg": {
+    "low": "/assets/textures/low/titan/map.jpg",
+    "high": "/assets/textures/high/titan/map.jpg"
+  },
+  "titania/map.jpg": {
+    "low": "/assets/textures/low/titania/map.jpg",
+    "high": "/assets/textures/high/titania/map.jpg"
+  },
+  "triton/map.jpg": {
+    "low": "/assets/textures/low/triton/map.jpg",
+    "high": "/assets/textures/high/triton/map.jpg"
+  },
+  "umbriel/map.jpg": {
+    "low": "/assets/textures/low/umbriel/map.jpg",
+    "high": "/assets/textures/high/umbriel/map.jpg"
   },
   "uranus/map.jpg": {
     "low": "/assets/textures/low/uranus/map.jpg"

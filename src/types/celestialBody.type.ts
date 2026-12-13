@@ -1,7 +1,24 @@
-export type CelestialBodyType = 'star' | 'planet' | 'satellite';
+export type CelestialBodyType = 'star' | 'planet' | 'dwarfPlanet' | 'satellite';
 
-/** Keplerian elements, referred to the ecliptic plane. Distances in real km. */
+/**
+ * Plane the orbital elements are referred to:
+ * - ecliptic: planets, dwarf planets and the Moon.
+ * - parentEquator: most moons, which orbit close to their planet's equator
+ *   (and its rings): Saturn's and Uranus's are steeply tilted to the
+ *   ecliptic. The parent's axial tilt is applied on top.
+ */
+export type OrbitFrame = 'ecliptic' | 'parentEquator';
+
+/**
+ * Keplerian elements. Distances in real km.
+ *
+ * Moons use node, periapsis and mean anomaly 0 at J2000: their sizes,
+ * shapes, tilts and periods are real, but where along the orbit each one is
+ * on a given date is not (no satellite ephemeris yet).
+ */
 export interface CelestialOrbit {
+  /** Defaults to 'ecliptic'. */
+  frame?: OrbitFrame;
   semiMajorAxisKm: number;
   eccentricity: number;
   inclinationDeg: number;
@@ -19,6 +36,12 @@ export interface CelestialRotation {
   axialTiltDeg: number;
 }
 
+export interface CelestialPhysical {
+  massKg: number;
+  /** Mean surface temperature (the photosphere's, for the Sun). */
+  meanTemperatureC?: number;
+}
+
 /** Physical data of a body, as stored in `data/solarSystem.json` (real units). */
 export interface CelestialBodyData {
   id: string;
@@ -29,4 +52,7 @@ export interface CelestialBodyData {
   radiusKm: number;
   orbit?: CelestialOrbit;
   rotation: CelestialRotation;
+  physical?: CelestialPhysical;
+  /** One or two sentences for the info panel. */
+  description?: string;
 }

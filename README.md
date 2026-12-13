@@ -17,6 +17,7 @@ Hecho con React, Three.js y React Three Fiber.
 | `npm run sky`       | Quita las estrellas de la foto del cielo    |
 | `npm run stars`     | Regenera el catálogo de estrellas           |
 | `npm run galaxy`    | Pre-renderiza la textura de la galaxia      |
+| `npm run moons`     | Genera los mapas procedurales de las lunas  |
 
 ## Controles
 
@@ -88,6 +89,18 @@ esfera del cielo), así que la escena se apoya en:
 
 Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.
+
+Hay 32 cuerpos: el Sol, los 8 planetas, Ceres y Plutón (planetas enanos) y 20
+lunas. Las órbitas de casi todas las lunas se refieren al **ecuador de su
+planeta** (`orbit.frame: 'parentEquator'`), no a la eclíptica: por eso las de
+Saturno giran en el plano de los anillos y las de Urano casi verticales, como
+su eje. Sus tamaños, formas, inclinaciones y períodos son reales, pero no en
+qué punto de la órbita está cada una en una fecha dada (no hay todavía
+efemérides de satélites). Plutón usa los elementos aproximados de JPL.
+
+Cada cuerpo puede tener `physical` (masa, temperatura media) y una
+`description`, que muestra el panel junto con la gravedad (calculada con
+G·M/r²), los períodos y las distancias al Sol y a la Tierra, en vivo.
 
 ### Espacio profundo
 
@@ -199,3 +212,9 @@ con 8 bits, y la app lo divide de vuelta.
 
 Para agregar o cambiar una textura: ponela en `assets-src/textures`,
 referenciala en `visuals/` y corré `npm run textures`.
+
+Las lunas y los planetas enanos (salvo la Luna) tienen por ahora **mapas
+procedurales** (`npm run moons`, `scripts/generate-moon-textures.mjs`): ruido,
+cráteres y los rasgos más conocidos de cada uno (las líneas de Europa, las dos
+caras de Jápeto, el corazón de Plutón, las rayas de tigre de Encélado, los
+volcanes de Ío...). Para usar un mapa real, reemplazá su `map.jpg`.

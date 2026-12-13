@@ -18,11 +18,24 @@ export type RingsVisual = {
   opacity?: number;
 };
 
+/** Per km, for red, green and blue light. */
+type Coefficients = readonly [number, number, number];
+
 export type AtmosphereVisual = {
-  color: string;
-  opacity: number;
-  scale: number;
-  intensity?: number;
+  /** Height of the top of the shell above the surface, km. */
+  heightKm: number;
+  /** Gas: scatters blue more than red (Earth's sky). */
+  rayleigh?: { scattering: Coefficients; scaleHeightKm: number };
+  /** Haze, dust, droplets: mostly forwards, with their own colour. */
+  mie?: {
+    scattering: Coefficients;
+    absorption?: Coefficients;
+    scaleHeightKm: number;
+    /** -1..1: how much of the light goes on forwards. */
+    anisotropy?: number;
+  };
+  /** Brightness of the sunlight scattered. */
+  sunIntensity?: number;
 };
 
 export type CelestialFeaturesVisual = {
@@ -70,13 +83,20 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
         map: 'venus/atmosphere.jpg',
         opacity: 0.1,
         speed: 0.01,
-        scale: 1.09,
+        scale: 1.012,
       },
+      // Sulphuric acid haze over the clouds: pale yellow and opaque.
       atmosphere: {
-        color: '#ffd2a1',
-        opacity: 0.5,
-        scale: 1.1,
-        intensity: 0.05,
+        heightKm: 250,
+        mie: {
+          scattering: [0.3, 0.23, 0.11],
+          absorption: [0, 0.015, 0.06],
+          scaleHeightKm: 16,
+          anisotropy: 0.3,
+        },
+        // Light scattered many times in the clouds, which a single pass
+        // misses.
+        sunIntensity: 24,
       },
     },
   },
@@ -95,11 +115,20 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
         speed: 0.01,
         scale: 1.01,
       },
+      // Nitrogen and oxygen: blue by day, red at the terminator.
       atmosphere: {
-        color: '#6fb7ff',
-        opacity: 0.5,
-        scale: 1.04,
-        intensity: 0.6,
+        heightKm: 100,
+        rayleigh: {
+          scattering: [0.005802, 0.013558, 0.0331],
+          scaleHeightKm: 8,
+        },
+        mie: {
+          scattering: [0.003996, 0.003996, 0.003996],
+          absorption: [0.000444, 0.000444, 0.000444],
+          scaleHeightKm: 1.2,
+          anisotropy: 0.8,
+        },
+        sunIntensity: 14,
       },
     },
   },
@@ -118,10 +147,19 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
     displacementScale: 0.15,
     shininess: 30,
     features: {
+      // Thin CO2 laden with dust: butterscotch by day, blue at sunset.
       atmosphere: {
-        color: '#c98a6a',
-        opacity: 0.12,
-        scale: 1.02,
+        heightKm: 80,
+        rayleigh: {
+          scattering: [0.00006, 0.00014, 0.00033],
+          scaleHeightKm: 11,
+        },
+        mie: {
+          scattering: [0.005, 0.0038, 0.0024],
+          absorption: [0.0006, 0.0012, 0.0024],
+          scaleHeightKm: 11,
+          anisotropy: 0.5,
+        },
       },
     },
   },
@@ -131,10 +169,15 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
     shininess: 30,
     features: {
       atmosphere: {
-        color: '#f2e7d5',
-        opacity: 0.25,
-        scale: 1.02,
-        intensity: 0.02,
+        heightKm: 1500,
+        rayleigh: {
+          scattering: [0.00004, 0.00009, 0.0002],
+          scaleHeightKm: 150,
+        },
+        mie: {
+          scattering: [0.00006, 0.00005, 0.00004],
+          scaleHeightKm: 150,
+        },
       },
     },
   },
@@ -144,10 +187,15 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
     shininess: 30,
     features: {
       atmosphere: {
-        color: '#efe4c8',
-        opacity: 0.22,
-        scale: 1.02,
-        intensity: 0.02,
+        heightKm: 1500,
+        rayleigh: {
+          scattering: [0.00004, 0.00009, 0.0002],
+          scaleHeightKm: 150,
+        },
+        mie: {
+          scattering: [0.00006, 0.00005, 0.00004],
+          scaleHeightKm: 150,
+        },
       },
       rings: {
         innerRadiusMultiplier: 1.3,
@@ -164,10 +212,8 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
     shininess: 30,
     features: {
       atmosphere: {
-        color: '#9fd9d9',
-        opacity: 0.35,
-        scale: 1.04,
-        intensity: 0.02,
+        heightKm: 800,
+        rayleigh: { scattering: [0.0001, 0.00028, 0.0004], scaleHeightKm: 100 },
       },
       rings: {
         innerRadiusMultiplier: 1.2,
@@ -184,10 +230,8 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
     shininess: 30,
     features: {
       atmosphere: {
-        color: '#4f7dff',
-        opacity: 0.4,
-        scale: 1.04,
-        intensity: 0.1,
+        heightKm: 800,
+        rayleigh: { scattering: [0.00007, 0.0002, 0.0005], scaleHeightKm: 100 },
       },
     },
   },
@@ -213,10 +257,14 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
     features: {
       // A thick orange haze hides most of the surface.
       atmosphere: {
-        color: '#d9a35a',
-        opacity: 0.7,
-        scale: 1.08,
-        intensity: 0.8,
+        heightKm: 400,
+        rayleigh: { scattering: [0.0002, 0.0005, 0.0012], scaleHeightKm: 60 },
+        mie: {
+          scattering: [0.06, 0.034, 0.01],
+          absorption: [0.008, 0.024, 0.06],
+          scaleHeightKm: 60,
+          anisotropy: 0.6,
+        },
       },
     },
   },

@@ -1,82 +1,123 @@
-import { useMemo } from 'react';
-import { AdditiveBlending, Color, FrontSide } from 'three';
+import { useEffect, useMemo } from 'react';
+import {
+  BackSide,
+  CustomBlending,
+  FrontSide,
+  OneFactor,
+  ShaderMaterial,
+  SrcAlphaFactor,
+  Vector3,
+  ZeroFactor,
+  type Camera,
+  type Mesh,
+  type Scene,
+  type WebGLRenderer,
+} from 'three';
+import { getShadowUniforms } from '../../../effects/shadows/shadowUniforms';
+import type { AtmosphereVisual } from '../../../../visuals/celestialVisuals';
+import {
+  atmosphereFragmentShader,
+  atmosphereVertexShader,
+} from './atmosphereShader';
 
-const ATMOSPHERE_SEGMENTS = 96;
-const FRESNEL_POWER = 4;
+const ATMOSPHERE_SEGMENTS = 128;
+const DEFAULT_SUN_INTENSITY = 20;
+const DEFAULT_ANISOTROPY = 0.76;
+const NO_SCATTERING = [0, 0, 0] as const;
 
-// Normal and view direction are in view space: world coordinates reach
-// millions of units at real scale and lose too much float32 precision on the
-// GPU, while modelViewMatrix is composed on the CPU in double precision.
-// The logdepthbuf chunks keep the shader working with the logarithmic depth
-// buffer.
-const vertexShader = /* glsl */ `
-  #include <common>
-  #include <logdepthbuf_pars_vertex>
-
-  varying vec3 vViewNormal;
-  varying vec3 vViewPosition;
-
-  void main() {
-    vViewNormal = normalize(normalMatrix * normal);
-    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-    vViewPosition = -mvPosition.xyz;
-    gl_Position = projectionMatrix * mvPosition;
-
-    #include <logdepthbuf_vertex>
-  }
-`;
-
-const fragmentShader = /* glsl */ `
-  #include <logdepthbuf_pars_fragment>
-
-  uniform vec3 glowColor;
-  uniform float intensity;
-  uniform float fresnelPower;
-
-  varying vec3 vViewNormal;
-  varying vec3 vViewPosition;
-
-  void main() {
-    #include <logdepthbuf_fragment>
-
-    vec3 viewDirection = normalize(vViewPosition);
-    float facing = clamp(dot(viewDirection, normalize(vViewNormal)), 0.0, 1.0);
-    float fresnel = pow(1.0 - facing, fresnelPower);
-    gl_FragColor = vec4(glowColor, fresnel * intensity);
-  }
-`;
-
-interface Props {
+interface Props extends AtmosphereVisual {
+  bodyId: string;
+  /** Scene units. */
   radius: number;
-  color: string;
-  scale: number;
-  intensity?: number;
 }
 
-const Atmosphere = ({ radius, color, scale, intensity = 1 }: Props) => {
-  const glowColor = useMemo(() => new Color(color), [color]);
+/**
+ * A shell of air around the body that scatters sunlight (see
+ * atmosphereShader). Coefficients come in km and are turned into planet
+ * radii, the shader's unit.
+ */
+const Atmosphere = ({
+  bodyId,
+  radius,
+  heightKm,
+  rayleigh,
+  mie,
+  sunIntensity = DEFAULT_SUN_INTENSITY,
+}: Props) => {
+  const radiusKm = radius * 1000;
+  const top = 1 + heightKm / radiusKm;
+
+  const material = useMemo(() => {
+    const kmToRadii = (values: readonly number[] = NO_SCATTERING) =>
+      new Vector3().fromArray(values).multiplyScalar(radiusKm);
+    const mieScattering = kmToRadii(mie?.scattering);
+    return new ShaderMaterial({
+      uniforms: {
+        ...getShadowUniforms(bodyId),
+        uCameraPosition: { value: new Vector3() },
+        uInside: { value: false },
+        uPlanetRadius: { value: radius },
+        uTop: { value: top },
+        uRayleigh: { value: kmToRadii(rayleigh?.scattering) },
+        uRayleighHeight: { value: (rayleigh?.scaleHeightKm ?? 1) / radiusKm },
+        uMieScattering: { value: mieScattering },
+        uMieExtinction: {
+          value: kmToRadii(mie?.absorption).add(mieScattering),
+        },
+        uMieHeight: { value: (mie?.scaleHeightKm ?? 1) / radiusKm },
+        uMieAnisotropy: { value: mie?.anisotropy ?? DEFAULT_ANISOTROPY },
+        uSunIntensity: { value: sunIntensity },
+      },
+      vertexShader: atmosphereVertexShader,
+      fragmentShader: atmosphereFragmentShader,
+      transparent: true,
+      depthWrite: false,
+      blending: CustomBlending,
+      blendSrc: OneFactor,
+      blendDst: SrcAlphaFactor,
+      blendSrcAlpha: ZeroFactor,
+      blendDstAlpha: OneFactor,
+    });
+  }, [bodyId, radius, radiusKm, top, rayleigh, mie, sunIntensity]);
+
+  useEffect(() => () => material.dispose(), [material]);
 
   return (
-    <mesh scale={scale}>
+    <mesh
+      material={material}
+      onBeforeRender={updateCamera}
+      // After the clouds, which the air in front of them hazes.
+      renderOrder={1}
+    >
       <sphereGeometry
-        args={[radius, ATMOSPHERE_SEGMENTS, ATMOSPHERE_SEGMENTS]}
-      />
-      {/* R3F merges `uniforms` on every render, so the values stay in sync. */}
-      <shaderMaterial
-        uniforms={{
-          glowColor: { value: glowColor },
-          intensity: { value: intensity },
-          fresnelPower: { value: FRESNEL_POWER },
-        }}
-        vertexShader={vertexShader}
-        fragmentShader={fragmentShader}
-        transparent
-        blending={AdditiveBlending}
-        depthWrite={false}
-        side={FrontSide}
+        args={[radius * top, ATMOSPHERE_SEGMENTS, ATMOSPHERE_SEGMENTS / 2]}
       />
     </mesh>
   );
 };
+
+const centre = new Vector3();
+
+/**
+ * Before each draw: the camera's offset from the centre, in double
+ * precision on the CPU. From inside the air the far side of the shell is
+ * the one drawn.
+ */
+function updateCamera(
+  this: Mesh,
+  _renderer: WebGLRenderer,
+  _scene: Scene,
+  camera: Camera
+) {
+  const material = this.material as ShaderMaterial;
+  const { uniforms } = material;
+  const offset = uniforms.uCameraPosition.value as Vector3;
+  centre.setFromMatrixPosition(this.matrixWorld);
+  offset.setFromMatrixPosition(camera.matrixWorld).sub(centre);
+  const topRadius = uniforms.uPlanetRadius.value * uniforms.uTop.value;
+  const inside = offset.length() < topRadius;
+  uniforms.uInside.value = inside;
+  material.side = inside ? BackSide : FrontSide;
+}
 
 export default Atmosphere;

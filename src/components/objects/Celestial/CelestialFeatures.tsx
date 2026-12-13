@@ -39,7 +39,7 @@ const CelestialFeatures = ({
     )}
 
     {features.atmosphere && (
-      <Atmosphere radius={radius} {...features.atmosphere} />
+      <Atmosphere bodyId={bodyId} radius={radius} {...features.atmosphere} />
     )}
 
     {features.clouds && (

@@ -241,6 +241,26 @@ penumbra suave de los eclipses reales:
 sombrearlo (los que tienen su cono de penumbra encima) y se los pasa a sus
 materiales relativos a su centro, así los números son chicos y precisos.
 
+### Atmósferas
+
+Cada atmósfera es una cáscara que **dispersa la luz del Sol**
+(`Celestial/components/atmosphereShader.ts`), con dispersión simple al
+estilo Nishita: por cada píxel se recorre el rayo dentro del aire y, desde
+cada punto, el camino hasta el Sol.
+
+- **Rayleigh** (el gas) dispersa más el azul que el rojo: cielo azul de
+  día, rojo en el terminador y un anillo fino a contraluz.
+- **Mie** (bruma, polvo, gotas) dispersa sobre todo hacia adelante y con
+  su propio color: el polvo de Marte, la neblina amarilla de Venus que
+  oculta la superficie y la bruma anaranjada de Titán.
+- El lado nocturno queda oscuro (el planeta tapa el Sol) y los eclipses
+  también oscurecen el aire.
+
+Los coeficientes están en km⁻¹ y las alturas de escala en km
+(`visuals/celestialVisuals.ts`); el shader trabaja en radios del planeta.
+La cáscara suma la luz que dispersa y deja pasar lo que hay detrás según
+su transmitancia.
+
 ### Efecto de lente
 
 La escena se dibuja en un render target y un quad a pantalla completa le

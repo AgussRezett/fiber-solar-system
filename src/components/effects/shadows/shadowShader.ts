@@ -11,7 +11,7 @@ import { getShadowUniforms, MAX_OCCLUDERS } from './shadowUniforms';
  * bends inwards), the planet's shadow on its rings and the rings' on the
  * planet.
  */
-const SHADOW_PARS = /* glsl */ `
+export const SHADOW_FUNCTIONS = /* glsl */ `
   uniform vec4 uShadowSun;
   uniform vec4 uShadowOccluders[${MAX_OCCLUDERS}];
   uniform vec3 uShadowGlows[${MAX_OCCLUDERS}];
@@ -21,7 +21,6 @@ const SHADOW_PARS = /* glsl */ `
   uniform vec2 uShadowRingRadii;
   uniform float uShadowRingOpacity;
   uniform sampler2D uShadowRingAlpha;
-  varying vec3 vShadowPosition;
 
   // Angle between two directions, precise even when tiny.
   float shadowAngle(vec3 a, vec3 b) {
@@ -125,7 +124,10 @@ export const receiveShadows = (
         '#include <project_vertex>\nvShadowPosition = mat3(modelMatrix) * transformed;'
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${SHADOW_PARS}`)
+      .replace(
+        '#include <common>',
+        `#include <common>\nvarying vec3 vShadowPosition;\n${SHADOW_FUNCTIONS}`
+      )
       .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>

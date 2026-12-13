@@ -6,10 +6,8 @@ import { useCameraStore } from '../../../store/useCameraStore';
 import { getBodyById, SUN_ID } from '../../../data/celestialBodies';
 import { getRegisteredBody } from '../../../store/bodyRegistry';
 import { KM_TO_UNITS } from '../../../consts/scales';
-import type {
-  CelestialBodyData,
-  CelestialBodyType,
-} from '../../../types/celestialBody.type';
+import type { CelestialBodyData } from '../../../types/celestialBody.type';
+import { BODY_TYPE_LABELS } from '../bodyTypeLabels';
 import {
   formatDistance,
   formatGravity,
@@ -19,13 +17,6 @@ import {
   formatRotation,
   formatTemperature,
 } from './formatBodyData';
-
-const BODY_TYPE_LABELS: Record<CelestialBodyType, string> = {
-  star: 'Estrella',
-  planet: 'Planeta',
-  dwarfPlanet: 'Planeta enano',
-  satellite: 'Satélite',
-};
 
 const EARTH_ID = 'PL_EARTH';
 /** The distances move with the clock: refreshed a few times a second. */

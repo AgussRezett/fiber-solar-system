@@ -40,6 +40,10 @@ Hecho con React, Three.js y React Three Fiber.
   mantener una tecla, la velocidad sigue la mirada con suavidad al girar y
   planea hasta frenar al soltar; la vista también sigue al mouse con un
   leve retraso y sigue girando un poco al soltar el arrastre.
+- **Buscador** (arriba a la derecha, `/` para abrirlo): escribí parte del
+  nombre (con o sin acentos), elegí con las flechas y `Enter` o con un clic
+  y la cámara viaja hasta el cuerpo. El nombre de un planeta también lista
+  sus lunas.
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
   por segundo) y "En vivo" para volver a la fecha actual. Los planetas se
   mueven por sus órbitas y giran sobre su eje según el reloj de simulación.

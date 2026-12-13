@@ -119,11 +119,9 @@
     left: 12px;
   }
 
-  /* The clock takes the bottom of a narrow screen. */
+  /* Above the clock, which takes the bottom of a narrow screen. */
   .bottomLeft {
-    top: 12px;
-    right: 12px;
-    bottom: auto;
-    left: auto;
+    bottom: 76px;
+    left: 12px;
   }
 }

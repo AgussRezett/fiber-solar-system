@@ -5,6 +5,7 @@ import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import { getRegisteredBodies } from '../../../store/bodyRegistry';
+import { isTypingTarget } from '../../../utils/isTypingTarget';
 import {
   LOOK_DAMPING,
   LOOK_INERTIA_DECAY,
@@ -133,6 +134,8 @@ export const useFreeCamera = () => {
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      // Typing in the HUD (search box, date) does not fly the camera.
+      if (isTypingTarget(event.target)) return;
       keys.add(event.code);
       if (event.code === 'Escape') useCameraStore.getState().enterFreeMode();
     };

@@ -61,8 +61,9 @@ interface Props {
 }
 
 /**
- * Marker and name of a body. Its visibility is decided by LabelLayoutSystem,
- * which looks at every label at once to avoid overlaps.
+ * Marker and name of a body, and in the free camera how far it is. Its
+ * visibility is decided by LabelLayoutSystem, which looks at every label at
+ * once to avoid overlaps.
  */
 const PlanetLabel = ({
   bodyId,
@@ -79,6 +80,7 @@ const PlanetLabel = ({
   const anchorRef = useRef<Group>(null);
   const labelRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
+  const distanceRef = useRef<HTMLSpanElement>(null);
   const tap = useTap(onTap);
   // Over the marker or over the body itself: both light up together.
   const hovered = useHoverStore((state) => state.hoveredId === bodyId);
@@ -100,6 +102,8 @@ const PlanetLabel = ({
         anchorRef,
         elementRef: labelRef,
         textRef,
+        distanceRef,
+        distanceText: '',
         bodyRadius,
         markerSizePx,
         orbit:
@@ -165,6 +169,8 @@ const PlanetLabel = ({
           <span ref={textRef} className={styles.labelText}>
             {name}
           </span>
+          {/* Filled in by LabelLayoutSystem, only in the free camera. */}
+          <span ref={distanceRef} className={styles.labelDistance} />
         </div>
       </Html>
     </group>

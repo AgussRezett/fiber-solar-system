@@ -50,6 +50,7 @@ export const pt: Messages = {
   },
 
   camera: {
+    nearest: 'Mais perto',
     label: 'Câmera',
     orbit: 'Órbita',
     free: 'Livre',

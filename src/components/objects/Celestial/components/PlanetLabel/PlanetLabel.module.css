@@ -115,6 +115,29 @@
     text-shadow 0.25s ease;
 }
 
+/* The distance, a line under the name (free camera only; empty otherwise).
+   Sentence case and figures of even width, so it reads as a readout. */
+.labelDistance {
+  position: absolute;
+  top: calc(100% + 4px + 1.35 * var(--label-font-size));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--label-font-size);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #d6e2f5;
+  opacity: calc(var(--label-opacity) * 0.8);
+  text-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.9),
+    0 0 10px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.labelDistance:empty {
+  display: none;
+}
+
 .hovered .labelText {
   opacity: 1;
   text-shadow:

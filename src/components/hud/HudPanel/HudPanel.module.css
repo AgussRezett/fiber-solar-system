@@ -21,7 +21,9 @@
   opacity: var(--hud-shown);
 }
 
-.panel:not(.visible) {
+/* Tripled: a hidden panel stays hidden even with the focus inside it (the
+   glass comes back whole on :focus-within). */
+.panel.panel:not(.visible) {
   opacity: 0;
 }
 

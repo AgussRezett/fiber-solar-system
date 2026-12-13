@@ -19,12 +19,18 @@ import { getLabels, type LabelEntry } from './labelRegistry';
 import { getLayerOpacity } from '../../../../store/layerFade';
 import { projectToScreenPx } from '../../../effects/lens/lensProjection';
 import { isBeyondSolarSystem } from '../../../scenes/deepSpace/deepSpaceLevels';
+import { KM_TO_UNITS } from '../../../../consts/scales';
+import { formatLabelDistance } from './formatLabelDistance';
 
 // Footprint of a label's name, in px (see PlanetLabel.module.css): it sits
 // 4 px below the marker ring, which is centred on the body. Only names are
 // tested against each other: a marker may overlap another body's name.
 const TEXT_GAP_PX = 4;
 const TEXT_HEIGHT_PX = 14;
+/** The distance line under the name, in the free camera. Its width is
+    estimated from its length, so it never has to be measured. */
+const DISTANCE_HEIGHT_PX = 13;
+const DISTANCE_CHAR_PX = 6;
 /** Extra space kept between two labels. */
 const LABEL_PADDING_PX = 6;
 /** A label only reserves space once it is at least this visible. */
@@ -57,6 +63,8 @@ interface Candidate {
   /** Opacity the label would have on its own (apparent-size fade). */
   sizeOpacity: number;
   onScreen: boolean;
+  /** Distance to the surface, written out ('' when not shown). */
+  distanceText: string;
 }
 
 const worldPosition = new Vector3();
@@ -96,16 +104,34 @@ const getTextWidth = ({ entry, textElement }: Candidate) => {
   return entry.textWidth;
 };
 
-/** Rectangle of the name, which is what must not overlap another name. */
+/**
+ * Rectangle of the name, and of the distance under it if there is one: what
+ * must not overlap another label's.
+ */
 const getTextRect = (candidate: Candidate): ScreenRect => {
-  const halfWidth = getTextWidth(candidate) / 2 + LABEL_PADDING_PX;
+  const { distanceText } = candidate;
+  const width = Math.max(
+    getTextWidth(candidate),
+    distanceText.length * DISTANCE_CHAR_PX
+  );
+  const halfWidth = width / 2 + LABEL_PADDING_PX;
   const top = candidate.y + candidate.entry.markerSizePx / 2 + TEXT_GAP_PX;
+  const height = TEXT_HEIGHT_PX + (distanceText ? DISTANCE_HEIGHT_PX : 0);
   return {
     left: candidate.x - halfWidth,
     right: candidate.x + halfWidth,
     top: top - LABEL_PADDING_PX,
-    bottom: top + TEXT_HEIGHT_PX + LABEL_PADDING_PX,
+    bottom: top + height + LABEL_PADDING_PX,
   };
+};
+
+/** The distance line follows the label: written only when it changes. */
+const applyDistance = (entry: LabelEntry, text: string) => {
+  const element = entry.distanceRef.current;
+  const shown = entry.shown > 0 ? text : '';
+  if (!element || entry.distanceText === shown) return;
+  entry.distanceText = shown;
+  element.textContent = shown;
 };
 
 const overlaps = (a: ScreenRect, b: ScreenRect) =>
@@ -135,7 +161,8 @@ const applyOpacity = (
 };
 
 /**
- * Decides every frame which body labels are shown, the way NASA Eyes does:
+ * Decides every frame which body labels are shown, the way NASA Eyes does
+ * (and, in the free camera, writes how far each one is):
  * labels are placed by priority (focused body first, then the biggest
  * bodies), and a label (marker and name together) is hidden when its name
  * would overlap the name of one already placed, when its body is the one the
@@ -152,6 +179,8 @@ const LabelLayoutSystem = () => {
     // While orbiting a body its marker is in the way of what you are looking
     // at (and the HUD already names it), so it fades out. Outside the Solar
     // System it comes back, to show where home is.
+    // Flying free, each label also says how far its body's surface is.
+    const showDistances = mode === CAMERA_MODE.FREE;
     const hiddenId =
       mode === CAMERA_MODE.ORBIT &&
       !isBeyondSolarSystem(camera.position.length())
@@ -199,6 +228,12 @@ const LabelLayoutSystem = () => {
         ...point,
         distance,
         onScreen,
+        distanceText:
+          showDistances && onScreen
+            ? formatLabelDistance(
+                Math.max(0, distance - entry.bodyRadius) / KM_TO_UNITS
+              )
+            : '',
         sizeOpacity:
           getOverlayOpacityForSize(
             getApparentSizePx(entry.bodyRadius * 2, distance, camera, height)
@@ -236,6 +271,7 @@ const LabelLayoutSystem = () => {
         if (Math.abs(next - target) < OPACITY_SNAP_EPSILON) next = target;
       }
       applyOpacity(entry, element, next, labelsLayer);
+      applyDistance(entry, candidate.distanceText);
     }
   });
 

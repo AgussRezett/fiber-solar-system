@@ -59,6 +59,7 @@ export const en = {
   },
 
   camera: {
+    nearest: 'Nearest',
     label: 'Camera',
     orbit: 'Orbit',
     free: 'Free',

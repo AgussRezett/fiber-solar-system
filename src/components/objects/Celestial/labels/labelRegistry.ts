@@ -15,6 +15,10 @@ export interface LabelEntry {
   elementRef: RefObject<HTMLElement | null>;
   /** Element whose width defines the label's footprint (the name). */
   textRef: RefObject<HTMLElement | null>;
+  /** Line under the name with the distance, written by the layout. */
+  distanceRef: RefObject<HTMLElement | null>;
+  /** What it shows now ('' outside the free camera). */
+  distanceText: string;
   /** Radius of the body, in scene units. */
   bodyRadius: number;
   /** Diameter of the marker ring, in px. */

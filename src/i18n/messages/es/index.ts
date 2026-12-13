@@ -52,6 +52,7 @@ export const es: Messages = {
   },
 
   camera: {
+    nearest: 'Más cerca',
     label: 'Cámara',
     orbit: 'Órbita',
     free: 'Libre',

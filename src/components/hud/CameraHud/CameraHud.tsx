@@ -7,6 +7,7 @@ import LayersHud from '../LayersHud/LayersHud';
 import FullscreenButton from '../FullscreenButton/FullscreenButton';
 import TouchFlightControls from '../TouchFlight/TouchFlightControls';
 import GalaxyCompass from '../GalaxyCompass/GalaxyCompass';
+import NearestBodyReadout from '../NearestBodyReadout/NearestBodyReadout';
 import LanguageMenu from '../LanguageMenu/LanguageMenu';
 import HideHudButton from '../HudVisibility/HideHudButton';
 import ShowHudButton from '../HudVisibility/ShowHudButton';
@@ -30,6 +31,7 @@ const CameraHud = () => {
         <TargetHud />
         <CameraModeHud />
         <TimeHud />
+        <NearestBodyReadout />
         <TouchFlightControls />
         <div className={styles.side}>
           <div className={styles.row}>

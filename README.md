@@ -62,6 +62,13 @@ simulador.
   sobre los ejes de la propia cámara, sin tope arriba ni abajo: aunque
   llegues dada vuelta desde la órbita, arrastrar hacia arriba siempre mira
   hacia arriba en pantalla.
+  **Distancias**: cada etiqueta suma, debajo del nombre, a cuánto está la
+  superficie de su cuerpo (km de cerca, UA de lejos, con tres cifras para
+  que el número se asiente en vez de girar), y sobre el reloj se lee el
+  cuerpo más cercano: el que llena la vista y ya no tiene etiqueta (en el
+  celular, debajo del botón de órbita). Se escriben directo en el DOM cada
+  cuadro, solo cuando cambia el texto (`formatLabelDistance`,
+  `NearestBodyReadout`).
 - **En el celular**: arrastrar rota y pellizcar hace zoom. El botón
   **Volar** del panel de cámara (también en la compu) pasa a la cámara
   libre, que en pantallas táctiles muestra controles de juego: el stick

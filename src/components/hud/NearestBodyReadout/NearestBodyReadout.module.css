@@ -1,0 +1,59 @@
+/* No panel: text straight over the scene, centred above the clock, like
+   the clock itself (shadowed to stay legible). */
+.readout {
+  position: fixed;
+  bottom: calc(70px + var(--safe-bottom));
+  left: 50%;
+  z-index: var(--z-hud);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  transform: translateX(-50%);
+  color: var(--text-primary);
+  text-align: center;
+  text-shadow: var(--text-shadow-scene);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  opacity: var(--hud-alpha);
+}
+
+.caption {
+  composes: caption from '../shared/controls.module.css';
+}
+
+.name {
+  composes: caps from '../shared/controls.module.css';
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.distance {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Touch flight: the sticks take the bottom, so the readout goes under the
+   orbit button, in the top left corner, aligned to it. */
+.touch {
+  top: calc(64px + var(--safe-top));
+  bottom: auto;
+  left: calc(14px + var(--safe-left));
+  justify-items: start;
+  transform: none;
+  text-align: left;
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch {
+    top: calc(58px + var(--safe-top));
+  }
+}
+
+/* A narrow window without touch: above the clock, which takes two rows. */
+@media (max-width: 720px) {
+  .readout:not(.touch) {
+    bottom: calc(84px + var(--safe-bottom));
+  }
+}

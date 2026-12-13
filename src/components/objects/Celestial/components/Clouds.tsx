@@ -9,6 +9,7 @@ import {
 import type { CloudsVisual } from '../../../../visuals/celestialVisuals';
 import { useLodTexture } from '../../../../loading/useLodTexture';
 import type { TextureDetail } from '../../../../loading/textureLod';
+import { useShadowReceiver } from '../../../effects/shadows/useShadowReceiver';
 
 const CLOUD_SEGMENTS = 96;
 const DEFAULT_CLOUD_SCALE = 1.01;
@@ -19,6 +20,7 @@ const CLOUD_SHININESS = 5;
 
 interface Props {
   ref?: Ref<Group>;
+  bodyId: string;
   radius: number;
   clouds: CloudsVisual;
   textureDetail: TextureDetail;
@@ -29,6 +31,7 @@ interface Props {
 
 const Clouds = ({
   ref,
+  bodyId,
   radius,
   clouds,
   textureDetail,
@@ -37,6 +40,7 @@ const Clouds = ({
   displacementScale,
 }: Props) => {
   const cloudTexture = useLodTexture(clouds.map, textureDetail, SRGBColorSpace);
+  const shadowReceiver = useShadowReceiver(bodyId);
   if (!cloudTexture) return null;
 
   return (
@@ -50,6 +54,7 @@ const Clouds = ({
           ]}
         />
         <meshPhongMaterial
+          ref={shadowReceiver}
           map={cloudTexture}
           transparent
           opacity={clouds.opacity}

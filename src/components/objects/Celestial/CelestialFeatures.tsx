@@ -8,6 +8,7 @@ import Atmosphere from './components/Atmosphere';
 import PlanetRings from './components/PlanetRings';
 
 interface Props {
+  bodyId: string;
   features: CelestialFeaturesVisual;
   radius: number;
   cloudRef: RefObject<Group | null>;
@@ -19,6 +20,7 @@ interface Props {
 
 /** Optional layers of a body. Rendered inside its axial-tilt group. */
 const CelestialFeatures = ({
+  bodyId,
   features,
   radius,
   cloudRef,
@@ -29,6 +31,7 @@ const CelestialFeatures = ({
   <>
     {features.rings && (
       <PlanetRings
+        bodyId={bodyId}
         radius={radius}
         textureDetail={textureDetail}
         {...features.rings}
@@ -42,6 +45,7 @@ const CelestialFeatures = ({
     {features.clouds && (
       <Clouds
         ref={cloudRef}
+        bodyId={bodyId}
         radius={radius}
         clouds={features.clouds}
         textureDetail={textureDetail}

@@ -8,6 +8,7 @@ import { useCelestialMotion } from './hooks/useCelestialMotion';
 import { useTap } from './hooks/useTap';
 import CelestialFeatures from './CelestialFeatures';
 import SunMaterial from './SunMaterial';
+import { useShadowReceiver } from '../../effects/shadows/useShadowReceiver';
 
 /** Enough for a smooth outline even when a body fills the screen. */
 const SPHERE_SEGMENTS = 64;
@@ -54,6 +55,7 @@ const CelestialPlanetMesh = ({
     visuals.shininess ?? DEFAULT_SHININESS
   );
   const tap = useTap(onTap);
+  const shadowReceiver = useShadowReceiver(bodyId);
   useCelestialMotion({ cloudRef, rotationPeriodHours });
 
   return (
@@ -81,6 +83,7 @@ const CelestialPlanetMesh = ({
           />
         ) : (
           <meshPhongMaterial
+            ref={shadowReceiver}
             map={textures.map}
             normalMap={textures.normalMap}
             specularMap={textures.specularMap}
@@ -95,6 +98,7 @@ const CelestialPlanetMesh = ({
 
       {visuals.features && (
         <CelestialFeatures
+          bodyId={bodyId}
           features={visuals.features}
           radius={radius}
           cloudRef={cloudRef}

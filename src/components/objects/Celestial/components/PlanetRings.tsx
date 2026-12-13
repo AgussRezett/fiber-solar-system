@@ -2,11 +2,14 @@ import { useEffect, useMemo } from 'react';
 import { DoubleSide, NoColorSpace, RingGeometry, SRGBColorSpace } from 'three';
 import { useLodTexture } from '../../../../loading/useLodTexture';
 import type { TextureDetail } from '../../../../loading/textureLod';
+import { useShadowReceiver } from '../../../effects/shadows/useShadowReceiver';
+import { setRingShadow } from '../../../effects/shadows/shadowUniforms';
 
 const RING_SEGMENTS = 256;
 const ALPHA_TEST = 0.05;
 
 interface Props {
+  bodyId: string;
   radius: number;
   textureDetail: TextureDetail;
   innerRadiusMultiplier: number;
@@ -34,8 +37,9 @@ const createRadialRingGeometry = (innerRadius: number, outerRadius: number) => {
   return geometry;
 };
 
-/** Must be rendered inside the axial-tilt group: it lies on the equator. */
+/** Must be rendered inside the orientation group: it lies on the equator. */
 const PlanetRings = ({
+  bodyId,
   radius,
   textureDetail,
   innerRadiusMultiplier,
@@ -58,9 +62,30 @@ const PlanetRings = ({
 
   useEffect(() => () => geometry.dispose(), [geometry]);
 
+  // The planet is shadowed by them (and they by the planet).
+  const shadowReceiver = useShadowReceiver(bodyId, true);
+  useEffect(() => {
+    setRingShadow(
+      bodyId,
+      alpha,
+      radius * innerRadiusMultiplier,
+      radius * outerRadiusMultiplier,
+      opacity
+    );
+    return () => setRingShadow(bodyId, null, 0, 0, 0);
+  }, [
+    bodyId,
+    alpha,
+    radius,
+    innerRadiusMultiplier,
+    outerRadiusMultiplier,
+    opacity,
+  ]);
+
   return (
     <mesh geometry={geometry} rotation={[Math.PI / 2, 0, 0]}>
       <meshStandardMaterial
+        ref={shadowReceiver}
         map={map}
         alphaMap={alpha}
         transparent

@@ -222,6 +222,25 @@ archivo derivado `hyg.bin`.
   los planetas que pasan delante y su halo exterior es desparejo y cambia
   lento, como los filamentos de la corona.
 
+### Eclipses y sombras
+
+Sin mapas de sombras, que a esta escala (millones de km) no sirven: cada
+fragmento calcula **qué parte del disco del Sol ve** (`effects/shadows`).
+El Sol y los cuerpos que se interponen son discos en su cielo, y la
+fracción tapada es el área de su intersección. Eso da la umbra y la
+penumbra suave de los eclipses reales:
+
+- La sombra de la Luna sobre la Tierra en un eclipse solar (8/4/2024 sobre
+  México y EE. UU.), la de Ío o Ganímedes sobre Júpiter, etc.
+- La Tierra sobre la Luna en un eclipse lunar, **rojiza** por la luz que
+  su atmósfera desvía hacia la sombra.
+- El planeta sobre sus anillos y los anillos sobre el planeta (según la
+  transparencia de cada franja).
+
+`ShadowSystem` busca cada frame, para cada cuerpo, los que pueden
+sombrearlo (los que tienen su cono de penumbra encima) y se los pasa a sus
+materiales relativos a su centro, así los números son chicos y precisos.
+
 ### Efecto de lente
 
 La escena se dibuja en un render target y un quad a pantalla completa le

@@ -4,6 +4,7 @@ import DeepSpace from './components/scenes/deepSpace/DeepSpace';
 import CameraController from './components/camera/CameraController';
 import SunLight from './components/effects/SunLight/SunLight';
 import SunGlow from './components/effects/SunGlow/SunGlow';
+import ShadowSystem from './components/effects/shadows/ShadowSystem';
 import SolarSystem from './components/systems/SolarSystem';
 import SmallBodies from './components/objects/SmallBodies/SmallBodies';
 import LabelLayoutSystem from './components/objects/Celestial/labels/LabelLayoutSystem';
@@ -19,6 +20,7 @@ const App = () => (
     <color attach="background" args={[BACKGROUND_COLOR]} />
     <SimulationClockTicker />
     <SunLight />
+    <ShadowSystem />
     <LensEffects />
     <CameraController />
     {/*

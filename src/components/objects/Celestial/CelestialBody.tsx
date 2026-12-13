@@ -64,6 +64,8 @@ const CelestialBody = ({ data, children }: Props) => {
           bodyRef={bodyRef}
           bodyRadius={radius}
           color={data.color}
+          // Moons and dwarf planets: a trail; the planets keep the ellipse.
+          trail={data.type !== 'planet'}
         />
       )}
 

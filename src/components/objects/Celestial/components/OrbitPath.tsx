@@ -48,6 +48,25 @@ const ANOMALY_OFFSETS = (() => {
 })();
 const POINT_COUNT = ANOMALY_OFFSETS.length;
 
+/**
+ * Trail: how much of the orbit behind the body it covers, and how fast it
+ * fades (1 = linear, more = brighter near the body).
+ */
+const TRAIL_LENGTH = 0.9;
+const TRAIL_FALLOFF = 1.6;
+
+/**
+ * Per-point RGBA for a trail: white (the material gives the colour), with
+ * alpha 1 at the body, fading back along the path it came by. The points
+ * keep their anomaly offset from the body, so this never changes. Ahead of
+ * the body (offset > 0) is the oldest part of the trail, a lap ago.
+ */
+const TRAIL_COLORS = Array.from(ANOMALY_OFFSETS, (offset) => {
+  const behind = (offset <= 0 ? -offset : 2 * Math.PI - offset) / (2 * Math.PI);
+  const left = Math.max(0, 1 - behind / TRAIL_LENGTH);
+  return [1, 1, 1, left ** TRAIL_FALLOFF] as [number, number, number, number];
+});
+
 /** Placeholder points with the right count; the frame loop fills them. */
 const INITIAL_POINTS = Array.from(
   { length: POINT_COUNT },
@@ -65,6 +84,11 @@ interface Props {
   bodyRef: RefObject<Object3D | null>;
   bodyRadius: number;
   color?: string;
+  /**
+   * Trail instead of the whole ellipse: bright at the body and fading back
+   * along its path, as Eyes on the Solar System draws moons.
+   */
+  trail?: boolean;
 }
 
 /**
@@ -83,6 +107,7 @@ const OrbitPath = ({
   bodyRef,
   bodyRadius,
   color = '#ffffff',
+  trail = false,
 }: Props) => {
   const focusRef = useRef<Group>(null);
   const lineRef = useRef<ComponentRef<typeof Line>>(null);
@@ -166,6 +191,7 @@ const OrbitPath = ({
       <Line
         ref={lineRef}
         points={INITIAL_POINTS}
+        vertexColors={trail ? TRAIL_COLORS : undefined}
         color={color}
         lineWidth={LINE_WIDTH}
         transparent

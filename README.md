@@ -137,6 +137,12 @@ esfera del cielo), así que la escena se apoya en:
   puntos fijos, los segmentos de Plutón se alejaban hasta 450.000 km de la
   elipse) y sus vértices son relativos al cuerpo, chicos y precisos en float32
   cerca de la cámara: la línea no tiembla.
+- **Estelas** para las lunas y los planetas enanos, como en Eyes de la NASA:
+  en vez de la elipse entera, la línea es fuerte en el cuerpo y se desvanece
+  hacia atrás por el camino que recorrió, hasta apagarse a un 90 % de la
+  vuelta. Los planetas mantienen la órbita completa. Como cada punto de la
+  línea guarda siempre la misma distancia (en anomalía) al cuerpo, el
+  desvanecido es un alfa fijo por vértice: no cuesta nada por frame.
 
 Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.

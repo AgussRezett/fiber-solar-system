@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TimelinePanel from './TimelinePanel';
+import { useTouchFlight } from '../TouchFlight/useTouchFlight';
 import styles from './TimeHud.module.css';
 import {
   getSimulationMs,
@@ -39,6 +40,8 @@ const TimeHud = () => {
   const togglePause = useSimulationClock((state) => state.togglePause);
   const goLive = useSimulationClock((state) => state.goLive);
 
+  // Flying with the touch controls, the sticks take the bottom.
+  const hidden = useTouchFlight();
   const [timelineOpen, setTimelineOpen] = useState(false);
   const closeTimeline = useCallback(() => setTimelineOpen(false), []);
   const toggleTimeline = () => setTimelineOpen((open) => !open);
@@ -74,7 +77,7 @@ const TimeHud = () => {
   const rateLabel = paused ? 'En pausa' : TIME_RATES[rateIndex].label;
 
   return (
-    <div className={styles.bar}>
+    <div className={`${styles.bar} ${hidden ? styles.hidden : ''}`}>
       <button
         type="button"
         className={`${styles.live} ${isLive ? styles.isLive : ''}`}

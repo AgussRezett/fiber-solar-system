@@ -6,6 +6,7 @@ import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import { getRegisteredBodies } from '../../../store/bodyRegistry';
 import { isTypingTarget } from '../../../utils/isTypingTarget';
+import { flightInput } from '../flightInput';
 import {
   LOOK_DAMPING,
   LOOK_INERTIA_DECAY,
@@ -42,6 +43,11 @@ const THROTTLE_EPSILON = 1e-3;
 /** How quickly a speed change from the wheel takes effect (1/s). */
 const SPEED_FACTOR_DAMPING = 8;
 
+/** Turning speed of the look stick at full tilt (rad/s). */
+const LOOK_STICK_SPEED = 1.6;
+/** A finger drag turns this much more than a mouse drag of the same length. */
+const TOUCH_LOOK_SCALE = 1.4;
+
 /** Largest fraction of the distance to the nearest surface covered per frame. */
 const MAX_STEP_FRACTION = 0.5;
 
@@ -72,7 +78,8 @@ const getDistanceToNearestSurface = (point: Vector3) => {
 };
 
 /**
- * Fly camera: drag to look around (pointer lock), WASD / arrows to move,
+ * Fly camera: drag to look around (pointer lock; a finger drag on touch
+ * screens), WASD / arrows or the on-screen sticks (flightInput) to move,
  * Space-E / Ctrl-Q up and down, Shift to boost, wheel to push forward or
  * back, wheel while dragging to change speed. Escape enters this mode.
  *
@@ -143,7 +150,7 @@ export const useFreeCamera = () => {
     const onBlur = () => keys.clear();
 
     const onMouseDown = (event: MouseEvent) => {
-      if (!isFreeMode() || event.button !== 0) return;
+      if (!isFreeMode() || event.button !== 0 || touchId !== null) return;
 
       drag.current = { x: event.clientX, y: event.clientY, active: false };
       // Grabbing the view stops it turning on its own.
@@ -177,6 +184,7 @@ export const useFreeCamera = () => {
     // Event times, not the time they are handled: on a slow frame several
     // queue up and would all look simultaneous.
     const onMouseUp = (event: MouseEvent) => {
+      if (touchId !== null) return;
       if (drag.current?.active) {
         lookVelocity.current = getReleaseVelocity(event.timeStamp);
       }
@@ -185,11 +193,38 @@ export const useFreeCamera = () => {
       if (isPointerLocked()) document.exitPointerLock();
     };
 
+    /** Turns the view by a drag of (dx, dy) px at event time `time`. */
+    const lookBy = (dx: number, dy: number, time: number, scale = 1) => {
+      const { maxPitch } = getSettings();
+      const sensitivity = getSettings().sensitivity * scale;
+      const pitch = MathUtils.clamp(
+        look.current.pitch - dy * sensitivity,
+        -maxPitch,
+        maxPitch
+      );
+      look.current.yaw -= dx * sensitivity;
+      look.current.pitch = pitch;
+      easingLook.current = true;
+      // The first sample is where the drag started.
+      const history = lookHistory.current;
+      if (history.length === 0) {
+        history.push({
+          time: time - 1000 / 60,
+          yaw: look.current.yaw + dx * sensitivity,
+          pitch: look.current.pitch,
+        });
+      }
+      history.push({ time, ...look.current });
+      while (history.length > 2 && time - history[0].time > FLICK_WINDOW_MS) {
+        history.shift();
+      }
+    };
+
     const onMouseMove = (event: MouseEvent) => {
       const state = drag.current;
-      if (!state || !isFreeMode()) return;
+      if (!state || !isFreeMode() || touchId !== null) return;
 
-      const { sensitivity, maxPitch, dragThreshold } = getSettings();
+      const { dragThreshold } = getSettings();
       const locked = isPointerLocked();
       if (locked && skipNextMove) {
         skipNextMove = false;
@@ -203,32 +238,47 @@ export const useFreeCamera = () => {
         state.active = true;
         domElement.requestPointerLock();
       }
-
-      const pitch = MathUtils.clamp(
-        look.current.pitch - dy * sensitivity,
-        -maxPitch,
-        maxPitch
-      );
-      look.current.yaw -= dx * sensitivity;
-      look.current.pitch = pitch;
-      easingLook.current = true;
-      // The first sample is where the drag started.
-      const time = event.timeStamp;
-      const history = lookHistory.current;
-      if (history.length === 0) {
-        history.push({
-          time: time - 1000 / 60,
-          yaw: look.current.yaw + dx * sensitivity,
-          pitch: look.current.pitch,
-        });
-      }
-      history.push({ time, ...look.current });
-      while (history.length > 2 && time - history[0].time > FLICK_WINDOW_MS) {
-        history.shift();
-      }
-
+      lookBy(dx, dy, event.timeStamp);
       state.x = event.clientX;
       state.y = event.clientY;
+    };
+
+    // A finger dragged over the scene looks around too (no pointer lock).
+    // The browser's compatibility mouse events are ignored meanwhile.
+    let touchId: number | null = null;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' || !isFreeMode() || touchId !== null)
+        return;
+      touchId = event.pointerId;
+      drag.current = { x: event.clientX, y: event.clientY, active: false };
+      lookVelocity.current = { yaw: 0, pitch: 0 };
+      lookHistory.current = [];
+      camera.rotation.reorder('YXZ');
+      if (!easingLook.current) {
+        look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
+      }
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      const state = drag.current;
+      if (event.pointerId !== touchId || !state || !isFreeMode()) return;
+      const dx = event.clientX - state.x;
+      const dy = event.clientY - state.y;
+      if (!state.active) {
+        if (Math.hypot(dx, dy) < getSettings().dragThreshold) return;
+        state.active = true;
+      }
+      lookBy(dx, dy, event.timeStamp, TOUCH_LOOK_SCALE);
+      state.x = event.clientX;
+      state.y = event.clientY;
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (event.pointerId !== touchId) return;
+      if (drag.current?.active) {
+        lookVelocity.current = getReleaseVelocity(event.timeStamp);
+      }
+      lookHistory.current = [];
+      drag.current = null;
+      touchId = null;
     };
 
     const onWheel = (event: WheelEvent) => {
@@ -257,8 +307,16 @@ export const useFreeCamera = () => {
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('wheel', onWheel, { passive: true });
     document.addEventListener('pointerlockchange', onPointerLockChange);
+    domElement.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
     return () => {
+      domElement.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
       window.removeEventListener('blur', onBlur);
@@ -328,6 +386,25 @@ export const useFreeCamera = () => {
     }
 
     const { camera } = state;
+    // The look stick turns at a rate (squared, for fine aiming near the
+    // centre), on top of any drag.
+    const stick = flightInput.look;
+    if (stick.x !== 0 || stick.y !== 0) {
+      if (!easingLook.current) {
+        camera.rotation.reorder('YXZ');
+        look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
+      }
+      const turn = LOOK_STICK_SPEED * delta;
+      const { maxPitch } = getSettings();
+      look.current.yaw -= stick.x * Math.abs(stick.x) * turn;
+      look.current.pitch = MathUtils.clamp(
+        look.current.pitch + stick.y * Math.abs(stick.y) * turn,
+        -maxPitch,
+        maxPitch
+      );
+      lookVelocity.current = { yaw: 0, pitch: 0 };
+      easingLook.current = true;
+    }
     updateLook(camera.rotation, delta);
 
     const keys = pressedKeys.current;
@@ -335,19 +412,20 @@ export const useFreeCamera = () => {
       codes.some((code) => keys.has(code)) ? 1 : 0;
     const { fastMultiplier } = getSettings();
 
-    // Where the keys want to go, in multiples of the cruising speed.
+    // Where the keys and the stick want to go, in multiples of the cruising
+    // speed. The stick is analog: half tilt, half speed.
     input.set(
-      held(KEYS.right) - held(KEYS.left),
-      held(KEYS.up) - held(KEYS.down),
-      held(KEYS.back) - held(KEYS.forward)
+      held(KEYS.right) - held(KEYS.left) + flightInput.move.x,
+      held(KEYS.up) - held(KEYS.down) + flightInput.vertical,
+      held(KEYS.back) - held(KEYS.forward) - flightInput.move.y
     );
     const steering = input.lengthSq() > 0;
     targetVelocity.set(0, 0, 0);
     if (steering) {
-      const boost = held(KEYS.boost) ? fastMultiplier : 1;
+      const boost = held(KEYS.boost) || flightInput.boost ? fastMultiplier : 1;
       targetVelocity
         .copy(input)
-        .normalize()
+        .clampLength(0, 1)
         .applyQuaternion(camera.quaternion)
         .multiplyScalar(boost);
     }

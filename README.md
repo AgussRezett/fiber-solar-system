@@ -40,6 +40,12 @@ Hecho con React, Three.js y React Three Fiber.
   mantener una tecla, la velocidad sigue la mirada con suavidad al girar y
   planea hasta frenar al soltar; la vista también sigue al mouse con un
   leve retraso y sigue girando un poco al soltar el arrastre.
+- **En el celular**: arrastrar rota y pellizcar hace zoom. El botón
+  **Volar** del panel de cámara (también en la compu) pasa a la cámara
+  libre, que en pantallas táctiles muestra controles de juego: el stick
+  izquierdo mueve (como `W A S D`), el derecho gira la vista (arrastrar el
+  dedo sobre la escena también), `▲` / `▼` suben y bajan, **Turbo**
+  acelera, y **Órbita** vuelve a orbitar el cuerpo más cercano.
 - **Buscador** (arriba a la derecha, `/` para abrirlo): escribí parte del
   nombre (con o sin acentos), elegí con las flechas y `Enter` o con un clic
   y la cámara viaja hasta el cuerpo. El nombre de un planeta también lista

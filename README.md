@@ -117,11 +117,9 @@ System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
 
 Todo está orientado con las coordenadas galácticas reales: la foto del cielo
 (un mapa equirectangular en coordenadas galácticas) coincide con el catálogo
-de estrellas y su banda con el plano del modelo. El Sol tiene un resplandor
-(`effects/SunGlow`) que nace en el borde de su disco y que tapan los planetas
-que pasan delante; cuando el disco mide menos de unos píxeles (desde los
-planetas exteriores) se dibuja como un punto brillante, para que nunca
-desaparezca.
+de estrellas y su banda con el plano del modelo. Cuando el disco del Sol mide
+menos de unos píxeles (desde los planetas exteriores) se dibuja como un punto
+brillante, para que nunca desaparezca.
 
 Rendimiento:
 
@@ -146,6 +144,22 @@ Rendimiento:
 `assets-src/catalogs`, que no se versiona). HYG se distribuye bajo
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), igual que el
 archivo derivado `hyg.bin`.
+
+### El Sol
+
+- **Superficie animada** (`Celestial/SunMaterial.tsx`): la textura aporta las
+  regiones grandes (más calientes o más frías) y encima un shader dibuja la
+  **granulación**, las celdas de plasma que suben calientes y bajan más
+  frías por los bordes. Es ruido celular (Worley): las celdas se deforman con
+  un ruido suave y sus centros se mueven, así "hierven". Va con el tiempo
+  real, no con el de la simulación (a "1 día/s" sería solo ruido), y se
+  promedia cuando las celdas quedarían más chicas que un píxel, así no
+  titila de lejos (y ni se calcula).
+- **Oscurecimiento del borde**: hacia el borde vemos capas más altas y más
+  frías, así que es más oscuro y rojizo (ley lineal, coeficiente 0,6).
+- **Resplandor** (`effects/SunGlow`): nace en el borde del disco, lo tapan
+  los planetas que pasan delante y su halo exterior es desparejo y cambia
+  lento, como los filamentos de la corona.
 
 ### Efecto de lente
 

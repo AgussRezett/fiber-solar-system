@@ -32,7 +32,8 @@ export type CelestialFeaturesVisual = {
 };
 
 export type CelestialVisual = {
-  material: 'basic' | 'phong';
+  /** 'sun': animated surface (SunMaterial.tsx), with `map` as its base. */
+  material: 'basic' | 'phong' | 'sun';
   emissive?: string;
   map?: string;
   normalMap?: string;
@@ -50,9 +51,8 @@ export type CelestialVisual = {
  */
 export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   SOL_001: {
-    material: 'basic',
+    material: 'sun',
     map: 'sun/map.jpg',
-    toneMapped: false,
   },
   PL_MERCURY: {
     material: 'phong',

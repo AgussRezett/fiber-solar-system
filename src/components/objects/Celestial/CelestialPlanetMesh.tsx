@@ -7,8 +7,10 @@ import { useCelestialHover } from './hooks/useCelestialHover';
 import { useCelestialMotion } from './hooks/useCelestialMotion';
 import { useTap } from './hooks/useTap';
 import CelestialFeatures from './CelestialFeatures';
+import SunMaterial from './SunMaterial';
 
-const SPHERE_SEGMENTS = 32;
+/** Enough for a smooth outline even when a body fills the screen. */
+const SPHERE_SEGMENTS = 64;
 const DEFAULT_SHININESS = 30;
 
 interface Props {
@@ -69,7 +71,9 @@ const CelestialPlanetMesh = ({
         }}
       >
         <sphereGeometry args={[radius, SPHERE_SEGMENTS, SPHERE_SEGMENTS]} />
-        {visuals.material === 'basic' ? (
+        {visuals.material === 'sun' ? (
+          <SunMaterial map={textures.map} />
+        ) : visuals.material === 'basic' ? (
           <meshBasicMaterial
             map={textures.map}
             toneMapped={visuals.toneMapped ?? true}

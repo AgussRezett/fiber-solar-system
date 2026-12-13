@@ -1,5 +1,4 @@
 .panel {
-  position: fixed;
   z-index: var(--z-hud);
   /* A panel can set these through `className` to be wider. */
   width: var(--hud-panel-width, 220px);
@@ -20,6 +19,15 @@
 .visible {
   opacity: 1;
   pointer-events: auto;
+}
+
+.topLeft,
+.bottomLeft {
+  position: fixed;
+}
+
+.inline {
+  position: relative;
 }
 
 .topLeft {
@@ -124,4 +132,9 @@
     bottom: 76px;
     left: 12px;
   }
+}
+
+/* Inside a HUD layout, which sets its width. */
+.panel.inline {
+  width: 100%;
 }

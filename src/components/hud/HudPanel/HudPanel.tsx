@@ -5,7 +5,8 @@ interface Props {
   /** Always visible, also while collapsed. */
   header: ReactNode;
   children: ReactNode;
-  position: 'topLeft' | 'bottomLeft';
+  /** Fixed in a corner, or `inline` inside a layout of the HUD. */
+  position: 'topLeft' | 'bottomLeft' | 'inline';
   defaultCollapsed?: boolean;
   /** Fades the whole panel out (e.g. when there is nothing to show). */
   visible?: boolean;

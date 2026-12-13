@@ -1,4 +1,7 @@
 .search {
+  position: relative;
+  /* Above the layers panel below it. */
+  z-index: calc(var(--z-hud) + 1);
   width: 100%;
   font-family: 'Inter', system-ui, sans-serif;
   color: rgba(220, 230, 245, 0.95);
@@ -72,9 +75,14 @@
   font-size: 11px;
 }
 
+/* Over whatever is below the box (the layers panel). */
 .results,
 .empty {
-  margin: 6px 0 0;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  left: 0;
+  margin: 0;
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 10px;
   background: rgba(6, 10, 18, 0.7);

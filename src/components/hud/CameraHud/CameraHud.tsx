@@ -3,6 +3,7 @@ import CameraModeHud from '../CameraModeHud/CameraModeHud';
 import TargetHud from '../TargetHud/TargetHud';
 import TimeHud from '../TimeHud/TimeHud';
 import BodySearch from '../BodySearch/BodySearch';
+import LayersHud from '../LayersHud/LayersHud';
 
 const CameraHud = () => {
   return (
@@ -12,6 +13,7 @@ const CameraHud = () => {
       <TimeHud />
       <div className={styles.side}>
         <BodySearch />
+        <LayersHud />
       </div>
     </>
   );

@@ -4,6 +4,7 @@ import type { CelestialBodyData } from '../../../types/celestialBody.type';
 import { getCelestialVisuals } from '../../../visuals/celestialVisuals';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { registerBody } from '../../../store/bodyRegistry';
+import { useLayer } from '../../../store/useLayersStore';
 import { KM_TO_UNITS } from '../../../consts/scales';
 import { getVisualRadius } from './utils/visualScale';
 import { useOrbitalMotion } from './hooks/useOrbitalMotion';
@@ -22,6 +23,8 @@ const CelestialBody = ({ data, children }: Props) => {
   const bodyRef = useRef<Group>(null);
   const orientationRef = useRef<Group>(null);
   const focusBody = useCameraStore((state) => state.focusBody);
+  const showOrbit = useLayer('orbits');
+  const showLabel = useLayer('labels');
 
   const visuals = getCelestialVisuals(data);
   const radius = getVisualRadius(data);
@@ -51,7 +54,7 @@ const CelestialBody = ({ data, children }: Props) => {
 
   return (
     <>
-      {data.orbit && (
+      {showOrbit && data.orbit && (
         <OrbitPath
           bodyId={data.id}
           body={data}
@@ -72,16 +75,18 @@ const CelestialBody = ({ data, children }: Props) => {
           onTap={handleTap}
         />
 
-        <PlanetLabel
-          bodyId={data.id}
-          name={data.name}
-          color={data.color}
-          bodyRadius={radius}
-          priority={data.radiusKm}
-          variant={data.type === 'satellite' ? 'minor' : 'major'}
-          orbit={labelOrbit}
-          onTap={handleMarkerTap}
-        />
+        {showLabel && (
+          <PlanetLabel
+            bodyId={data.id}
+            name={data.name}
+            color={data.color}
+            bodyRadius={radius}
+            priority={data.radiusKm}
+            variant={data.type === 'satellite' ? 'minor' : 'major'}
+            orbit={labelOrbit}
+            onTap={handleMarkerTap}
+          />
+        )}
 
         {children}
       </group>

@@ -44,6 +44,9 @@ Hecho con React, Three.js y React Three Fiber.
   nombre (con o sin acentos), elegí con las flechas y `Enter` o con un clic
   y la cámara viaja hasta el cuerpo. El nombre de un planeta también lista
   sus lunas.
+- **Capas** (debajo del buscador): mostrar u ocultar órbitas, nombres y
+  marcadores, atmósferas, nubes, los cinturones de asteroides y de Kuiper,
+  las estrellas y la Vía Láctea. La elección se recuerda entre visitas.
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
   por segundo) y "En vivo" para volver a la fecha actual. Tocando la fecha
   se abre la **línea de tiempo**: un deslizador de 1800 a 2200, una fecha

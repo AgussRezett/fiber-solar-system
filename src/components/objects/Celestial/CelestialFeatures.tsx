@@ -6,6 +6,7 @@ import type { TextureDetail } from '../../../loading/textureLod';
 import Clouds from './components/Clouds';
 import Atmosphere from './components/Atmosphere';
 import PlanetRings from './components/PlanetRings';
+import { useLayer } from '../../../store/useLayersStore';
 
 interface Props {
   bodyId: string;
@@ -18,7 +19,7 @@ interface Props {
   displacementScale: number;
 }
 
-/** Optional layers of a body. Rendered inside its axial-tilt group. */
+/** Optional layers of a body. Rendered inside its orientation group. */
 const CelestialFeatures = ({
   bodyId,
   features,
@@ -27,34 +28,39 @@ const CelestialFeatures = ({
   textures,
   textureDetail,
   displacementScale,
-}: Props) => (
-  <>
-    {features.rings && (
-      <PlanetRings
-        bodyId={bodyId}
-        radius={radius}
-        textureDetail={textureDetail}
-        {...features.rings}
-      />
-    )}
+}: Props) => {
+  const showAtmosphere = useLayer('atmospheres');
+  const showClouds = useLayer('clouds');
 
-    {features.atmosphere && (
-      <Atmosphere bodyId={bodyId} radius={radius} {...features.atmosphere} />
-    )}
+  return (
+    <>
+      {features.rings && (
+        <PlanetRings
+          bodyId={bodyId}
+          radius={radius}
+          textureDetail={textureDetail}
+          {...features.rings}
+        />
+      )}
 
-    {features.clouds && (
-      <Clouds
-        ref={cloudRef}
-        bodyId={bodyId}
-        radius={radius}
-        clouds={features.clouds}
-        textureDetail={textureDetail}
-        normalMap={textures.normalMap}
-        displacementMap={textures.displacementMap}
-        displacementScale={displacementScale}
-      />
-    )}
-  </>
-);
+      {showAtmosphere && features.atmosphere && (
+        <Atmosphere bodyId={bodyId} radius={radius} {...features.atmosphere} />
+      )}
+
+      {showClouds && features.clouds && (
+        <Clouds
+          ref={cloudRef}
+          bodyId={bodyId}
+          radius={radius}
+          clouds={features.clouds}
+          textureDetail={textureDetail}
+          normalMap={textures.normalMap}
+          displacementMap={textures.displacementMap}
+          displacementScale={displacementScale}
+        />
+      )}
+    </>
+  );
+};
 
 export default CelestialFeatures;

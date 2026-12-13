@@ -11,32 +11,36 @@ import LabelLayoutSystem from './components/objects/Celestial/labels/LabelLayout
 import SceneWarmup from './loading/SceneWarmup';
 import SimulationClockTicker from './simulation/SimulationClockTicker';
 import LensEffects from './components/effects/lens/LensEffects';
+import { useLayer } from './store/useLayersStore';
 
 const BACKGROUND_COLOR = '#01010a';
 
 /** 3D scene. Rendered inside the main <Canvas>. */
-const App = () => (
-  <>
-    <color attach="background" args={[BACKGROUND_COLOR]} />
-    <SimulationClockTicker />
-    <SunLight />
-    <ShadowSystem />
-    <LensEffects />
-    <CameraController />
-    {/*
+const App = () => {
+  const showMilkyWay = useLayer('milkyWay');
+  return (
+    <>
+      <color attach="background" args={[BACKGROUND_COLOR]} />
+      <SimulationClockTicker />
+      <SunLight />
+      <ShadowSystem />
+      <LensEffects />
+      <CameraController />
+      {/*
       One boundary for the whole scene: it appears at once, with every texture
       in place, and SceneWarmup runs only after all of it has mounted.
     */}
-    <Suspense fallback={null}>
-      <SolarSystem />
-      <SmallBodies />
-      <SunGlow />
-      <SkyBackground />
-      <DeepSpace />
-      <LabelLayoutSystem />
-      <SceneWarmup />
-    </Suspense>
-  </>
-);
+      <Suspense fallback={null}>
+        <SolarSystem />
+        <SmallBodies />
+        <SunGlow />
+        {showMilkyWay && <SkyBackground />}
+        <DeepSpace />
+        <LabelLayoutSystem />
+        <SceneWarmup />
+      </Suspense>
+    </>
+  );
+};
 
 export default App;

@@ -4,7 +4,7 @@ import styles from './GalaxyCompass.module.css';
 import { getActiveCamera } from '../../camera/activeCamera';
 import { getRegisteredBody } from '../../../store/bodyRegistry';
 import { SUN_ID } from '../../../data/celestialBodies';
-import { readGalaxyCompass } from './galaxyCompass';
+import { readGalaxyCompass } from './galaxyDirection';
 
 /** Distance kept from the edges of the screen (px)... */
 const EDGE_MARGIN_PX = 44;

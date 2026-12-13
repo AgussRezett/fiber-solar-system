@@ -7,13 +7,20 @@ import {
   type Points,
   type ShaderMaterial,
 } from 'three';
-import { PARSEC_UNITS } from '../../../consts/scales';
+import { AU_UNITS, PARSEC_UNITS } from '../../../consts/scales';
 import { loadStarCatalog } from './starCatalog';
 import { precompile } from '../../../loading/precompile';
 import { getDeepSpaceLevels } from './deepSpaceLevels';
 
-/** Stars this faint (apparent magnitude) or brighter are fully visible. */
-const LIMIT_MAGNITUDE = 6.5;
+/**
+ * Stars this faint (apparent magnitude) or brighter are fully visible, and
+ * fainter ones fade as flux^falloff. Close to the Sun the sky is sparser,
+ * so the bodies stand out; zooming out adds stars, up to the full catalogue
+ * once the Solar System is a point (log-distance ramp between the two).
+ */
+const NEAR_SKY = { limitMagnitude: 5.3, faintFalloff: 1.5 };
+const DEEP_SKY = { limitMagnitude: 6.5, faintFalloff: 1 };
+const SKY_RAMP = [0.7 * AU_UNITS, 1_500 * AU_UNITS] as const;
 /** Point size of a star at the limit magnitude, in CSS px. */
 const BASE_SIZE_PX = 1.6;
 const MAX_SIZE_PX = 9;
@@ -29,6 +36,7 @@ const vertexShader = /* glsl */ `
   uniform float uPixelRatio;
   uniform float uParsec;
   uniform float uLimitMagnitude;
+  uniform float uFaintFalloff;
   uniform float uBaseSize;
   uniform float uMaxSize;
   // 16-bit integers in the file: magnitude × 100, B−V colour index × 1000.
@@ -64,7 +72,7 @@ const vertexShader = /* glsl */ `
     // Flux relative to a star at the limit magnitude: 10^(−0.4 Δm).
     float flux = exp2(-1.328771 * (magnitude - uLimitMagnitude));
 
-    float alpha = min(flux, 1.0) * uOpacity;
+    float alpha = pow(min(flux, 1.0), uFaintFalloff) * uOpacity;
     if (alpha < 0.004) {
       // Too faint to see: off screen, no fragments.
       gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -137,7 +145,8 @@ const StarField = () => {
       uOpacity: { value: 0 },
       uPixelRatio: { value: 1 },
       uParsec: { value: PARSEC_UNITS },
-      uLimitMagnitude: { value: LIMIT_MAGNITUDE },
+      uLimitMagnitude: { value: NEAR_SKY.limitMagnitude },
+      uFaintFalloff: { value: NEAR_SKY.faintFalloff },
       uBaseSize: { value: BASE_SIZE_PX },
       uMaxSize: { value: MAX_SIZE_PX },
     }),
@@ -149,9 +158,25 @@ const StarField = () => {
     const material = materialRef.current;
     if (!points || !material) return;
     appear.current = Math.min(1, appear.current + delta / APPEAR_SECONDS);
+    const distance = camera.position.length();
     const opacity =
-      getDeepSpaceLevels(camera.position.length()).stars *
+      getDeepSpaceLevels(distance).stars *
       MathUtils.smoothstep(appear.current, 0, 1);
+    const deep = MathUtils.smoothstep(
+      Math.log(Math.max(distance, 1)),
+      Math.log(SKY_RAMP[0]),
+      Math.log(SKY_RAMP[1])
+    );
+    material.uniforms.uLimitMagnitude.value = MathUtils.lerp(
+      NEAR_SKY.limitMagnitude,
+      DEEP_SKY.limitMagnitude,
+      deep
+    );
+    material.uniforms.uFaintFalloff.value = MathUtils.lerp(
+      NEAR_SKY.faintFalloff,
+      DEEP_SKY.faintFalloff,
+      deep
+    );
     points.visible = opacity > 0;
     material.uniforms.uOpacity.value = opacity;
     material.uniforms.uPixelRatio.value = gl.getPixelRatio();

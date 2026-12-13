@@ -296,7 +296,7 @@ export const CELESTIAL_VISUALS: Record<string, CelestialVisual> = {
   MO_TRITON: { material: 'phong', map: 'triton/map.jpg', shininess: 5 },
   DW_CERES: { material: 'phong', map: 'ceres/map.jpg', shininess: 5 },
   DW_PLUTO: { material: 'phong', map: 'pluto/map.jpg', shininess: 5 },
-  MO_CHARON: { material: 'phong', map: 'charon/map.jpg', shininess: 5 },
+  MO_CHARON: { material: 'phong', map: 'charon/map.tif', shininess: 5 },
 };
 
 const DEFAULT_VISUALS_BY_TYPE: Record<CelestialBodyType, CelestialVisual> = {

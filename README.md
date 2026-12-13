@@ -447,7 +447,8 @@ Todos siguen la misma convención: longitud este, con el meridiano 0° en el
 centro del mapa y −180° en el borde izquierdo. Los mapas en 0°–360° (0° en el
 borde) hay que correrlos media vuelta antes de usarlos; así llegaron Plutón,
 Jápeto y Europa. Donde ninguna sonda fotografió la superficie (el norte de
-las lunas de Urano, que Voyager 2 vio solo de un lado) el mapa queda oscuro.
+las lunas de Urano, que Voyager 2 vio solo de un lado, y el sur de Caronte,
+de noche cuando pasó New Horizons) el mapa queda oscuro.
 El de Ceres es por ahora una versión artística, anterior a la sonda Dawn. Por
 ahora todos son esferas, también Fobos y Deimos.
 

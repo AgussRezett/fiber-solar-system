@@ -9,8 +9,9 @@
     "low": "/assets/textures/low/ceres/map.jpg",
     "high": "/assets/textures/high/ceres/map.jpg"
   },
-  "charon/map.jpg": {
-    "low": "/assets/textures/low/charon/map.jpg"
+  "charon/map.tif": {
+    "low": "/assets/textures/low/charon/map.jpg",
+    "high": "/assets/textures/high/charon/map.jpg"
   },
   "deimos/map.jpg": {
     "low": "/assets/textures/low/deimos/map.jpg",

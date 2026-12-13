@@ -489,10 +489,10 @@ los anteriores, y los materiales con los mismos cambios comparten programa.
 
 ## Marca
 
-El logo dibuja las dos primeras leyes de Kepler: una órbita elíptica con el Sol
-en uno de sus focos, y el área que barre el planeta. Los archivos están en
-`assets-src/brand/`. Los SVG son la fuente y `png/` tiene los mismos exportados
-en alta resolución:
+El logo es una órbita hecha con un trazo de pluma: se engrosa abajo a la
+izquierda, se afina hacia arriba y deja un hueco por donde pasa un planeta.
+Los archivos están en `assets-src/brand/`. Los SVG son la fuente y `png/` tiene
+los mismos exportados en alta resolución:
 
 - `kepelar-mark-*`: solo el símbolo.
 - `kepelar-logo-*`: símbolo y nombre en horizontal.
@@ -500,14 +500,13 @@ en alta resolución:
 - `kepelar-icon.svg`: el ícono de la app, a sangre: cada plataforma redondea
   las esquinas. De él salen `public/icon-512.png`, `icon-192.png` y
   `apple-touch-icon.png`.
-- `kepelar-favicon.svg` (copiado a `public/favicon.svg`): con trazos más
-  gruesos y sin el área barrida, para que se lea a 16 px.
+- `kepelar-favicon.svg` (copiado a `public/favicon.svg`): con el trazo y el
+  planeta más gruesos, para que se lea a 16 px.
 
 Cada versión existe para fondo oscuro (`on-dark`), fondo claro (`on-light`) y
 en una sola tinta (`white`, `ink`). Colores: tinta `#1b2340` sobre papel
-`#f3ede1`, crema `#f1ead9` sobre el fondo de la app `#01010a`; el Sol
-`#ffc27a` (`#d9822b` sobre claro), el planeta `#8cb4ff` (`#3f6fd6` sobre
-claro).
+`#f3ede1`, crema `#f1ead9` sobre el fondo de la app `#01010a`, y el planeta
+`#ffc27a` (`#d9822b` sobre claro).
 
 El nombre está escrito en [Fraunces](https://fonts.google.com/specimen/Fraunces)
 (licencia SIL OFL), peso 600 con los ejes SOFT 100 y WONK 1, en minúsculas.

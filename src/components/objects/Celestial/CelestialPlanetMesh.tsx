@@ -12,6 +12,7 @@ const SPHERE_SEGMENTS = 32;
 const DEFAULT_SHININESS = 30;
 
 interface Props {
+  bodyId: string;
   visuals: CelestialVisual;
   radius: number;
   axialTilt: number;
@@ -29,6 +30,7 @@ const setCursor = (cursor: 'pointer' | 'default') => {
  * group and spins around its local Y axis, so the pole stays fixed.
  */
 const CelestialPlanetMesh = ({
+  bodyId,
   visuals,
   radius,
   axialTilt,
@@ -44,6 +46,7 @@ const CelestialPlanetMesh = ({
   // recompiles the shader.
   const textures = usePlanetTextures(visuals, textureDetail);
   const hover = useCelestialHover(
+    bodyId,
     meshRef,
     visuals.shininess ?? DEFAULT_SHININESS
   );

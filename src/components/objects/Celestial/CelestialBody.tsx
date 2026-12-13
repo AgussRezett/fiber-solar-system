@@ -53,6 +53,7 @@ const CelestialBody = ({ data, children }: Props) => {
     <>
       {data.orbit && (
         <OrbitPath
+          bodyId={data.id}
           orbit={data.orbit}
           bodyRef={bodyRef}
           bodyRadius={radius}
@@ -62,6 +63,7 @@ const CelestialBody = ({ data, children }: Props) => {
 
       <group ref={bodyRef}>
         <CelestialPlanetMesh
+          bodyId={data.id}
           visuals={visuals}
           radius={radius}
           axialTilt={axialTilt}

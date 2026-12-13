@@ -4,6 +4,7 @@ import { useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { registerLabel } from '../../labels/labelRegistry';
 import { useTap } from '../../hooks/useTap';
+import { useHoverStore } from '../../../../../store/useHoverStore';
 import { getLabelScreenPosition } from '../../../../effects/lens/lensProjection';
 import styles from './PlanetLabel.module.css';
 
@@ -53,6 +54,10 @@ const PlanetLabel = ({
   const labelRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
   const tap = useTap(onTap);
+  // Over the marker or over the body itself: both light up together.
+  const hovered = useHoverStore((state) => state.hoveredId === bodyId);
+  const hover = useHoverStore((state) => state.hover);
+  const unhover = useHoverStore((state) => state.unhover);
   // drei's <Html> mounts into R3F's event container, which is only connected
   // after the first render. Mounting earlier makes it recreate its root
   // mid-commit ("synchronously unmount a root" error), so wait for it.
@@ -100,9 +105,14 @@ const PlanetLabel = ({
       >
         <div
           ref={labelRef}
-          className={`${styles.labelContainer} ${styles[variant]}`}
+          className={`${styles.labelContainer} ${styles[variant]} ${
+            hovered ? styles.hovered : ''
+          }`}
           style={{ opacity: 0, pointerEvents: 'none' }}
-          title={`Navegar a ${name}`}
+          role="button"
+          aria-label={`Navegar a ${name}`}
+          onPointerEnter={() => hover(bodyId)}
+          onPointerLeave={() => unhover(bodyId)}
           {...tap}
         >
           <div

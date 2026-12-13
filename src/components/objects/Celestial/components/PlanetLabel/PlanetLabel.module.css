@@ -33,9 +33,10 @@
     0 0 16px currentColor;
   transform: translate(-50%, -50%);
   cursor: pointer;
+  /* 0.25s: HOVER_TRANSITION_SECONDS in store/useHoverStore.ts. */
   transition:
-    border-width 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .minor .orientationCircle {
@@ -55,6 +56,7 @@
   box-shadow: 0 0 6px currentColor;
   opacity: 0.8;
   transform: translate(-50%, -50%);
+  transition: opacity 0.25s ease;
 }
 
 .minor .orientationCircle::before {
@@ -62,17 +64,24 @@
   height: 2px;
 }
 
-.orientationCircle:hover {
-  border-width: 3px;
+/*
+ * Hovered (the marker or the body itself): the marker grows a little and
+ * glows more, and the name lights up. Scaling keeps the border in proportion
+ * and is cheap to animate, unlike width or border-width.
+ */
+.hovered .orientationCircle {
+  transform: translate(-50%, -50%) scale(1.3);
   box-shadow:
     0 0 12px currentColor,
     0 0 24px currentColor;
 }
 
-.orientationCircle:hover::before {
+.minor.hovered .orientationCircle {
+  box-shadow: 0 0 10px currentColor;
+}
+
+.hovered .orientationCircle::before {
   opacity: 1;
-  width: 6px;
-  height: 6px;
 }
 
 .labelText {
@@ -95,11 +104,11 @@
     0 0 10px rgba(0, 0, 0, 0.6);
   cursor: pointer;
   transition:
-    opacity 0.2s ease,
-    text-shadow 0.2s ease;
+    opacity 0.25s ease,
+    text-shadow 0.25s ease;
 }
 
-.labelText:hover {
+.hovered .labelText {
   opacity: 1;
   text-shadow:
     0 1px 5px rgba(0, 0, 0, 1),

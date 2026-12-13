@@ -48,7 +48,6 @@ export const MOVE_GLIDE = 1.8;
  * multiples of the cruising speed per 100 px of wheel delta.
  */
 export const WHEEL_PUSH = 0.8;
-export const MAX_PITCH = Math.PI / 2 - 0.01;
 export const DRAG_THRESHOLD = 5;
 /** Wheel delta → exponent of the speed factor change (multiplicative). */
 export const WHEEL_SPEED_SENSITIVITY = 0.001;

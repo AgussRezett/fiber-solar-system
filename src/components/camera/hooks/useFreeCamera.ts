@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MathUtils, Vector3, type Euler } from 'three';
+import { MathUtils, Quaternion, Vector3, type Camera } from 'three';
 import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
@@ -62,35 +62,40 @@ const KEYS = {
   boost: ['ShiftLeft', 'ShiftRight'],
 } as const;
 
+const X_AXIS = new Vector3(1, 0, 0);
+const Y_AXIS = new Vector3(0, 1, 0);
+const yawTurn = new Quaternion();
+const pitchTurn = new Quaternion();
+
 const input = new Vector3();
 const targetVelocity = new Vector3();
 const forward = new Vector3();
 const bodyPosition = new Vector3();
 
-/** The same angle, in −π..π. */
-const wrapAngle = (angle: number) =>
-  angle - Math.PI * 2 * Math.round(angle / (Math.PI * 2));
+interface Turn {
+  yaw: number;
+  pitch: number;
+}
+
+/** Asks for a turn of the view (rad): owed until paid out, and counted. */
+const addTurn = (pending: Turn, total: Turn, yaw: number, pitch: number) => {
+  pending.yaw += yaw;
+  pending.pitch += pitch;
+  total.yaw += yaw;
+  total.pitch += pitch;
+};
 
 /**
- * Before the view is turned by hand: the yaw and pitch it continues from.
+ * Turns the camera around its own axes: yaw around its up, then pitch
+ * around its right. Never around the world's up: the camera may be upside
+ * down or rolled (after going over a pole in orbit), and the drag must still
+ * follow the screen. There is no pitch limit either, so nothing ever stops
+ * the view or flips it.
  */
-const syncLookTarget = (
-  rotation: Euler,
-  target: { yaw: number; pitch: number },
-  easing: boolean
-) => {
-  // Read yaw/pitch in the same order they are written, or the view jumps.
-  rotation.reorder('YXZ');
-  if (!easing) {
-    target.yaw = rotation.y;
-    target.pitch = rotation.x;
-    return;
-  }
-  // Still easing from the last turn: keep aiming where it was heading. But
-  // reorder() rebuilds the angles in −π..π, while the target adds up turn
-  // after turn: put it on the same turn, or the view would sweep a whole
-  // turn to reach it.
-  target.yaw = rotation.y + wrapAngle(target.yaw - rotation.y);
+const turnCamera = (camera: Camera, yaw: number, pitch: number) => {
+  yawTurn.setFromAxisAngle(Y_AXIS, yaw);
+  pitchTurn.setFromAxisAngle(X_AXIS, pitch);
+  camera.quaternion.multiply(yawTurn).multiply(pitchTurn);
 };
 
 /** Distance from `point` to the closest body surface, in scene units. */
@@ -111,7 +116,8 @@ const getDistanceToNearestSurface = (point: Vector3) => {
  * It flies like a ship, with inertia: the velocity builds up while a key
  * is held, follows the view smoothly as it turns, and glides to a stop
  * when released. The view also eases after the mouse and keeps turning a
- * little after a drag.
+ * little after a drag. It turns around the camera's own axes, with no
+ * pitch limit, so the drag follows the screen however the camera is rolled.
  *
  * At real scale a fixed speed is either useless near a moon or endless between
  * planets, so the speed is a fraction of the distance to the nearest surface:
@@ -121,20 +127,23 @@ const getDistanceToNearestSurface = (point: Vector3) => {
  * hold stale values and never need to be re-bound.
  */
 export const useFreeCamera = () => {
-  const camera = useThree((state) => state.camera);
   const domElement = useThree((state) => state.gl.domElement);
 
   const pressedKeys = useRef(new Set<string>());
   const drag = useRef<DragState | null>(null);
-  /** Where the mouse wants the view; the camera eases towards it. */
-  const look = useRef({ yaw: 0, pitch: 0 });
-  /** Recent targets of the view, to measure how fast it turned on release. */
+  /**
+   * Turn the view still owes the mouse (rad, around the camera's own axes:
+   * yaw around its up, pitch around its right); it is paid out smoothly.
+   */
+  const pendingLook = useRef({ yaw: 0, pitch: 0 });
+  /** All the turn asked for so far, to measure how fast it turned. */
+  const lookTotal = useRef({ yaw: 0, pitch: 0 });
+  /** Recent totals, to measure how fast the view turned on release. */
   const lookHistory = useRef<{ time: number; yaw: number; pitch: number }[]>(
     []
   );
   /** Turning speed (rad/s): carried on after releasing a drag. */
   const lookVelocity = useRef({ yaw: 0, pitch: 0 });
-  const easingLook = useRef(false);
   /**
    * Velocity in world space, in multiples of the cruising speed (which
    * depends on the distance to the nearest surface).
@@ -174,7 +183,6 @@ export const useFreeCamera = () => {
       // Grabbing the view stops it turning on its own.
       lookVelocity.current = { yaw: 0, pitch: 0 };
       lookHistory.current = [];
-      syncLookTarget(camera.rotation, look.current, easingLook.current);
     };
 
     /** Released while still moving the mouse: the view coasts on. */
@@ -207,26 +215,15 @@ export const useFreeCamera = () => {
 
     /** Turns the view by a drag of (dx, dy) px at event time `time`. */
     const lookBy = (dx: number, dy: number, time: number, scale = 1) => {
-      const { maxPitch } = getSettings();
       const sensitivity = getSettings().sensitivity * scale;
-      const pitch = MathUtils.clamp(
-        look.current.pitch - dy * sensitivity,
-        -maxPitch,
-        maxPitch
-      );
-      look.current.yaw -= dx * sensitivity;
-      look.current.pitch = pitch;
-      easingLook.current = true;
+      const total = lookTotal.current;
       // The first sample is where the drag started.
       const history = lookHistory.current;
       if (history.length === 0) {
-        history.push({
-          time: time - 1000 / 60,
-          yaw: look.current.yaw + dx * sensitivity,
-          pitch: look.current.pitch,
-        });
+        history.push({ time: time - 1000 / 60, ...total });
       }
-      history.push({ time, ...look.current });
+      addTurn(pendingLook.current, total, -dx * sensitivity, -dy * sensitivity);
+      history.push({ time, ...total });
       while (history.length > 2 && time - history[0].time > FLICK_WINDOW_MS) {
         history.shift();
       }
@@ -261,7 +258,6 @@ export const useFreeCamera = () => {
       drag.current = { x: event.clientX, y: event.clientY, active: false };
       lookVelocity.current = { yaw: 0, pitch: 0 };
       lookHistory.current = [];
-      syncLookTarget(camera.rotation, look.current, easingLook.current);
     };
     const onPointerMove = (event: PointerEvent) => {
       const state = drag.current;
@@ -329,13 +325,14 @@ export const useFreeCamera = () => {
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('wheel', onWheel);
     };
-  }, [camera, domElement]);
+  }, [domElement]);
 
-  /** Eases the view towards the mouse, and lets it coast after a drag. */
-  const updateLook = (
-    rotation: { x: number; y: number; order: string },
-    delta: number
-  ) => {
+  /**
+   * Pays out the turn owed to the mouse smoothly, and lets the view coast
+   * after a drag.
+   */
+  const updateLook = (camera: Camera, delta: number) => {
+    const pending = pendingLook.current;
     const velocity = lookVelocity.current;
     if (
       !drag.current &&
@@ -344,44 +341,37 @@ export const useFreeCamera = () => {
       // Released while turning: keep turning, slower and slower.
       // Exact for an exponential slowdown, so it coasts as far at any
       // frame rate.
-      const { maxPitch } = getSettings();
       const decay = Math.exp(-LOOK_INERTIA_DECAY * delta);
       const travel = (1 - decay) / LOOK_INERTIA_DECAY;
-      look.current.yaw += velocity.yaw * travel;
-      look.current.pitch = MathUtils.clamp(
-        look.current.pitch + velocity.pitch * travel,
-        -maxPitch,
-        maxPitch
+      addTurn(
+        pending,
+        lookTotal.current,
+        velocity.yaw * travel,
+        velocity.pitch * travel
       );
       velocity.yaw *= decay;
       velocity.pitch *= decay;
-      easingLook.current = true;
+    } else if (!drag.current) {
+      velocity.yaw = 0;
+      velocity.pitch = 0;
     }
 
-    if (!easingLook.current) return;
-    rotation.order = 'YXZ';
-    rotation.y = MathUtils.damp(
-      rotation.y,
-      look.current.yaw,
-      LOOK_DAMPING,
-      delta
-    );
-    rotation.x = MathUtils.damp(
-      rotation.x,
-      look.current.pitch,
-      LOOK_DAMPING,
-      delta
-    );
-    easingLook.current =
-      Math.abs(rotation.y - look.current.yaw) > LOOK_EPSILON ||
-      Math.abs(rotation.x - look.current.pitch) > LOOK_EPSILON ||
-      Math.hypot(velocity.yaw, velocity.pitch) > LOOK_VELOCITY_EPSILON;
+    if (Math.hypot(pending.yaw, pending.pitch) < LOOK_EPSILON) {
+      pending.yaw = 0;
+      pending.pitch = 0;
+      return;
+    }
+    // A share of what is owed each frame: the same easing as damp().
+    const share = 1 - Math.exp(-LOOK_DAMPING * delta);
+    turnCamera(camera, pending.yaw * share, pending.pitch * share);
+    pending.yaw -= pending.yaw * share;
+    pending.pitch -= pending.pitch * share;
   };
 
   useFrame((state, delta) => {
     if (!isFreeMode()) {
       // Another mode took the camera: no leftover motion when coming back.
-      easingLook.current = false;
+      pendingLook.current = { yaw: 0, pitch: 0 };
       lookVelocity.current = { yaw: 0, pitch: 0 };
       throttle.current.set(0, 0, 0);
       pendingPush.current = 0;
@@ -393,21 +383,16 @@ export const useFreeCamera = () => {
     // centre), on top of any drag.
     const stick = flightInput.look;
     if (stick.x !== 0 || stick.y !== 0) {
-      if (!easingLook.current) {
-        syncLookTarget(camera.rotation, look.current, false);
-      }
       const turn = LOOK_STICK_SPEED * delta;
-      const { maxPitch } = getSettings();
-      look.current.yaw -= stick.x * Math.abs(stick.x) * turn;
-      look.current.pitch = MathUtils.clamp(
-        look.current.pitch + stick.y * Math.abs(stick.y) * turn,
-        -maxPitch,
-        maxPitch
+      addTurn(
+        pendingLook.current,
+        lookTotal.current,
+        -stick.x * Math.abs(stick.x) * turn,
+        stick.y * Math.abs(stick.y) * turn
       );
       lookVelocity.current = { yaw: 0, pitch: 0 };
-      easingLook.current = true;
     }
-    updateLook(camera.rotation, delta);
+    updateLook(camera, delta);
 
     const keys = pressedKeys.current;
     const held = (codes: readonly string[]) =>

@@ -5,7 +5,6 @@ import {
   MAX_SPEED_FACTOR,
   FAST_MULTIPLIER,
   SENSITIVITY,
-  MAX_PITCH,
   DRAG_THRESHOLD,
   ROTATE_SPEED,
   ZOOM_SPEED,
@@ -20,7 +19,6 @@ interface CameraSettings {
   maxSpeedFactor: number;
   fastMultiplier: number;
   sensitivity: number;
-  maxPitch: number;
   dragThreshold: number;
 
   // Orbit camera settings
@@ -36,7 +34,6 @@ interface CameraSettings {
   setMaxSpeedFactor: (value: number) => void;
   setFastMultiplier: (value: number) => void;
   setSensitivity: (value: number) => void;
-  setMaxPitch: (value: number) => void;
   setDragThreshold: (value: number) => void;
   setRotateSpeed: (value: number) => void;
   setZoomSpeed: (value: number) => void;
@@ -50,7 +47,6 @@ const defaultSettings = {
   maxSpeedFactor: MAX_SPEED_FACTOR,
   fastMultiplier: FAST_MULTIPLIER,
   sensitivity: SENSITIVITY,
-  maxPitch: MAX_PITCH,
   dragThreshold: DRAG_THRESHOLD,
   rotateSpeed: ROTATE_SPEED,
   zoomSpeed: ZOOM_SPEED,
@@ -65,7 +61,6 @@ export const useCameraSettingsStore = create<CameraSettings>((set) => ({
   setMaxSpeedFactor: (value) => set({ maxSpeedFactor: value }),
   setFastMultiplier: (value) => set({ fastMultiplier: value }),
   setSensitivity: (value) => set({ sensitivity: value }),
-  setMaxPitch: (value) => set({ maxPitch: value }),
   setDragThreshold: (value) => set({ dragThreshold: value }),
   setRotateSpeed: (value) => set({ rotateSpeed: value }),
   setZoomSpeed: (value) => set({ zoomSpeed: value }),

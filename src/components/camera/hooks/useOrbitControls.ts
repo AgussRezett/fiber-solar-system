@@ -104,8 +104,9 @@ const createControls = (
 /**
  * Orbit camera around the focused body, with camera-controls: rotation and
  * zoom are smoothed (the camera eases towards the pointer instead of jumping
- * with it, and glides after releasing), the north stays up, and it is
- * time-based, not frame-based.
+ * with it, and glides after releasing), the north stays up until the
+ * camera goes over a pole (see OrbitCameraControls), and it is time-based,
+ * not frame-based.
  *
  * camera-controls writes the camera on every update, so it is only updated
  * in orbit mode; transitions and the free camera own the camera otherwise.

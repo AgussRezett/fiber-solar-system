@@ -33,8 +33,9 @@ Hecho con React, Three.js y React Three Fiber.
   (las mismas teclas que suben y bajan en la cámara libre), `W` / `S`
   acercan y alejan, y `Z` / `C` inclinan la vista sobre la línea de mirada
   (después de inclinarla, arrastrar y las otras teclas siguen a la
-  pantalla). Al viajar a otro cuerpo la vista vuelve a quedar con el norte
-  arriba. Alejándote salís del Sistema Solar
+  pantalla). No hay tope en los polos: como en Eyes de la NASA, la cámara
+  pasa por encima y sigue de largo, y el cuerpo queda dado vuelta. Al viajar
+  a otro cuerpo la vista vuelve a quedar con el norte arriba. Alejándote salís del Sistema Solar
   hasta ver la Vía Láctea entera (ver "Espacio profundo"). Las lunas tienen
   un marcador más chico, que aparece cuando su órbita se distingue en
   pantalla. El cuerpo que estás orbitando no muestra su marcador (salvo desde
@@ -46,7 +47,10 @@ Hecho con React, Three.js y React Three Fiber.
   para cambiar la velocidad). Vuela como una nave, con inercia: acelera al
   mantener una tecla, la velocidad sigue la mirada con suavidad al girar y
   planea hasta frenar al soltar; la vista también sigue al mouse con un
-  leve retraso y sigue girando un poco al soltar el arrastre.
+  leve retraso y sigue girando un poco al soltar el arrastre. La vista gira
+  sobre los ejes de la propia cámara, sin tope arriba ni abajo: aunque
+  llegues dada vuelta desde la órbita, arrastrar hacia arriba siempre mira
+  hacia arriba en pantalla.
 - **En el celular**: arrastrar rota y pellizcar hace zoom. El botón
   **Volar** del panel de cámara (también en la compu) pasa a la cámara
   libre, que en pantallas táctiles muestra controles de juego: el stick

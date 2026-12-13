@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
 import styles from './CameraSettings.module.css';
 import {
-  MAX_PITCH,
   MAX_SPEED_FACTOR,
   MIN_SPEED_FACTOR,
 } from '../../camera/consts/camera.constants';
@@ -47,7 +46,6 @@ const CameraSettings = () => {
     speedFactor,
     fastMultiplier,
     sensitivity,
-    maxPitch,
     minSpeedFactor,
     maxSpeedFactor,
     dragThreshold,
@@ -57,7 +55,6 @@ const CameraSettings = () => {
     setSpeedFactor,
     setFastMultiplier,
     setSensitivity,
-    setMaxPitch,
     setMinSpeedFactor,
     setMaxSpeedFactor,
     setDragThreshold,
@@ -109,15 +106,6 @@ const CameraSettings = () => {
               max={0.01}
               step={0.0001}
               tooltip="Sensibilidad del movimiento del mouse"
-            />
-            <SliderControl
-              label="Pitch Máximo"
-              value={maxPitch}
-              onChange={setMaxPitch}
-              min={0.5}
-              max={MAX_PITCH}
-              step={0.01}
-              tooltip="Ángulo máximo de inclinación vertical"
             />
             <SliderControl
               label="Velocidad Mínima"

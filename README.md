@@ -86,6 +86,13 @@ esfera del cielo), así que la escena se apoya en:
 - **Órbitas que se desvanecen** cuando su cuerpo ya es un disco visible o
   cuando la órbita misma es demasiado chica en pantalla (las lunas vistas
   desde lejos).
+- **Órbitas armadas alrededor del cuerpo**: cada frame la línea se recalcula
+  a partir de la posición del cuerpo, con puntos separados por microrradianes
+  junto a él y cada vez más espaciados hacia el otro lado de la órbita. Así
+  pasa exactamente por el cuerpo aunque estés a pocos kilómetros (con 256
+  puntos fijos, los segmentos de Plutón se alejaban hasta 450.000 km de la
+  elipse) y sus vértices son relativos al cuerpo, chicos y precisos en float32
+  cerca de la cámara: la línea no tiembla.
 
 Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.

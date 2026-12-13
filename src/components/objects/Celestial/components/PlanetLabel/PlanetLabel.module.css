@@ -11,7 +11,7 @@
   --label-opacity: 0.7;
 }
 
-/* The Sun: its glow is the marker; the pentagon stays as a hidden tap target. */
+/* The Sun: its glow is the marker; the outline stays as a hidden tap target. */
 .star {
   --marker-size: 20px;
   --label-font-size: var(--text-2xs);
@@ -42,8 +42,8 @@
   transition: transform 0.25s ease;
 }
 
-/* A thin pentagon in the body's colour, no glow: it marks without
-   competing with the scene. */
+/* A thin circle or pentagon in the body's colour, no glow: it marks
+   without competing with the scene. */
 .marker svg {
   position: absolute;
   inset: 0;
@@ -52,13 +52,13 @@
   overflow: visible;
 }
 
-.marker polygon {
+.outline {
   fill: none;
   stroke-width: 1.25px;
   stroke-linejoin: round;
 }
 
-.minor .marker polygon {
+.minor .outline {
   stroke-width: 1px;
 }
 

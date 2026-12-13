@@ -29,14 +29,17 @@ const MARKER_SIZE_PX: Record<LabelVariant, number> = {
 };
 
 /**
- * The marker: a regular pentagon, point up, centred on the body. Unit
- * circumradius, shrunk a little so the stroke stays inside the box.
+ * Outline of the marker: a circle for the planets, a pentagon (point up)
+ * for the moons and dwarf planets, as their orbits are trails. Both are
+ * centred on the body, with a radius a little under the box's half so the
+ * stroke stays inside it.
  */
-const PENTAGON_RADIUS = 0.9;
+export type MarkerShape = 'circle' | 'pentagon';
+const MARKER_RADIUS = 0.9;
 const PENTAGON_POINTS = Array.from({ length: 5 }, (_, k) => {
   const angle = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
-  const x = PENTAGON_RADIUS * Math.cos(angle);
-  const y = PENTAGON_RADIUS * Math.sin(angle);
+  const x = MARKER_RADIUS * Math.cos(angle);
+  const y = MARKER_RADIUS * Math.sin(angle);
   return `${x.toFixed(4)},${y.toFixed(4)}`;
 }).join(' ');
 
@@ -51,6 +54,7 @@ interface Props {
   /** Higher wins when labels overlap. */
   priority: number;
   variant?: LabelVariant;
+  shape?: MarkerShape;
   /** Orbit of the body: the label waits until it opens up on screen. */
   orbit?: { parentId: string; diameter: number };
   onTap: () => void;
@@ -68,6 +72,7 @@ const PlanetLabel = ({
   bodyRadius,
   priority,
   variant = 'major',
+  shape = 'circle',
   orbit,
   onTap,
 }: Props) => {
@@ -140,11 +145,21 @@ const PlanetLabel = ({
         >
           <div className={styles.marker}>
             <svg viewBox="-1 -1 2 2" aria-hidden="true">
-              <polygon
-                points={PENTAGON_POINTS}
-                stroke={color}
-                vectorEffect="non-scaling-stroke"
-              />
+              {shape === 'circle' ? (
+                <circle
+                  className={styles.outline}
+                  r={MARKER_RADIUS}
+                  stroke={color}
+                  vectorEffect="non-scaling-stroke"
+                />
+              ) : (
+                <polygon
+                  className={styles.outline}
+                  points={PENTAGON_POINTS}
+                  stroke={color}
+                  vectorEffect="non-scaling-stroke"
+                />
+              )}
             </svg>
           </div>
           <span ref={textRef} className={styles.labelText}>

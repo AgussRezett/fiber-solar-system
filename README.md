@@ -36,7 +36,9 @@ Hecho con React, Three.js y React Three Fiber.
   pasa por encima y sigue de largo, y el cuerpo queda dado vuelta. Al viajar
   a otro cuerpo la vista vuelve a quedar con el norte arriba. Alejándote salís del Sistema Solar
   hasta ver la Vía Láctea entera (ver "Espacio profundo"). Cada cuerpo se
-  marca con un pentágono fino en su color; las lunas tienen uno más chico, que aparece cuando su órbita se distingue en
+  marca en su color: los planetas con un círculo fino, las lunas y los
+  planetas enanos con un pentágono (como sus órbitas, que son estelas). El
+  de las lunas es más chico y aparece cuando su órbita se distingue en
   pantalla. El cuerpo que estás orbitando no muestra su marcador (salvo desde
   fuera del Sistema Solar); tocar el marcador de un cuerpo lejano viaja
   hasta él.
@@ -291,7 +293,7 @@ Todo está orientado con las coordenadas galácticas reales: la foto del cielo
 de estrellas y su banda con el plano del modelo. Cuando el disco del Sol mide
 menos de unos píxeles (desde los planetas exteriores) se dibuja como un punto
 brillante, para que nunca desaparezca (`SunBeacon.tsx`). El Sol no lleva
-marcador (el pentágono), solo su nombre: lo marca su propio brillo, que fuera del
+marcador, solo su nombre: lo marca su propio brillo, que fuera del
 Sistema Solar crece y suma un halo más amplio y cuatro destellos tenues,
 como en las fotos de estrellas brillantes, así se distingue incluso sobre la
 galaxia.

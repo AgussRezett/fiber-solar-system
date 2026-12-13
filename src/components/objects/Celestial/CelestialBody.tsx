@@ -95,6 +95,8 @@ const CelestialBody = ({ data, children }: Props) => {
                   ? 'minor'
                   : 'major'
             }
+            // Like the orbits: planets a circle, the rest (trails) a pentagon.
+            shape={data.type === 'planet' ? 'circle' : 'pentagon'}
             orbit={labelOrbit}
             onTap={handleMarkerTap}
           />

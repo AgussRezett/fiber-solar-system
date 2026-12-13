@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { MathUtils, Vector3 } from 'three';
+import { MathUtils, Vector3, type Euler } from 'three';
 import { CAMERA_MODE } from '../../../types/cameraModes.type';
 import { useCameraStore } from '../../../store/useCameraStore';
 import { useCameraSettingsStore } from '../../../store/useCameraSettingsStore';
@@ -67,6 +67,32 @@ const targetVelocity = new Vector3();
 const forward = new Vector3();
 const bodyPosition = new Vector3();
 
+/** The same angle, in −π..π. */
+const wrapAngle = (angle: number) =>
+  angle - Math.PI * 2 * Math.round(angle / (Math.PI * 2));
+
+/**
+ * Before the view is turned by hand: the yaw and pitch it continues from.
+ */
+const syncLookTarget = (
+  rotation: Euler,
+  target: { yaw: number; pitch: number },
+  easing: boolean
+) => {
+  // Read yaw/pitch in the same order they are written, or the view jumps.
+  rotation.reorder('YXZ');
+  if (!easing) {
+    target.yaw = rotation.y;
+    target.pitch = rotation.x;
+    return;
+  }
+  // Still easing from the last turn: keep aiming where it was heading. But
+  // reorder() rebuilds the angles in −π..π, while the target adds up turn
+  // after turn: put it on the same turn, or the view would sweep a whole
+  // turn to reach it.
+  target.yaw = rotation.y + wrapAngle(target.yaw - rotation.y);
+};
+
 /** Distance from `point` to the closest body surface, in scene units. */
 const getDistanceToNearestSurface = (point: Vector3) => {
   let nearest = Infinity;
@@ -78,8 +104,7 @@ const getDistanceToNearestSurface = (point: Vector3) => {
 };
 
 /**
- * Fly camera: drag to look around (pointer lock; a finger drag on touch
- * screens), WASD / arrows or the on-screen sticks (flightInput) to move,
+ * Fly camera: drag to look around (a finger drag on touch screens), WASD / arrows or the on-screen sticks (flightInput) to move,
  * Space-E / Ctrl-Q up and down, Shift to boost, wheel to push forward or
  * back, wheel while dragging to change speed. Escape enters this mode.
  *
@@ -132,13 +157,6 @@ export const useFreeCamera = () => {
 
   useEffect(() => {
     const keys = pressedKeys.current;
-    const isPointerLocked = () => document.pointerLockElement === domElement;
-    // The first movement right after the pointer locks can be a bogus jump
-    // (a known Chrome quirk): it is skipped.
-    let skipNextMove = false;
-    const onPointerLockChange = () => {
-      skipNextMove = isPointerLocked();
-    };
 
     const onKeyDown = (event: KeyboardEvent) => {
       // Typing in the HUD (search box, date) does not fly the camera.
@@ -156,12 +174,7 @@ export const useFreeCamera = () => {
       // Grabbing the view stops it turning on its own.
       lookVelocity.current = { yaw: 0, pitch: 0 };
       lookHistory.current = [];
-      // Read yaw/pitch in the same order they are written, or the view jumps.
-      camera.rotation.reorder('YXZ');
-      // Still easing from the last drag: keep aiming where it was heading.
-      if (!easingLook.current) {
-        look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
-      }
+      syncLookTarget(camera.rotation, look.current, easingLook.current);
     };
 
     /** Released while still moving the mouse: the view coasts on. */
@@ -190,7 +203,6 @@ export const useFreeCamera = () => {
       }
       lookHistory.current = [];
       drag.current = null;
-      if (isPointerLocked()) document.exitPointerLock();
     };
 
     /** Turns the view by a drag of (dx, dy) px at event time `time`. */
@@ -224,19 +236,15 @@ export const useFreeCamera = () => {
       const state = drag.current;
       if (!state || !isFreeMode() || touchId !== null) return;
 
-      const { dragThreshold } = getSettings();
-      const locked = isPointerLocked();
-      if (locked && skipNextMove) {
-        skipNextMove = false;
-        return;
-      }
-      const dx = locked ? event.movementX : event.clientX - state.x;
-      const dy = locked ? event.movementY : event.clientY - state.y;
+      // Plain pointer positions, no pointer lock: right after locking,
+      // browsers report bogus jumps of hundreds of px in movementX/Y, which
+      // turned a slightly moving click into a sweep of the view.
+      const dx = event.clientX - state.x;
+      const dy = event.clientY - state.y;
 
       if (!state.active) {
-        if (Math.hypot(dx, dy) < dragThreshold) return;
+        if (Math.hypot(dx, dy) < getSettings().dragThreshold) return;
         state.active = true;
-        domElement.requestPointerLock();
       }
       lookBy(dx, dy, event.timeStamp);
       state.x = event.clientX;
@@ -253,10 +261,7 @@ export const useFreeCamera = () => {
       drag.current = { x: event.clientX, y: event.clientY, active: false };
       lookVelocity.current = { yaw: 0, pitch: 0 };
       lookHistory.current = [];
-      camera.rotation.reorder('YXZ');
-      if (!easingLook.current) {
-        look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
-      }
+      syncLookTarget(camera.rotation, look.current, easingLook.current);
     };
     const onPointerMove = (event: PointerEvent) => {
       const state = drag.current;
@@ -306,7 +311,6 @@ export const useFreeCamera = () => {
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('wheel', onWheel, { passive: true });
-    document.addEventListener('pointerlockchange', onPointerLockChange);
     domElement.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
@@ -324,7 +328,6 @@ export const useFreeCamera = () => {
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('wheel', onWheel);
-      document.removeEventListener('pointerlockchange', onPointerLockChange);
     };
   }, [camera, domElement]);
 
@@ -391,8 +394,7 @@ export const useFreeCamera = () => {
     const stick = flightInput.look;
     if (stick.x !== 0 || stick.y !== 0) {
       if (!easingLook.current) {
-        camera.rotation.reorder('YXZ');
-        look.current = { yaw: camera.rotation.y, pitch: camera.rotation.x };
+        syncLookTarget(camera.rotation, look.current, false);
       }
       const turn = LOOK_STICK_SPEED * delta;
       const { maxPitch } = getSettings();

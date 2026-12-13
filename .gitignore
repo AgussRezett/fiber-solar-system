@@ -26,3 +26,5 @@ dist-ssr
 #Lock files
 package-lock.json
 yarn.lock
+# Star catalogue source (34 MB): `npm run stars` downloads it
+assets-src/catalogs/

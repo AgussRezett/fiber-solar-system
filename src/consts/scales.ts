@@ -10,4 +10,13 @@
 export const KM_TO_UNITS = 1 / 1_000;
 
 /** Radius of the sky sphere, in scene units (it always follows the camera). */
-export const GALAXY_RADIUS_UNITS = 1e9;
+export const SKY_RADIUS_UNITS = 1e9;
+
+/** Astronomical unit (mean Earth–Sun distance), in km. */
+export const AU_KM = 149_597_870.7;
+/** Parsec, in km (~3.26 light-years). */
+export const PARSEC_KM = 3.085_677_6e13;
+
+export const AU_UNITS = AU_KM * KM_TO_UNITS;
+export const PARSEC_UNITS = PARSEC_KM * KM_TO_UNITS;
+export const KILOPARSEC_UNITS = PARSEC_UNITS * 1_000;

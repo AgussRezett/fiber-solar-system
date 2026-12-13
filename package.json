@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "textures": "node scripts/generate-texture-lods.mjs"
+    "textures": "node scripts/generate-texture-lods.mjs",
+    "stars": "node scripts/generate-star-catalog.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

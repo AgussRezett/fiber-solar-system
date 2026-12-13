@@ -17,6 +17,7 @@ import {
 } from '../hooks/useApparentSizeFade';
 import { getLabels, type LabelEntry } from './labelRegistry';
 import { projectToScreenPx } from '../../../effects/lens/lensProjection';
+import { isBeyondSolarSystem } from '../../../scenes/deepSpace/deepSpaceLevels';
 
 // Footprint of a label's name, in px (see PlanetLabel.module.css): it sits
 // 4 px below the marker ring, which is centred on the body. Only names are
@@ -139,8 +140,13 @@ const LabelLayoutSystem = () => {
     const { width, height } = size;
     const { focusTargetId, mode } = useCameraStore.getState();
     // While orbiting a body its marker is in the way of what you are looking
-    // at (and the HUD already names it), so it fades out.
-    const hiddenId = mode === CAMERA_MODE.ORBIT ? focusTargetId : null;
+    // at (and the HUD already names it), so it fades out. Outside the Solar
+    // System it comes back, to show where home is.
+    const hiddenId =
+      mode === CAMERA_MODE.ORBIT &&
+      !isBeyondSolarSystem(camera.position.length())
+        ? focusTargetId
+        : null;
 
     const discs: ScreenDisc[] = [];
     for (const [id, body] of getRegisteredBodies()) {

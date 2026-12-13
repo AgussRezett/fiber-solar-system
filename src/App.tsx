@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
-import GalaxyBackground from './components/scenes/GalaxyBackground/GalaxyBackground';
+import SkyBackground from './components/scenes/SkyBackground/SkyBackground';
+import DeepSpace from './components/scenes/deepSpace/DeepSpace';
 import CameraController from './components/camera/CameraController';
 import SunLight from './components/effects/SunLight/SunLight';
 import SolarSystem from './components/systems/SolarSystem';
@@ -24,7 +25,8 @@ const App = () => (
     */}
     <Suspense fallback={null}>
       <SolarSystem />
-      <GalaxyBackground />
+      <SkyBackground />
+      <DeepSpace />
       <LabelLayoutSystem />
       <SceneWarmup />
     </Suspense>

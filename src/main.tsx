@@ -13,14 +13,14 @@ import { computeLensPointer } from './components/effects/lens/lensProjection';
 textureCache.preload(getStartupTextureUrls());
 
 /**
- * Real scale (1 unit = 1,000 km): near/far span 13 orders of magnitude, from
- * 1 km off Phobos to the sky sphere, so a logarithmic depth buffer is needed
- * to avoid z-fighting. The camera starts above the Sun and flies in.
+ * Real scale (1 unit = 1,000 km): near/far span 19 orders of magnitude, from
+ * 1 km off Phobos to the far side of the Milky Way, so a logarithmic depth
+ * buffer is needed to avoid z-fighting. The camera starts above the Sun and flies in.
  */
 const CAMERA = {
   position: [0, 4_000, 16_000] as const,
   near: 0.001,
-  far: 1e10,
+  far: 1e16,
 };
 
 createRoot(document.getElementById('root')!).render(

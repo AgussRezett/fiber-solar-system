@@ -15,9 +15,10 @@ interface CameraStore {
   /**
    * Starts the transition towards a registered body; the orbit around it
    * starts circling on arrival. Selecting the body that is already focused
-   * resumes the circling instead.
+   * resumes the circling instead, unless `approach` is set: then the camera
+   * flies back to it (e.g. from its marker, seen from far away).
    */
-  focusBody: (id: string) => void;
+  focusBody: (id: string, options?: { approach?: boolean }) => void;
   setAutoOrbit: (autoOrbit: boolean) => void;
   /** Switches to the free camera and releases the current target. */
   enterFreeMode: () => void;
@@ -30,11 +31,15 @@ export const useCameraStore = create<CameraStore>((set, get) => ({
 
   setMode: (mode) => set({ mode }),
 
-  focusBody: (id) => {
+  focusBody: (id, options) => {
     if (!getRegisteredBody(id)) return;
 
     const { mode, focusTargetId } = get();
-    if (mode === CAMERA_MODE.ORBIT && focusTargetId === id) {
+    if (
+      mode === CAMERA_MODE.ORBIT &&
+      focusTargetId === id &&
+      !options?.approach
+    ) {
       set({ autoOrbit: true });
       return;
     }

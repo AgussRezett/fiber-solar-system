@@ -1,12 +1,19 @@
-import { KM_TO_UNITS } from '../../../consts/scales';
+import { KILOPARSEC_UNITS } from '../../../consts/scales';
 
 /**
- * Farthest the camera may get from the Sun, in scene units: ~134 AU, past the
- * heliopause, where the whole Solar System is already a point. Without a
- * limit the zoom runs off to infinity, past the sky sphere and the far plane,
- * and the screen goes black.
+ * Farthest the camera may get from the Sun: 35 kpc, where the whole Milky
+ * Way (30 kpc across, with the Sun 8 kpc off its centre) is in view. The
+ * camera's far plane must reach past it (see main.tsx).
  */
-export const MAX_CAMERA_DISTANCE = 2e10 * KM_TO_UNITS;
+export const MAX_CAMERA_DISTANCE = 35 * KILOPARSEC_UNITS;
+/**
+ * The orbit zoom is exponential, and from a planet to the galaxy there are
+ * ~10 orders of magnitude: out of the Solar System each wheel step goes this
+ * many times further, so the trip does not take hundreds of steps.
+ */
+export const DEEP_SPACE_ZOOM_BOOST = 1.8;
+/** Between these distances (units) the zoom speeds up to the boost. */
+export const ZOOM_BOOST_RANGE = [1e8, 1e10] as const;
 
 // Free camera. Speed is relative to the distance to the nearest surface, so
 // the same keys cross the Solar System or skim a moon.

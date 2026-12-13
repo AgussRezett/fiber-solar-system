@@ -22,9 +22,12 @@ Hecho con React, Three.js y React Three Fiber.
   Sol). Al llegar, la cámara gira sola alrededor del cuerpo hasta que la
   movés a mano (arrastrar con el mouse o el dedo); clic en el cuerpo para que
   vuelva a girar. Arrastrar rota y la rueda hace zoom, con movimiento suave
-  que sigue deslizándose al soltar (hasta ~134 UA del Sol). Las lunas tienen
+  que sigue deslizándose al soltar. Alejándote salís del Sistema Solar
+  hasta ver la Vía Láctea entera (ver "Espacio profundo"). Las lunas tienen
   un marcador más chico, que aparece cuando su órbita se distingue en
-  pantalla. El cuerpo que estás orbitando no muestra su marcador.
+  pantalla. El cuerpo que estás orbitando no muestra su marcador (salvo desde
+  fuera del Sistema Solar); tocar el marcador de un cuerpo lejano viaja
+  hasta él.
 - **Cámara libre** (`Esc`): arrastrar para mirar, `W A S D` para moverse,
   `Space` / `Ctrl` para subir o bajar, `Shift` para acelerar.
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
@@ -38,7 +41,7 @@ Hecho con React, Three.js y React Three Fiber.
 ```
 assets-src/
   textures/       Texturas originales (no se publican, ver "Texturas")
-scripts/          generate-texture-lods.mjs
+scripts/          generate-texture-lods.mjs, generate-star-catalog.mjs
 src/
   data/           Datos físicos reales (solarSystem.json) y su acceso tipado
   visuals/        Configuración visual por cuerpo: texturas, nubes, anillos...
@@ -53,7 +56,7 @@ src/
     camera/       Máquina de estados de la cámara (libre / transición / órbita)
     effects/      Efectos de pantalla (lente: viñeta y distorsión)
     hud/          Interfaz en HTML sobre el canvas
-    scenes/       Fondo de estrellas y pantalla de carga
+    scenes/       Cielo, espacio profundo (estrellas 3D, galaxia) y carga
 ```
 
 ### Datos y escala
@@ -81,6 +84,38 @@ esfera del cielo), así que la escena se apoya en:
 
 Las posiciones orbitales se calculan en coordenadas eclípticas (Z arriba) y se
 convierten a la escena de Three.js (Y arriba) con `eclipticToScene`.
+
+### Espacio profundo
+
+Al alejarte del Sol la vista cambia por etapas, como en Eyes on the Solar
+System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
+
+1. **Sistema Solar**: el cielo es una foto en una esfera que sigue a la
+   cámara (las estrellas están "en el infinito").
+2. **Desde ~1.500 UA** aparecen, con un fundido, las **estrellas reales en
+   3D**: ~110.000 del catálogo HYG, con su posición, su magnitud absoluta y
+   su color (índice B−V → temperatura → color de cuerpo negro). El brillo de
+   cada una se calcula en el shader con su distancia real a la cámara, así
+   que al moverte se desplazan entre sí (paralaje) y se encienden o apagan.
+3. **Desde ~30 pc** la foto y las estrellas se apagan, y desde ~100 pc
+   aparece el **modelo de la Vía Láctea** sobre fondo negro: procedural, a
+   escala real, con bulbo, barra, cuatro brazos espirales logarítmicos,
+   regiones de formación estelar, polvo y el brazo de Orión con el Sol a
+   8,2 kpc del centro.
+4. El zoom se detiene a **35 kpc**, con la galaxia entera en pantalla.
+
+Todo está orientado con las coordenadas galácticas reales: la foto del cielo
+(un mapa equirectangular en coordenadas galácticas) coincide con el catálogo
+de estrellas y su banda con el plano del modelo. Cuando el disco del Sol mide
+menos de unos píxeles (desde los planetas exteriores) se dibuja como un punto
+brillante, para que nunca desaparezca. El catálogo (1,7 MB) se descarga y la
+galaxia se genera recién cuando te acercás a esas distancias.
+
+`npm run stars` regenera `public/assets/stars/hyg.bin` desde el catálogo
+[HYG v4.1](https://github.com/astronexus/HYG-Database) (lo descarga en
+`assets-src/catalogs`, que no se versiona). HYG se distribuye bajo
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), igual que el
+archivo derivado `hyg.bin`.
 
 ### Efecto de lente
 

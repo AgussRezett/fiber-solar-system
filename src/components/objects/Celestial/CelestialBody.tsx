@@ -43,7 +43,11 @@ const CelestialBody = ({ data, children }: Props) => {
     return registerBody(data.id, { object: bodyRef.current, radius });
   }, [data.id, radius]);
 
+  // The body itself: travel to it, or resume circling it if focused.
   const handleTap = () => focusBody(data.id);
+  // Its marker is only shown while the body is tiny on screen: always fly to
+  // it (e.g. back to the Sun from the galaxy view).
+  const handleMarkerTap = () => focusBody(data.id, { approach: true });
 
   return (
     <>
@@ -74,7 +78,7 @@ const CelestialBody = ({ data, children }: Props) => {
           priority={data.radiusKm}
           variant={data.type === 'satellite' ? 'minor' : 'major'}
           orbit={labelOrbit}
-          onTap={handleTap}
+          onTap={handleMarkerTap}
         />
 
         {children}

@@ -207,6 +207,14 @@ System (`components/scenes/deepSpace`, distancias en `deepSpaceLevels.ts`):
    la cámara el disco se desvanece, así la galaxia "se arma" al salir de ella.
 4. El zoom se detiene a **35 kpc**, con la galaxia entera en pantalla.
 
+Las estrellas están a su distancia real. `STAR_DISTANCE_SCALE`
+(`deepSpaceLevels.ts`) las acerca o aleja a todas juntas (0,1 = diez veces
+más cerca): su brillo se calcula a esa distancia, así que desde los planetas
+el cielo se ve igual, pero el paralaje aparece antes al alejarse, y los
+fundidos de las estrellas y de la galaxia se corren con ellas. La cantidad de
+estrellas visibles cerca del Sol se ajusta con `NEAR_SKY` y `SKY_RAMP` en
+`StarField.tsx`.
+
 El zoom se acelera a medida que la vista se vacía: un poco entre las
 órbitas de los planetas y mucho pasado el cinturón de Kuiper (desde ~100 UA
 duplica la distancia en cada paso de la rueda). Así, desde la Tierra, las

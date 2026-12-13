@@ -7,10 +7,10 @@ import {
   type Points,
   type ShaderMaterial,
 } from 'three';
-import { AU_UNITS, PARSEC_UNITS } from '../../../consts/scales';
+import { AU_UNITS } from '../../../consts/scales';
 import { loadStarCatalog } from './starCatalog';
 import { precompile } from '../../../loading/precompile';
-import { getDeepSpaceLevels } from './deepSpaceLevels';
+import { getDeepSpaceLevels, STAR_PARSEC_UNITS } from './deepSpaceLevels';
 import { getLayerOpacity } from '../../../store/layerFade';
 
 /**
@@ -21,7 +21,7 @@ import { getLayerOpacity } from '../../../store/layerFade';
  */
 const NEAR_SKY = { limitMagnitude: 4.6, faintFalloff: 2.6 };
 const DEEP_SKY = { limitMagnitude: 6.5, faintFalloff: 1 };
-const SKY_RAMP = [0.7 * AU_UNITS, 1_500 * AU_UNITS] as const;
+const SKY_RAMP = [7 * AU_UNITS, 1_500 * AU_UNITS] as const;
 /** Point size of a star at the limit magnitude, in CSS px. */
 const BASE_SIZE_PX = 1.6;
 const MAX_SIZE_PX = 9;
@@ -145,7 +145,7 @@ const StarField = () => {
     () => ({
       uOpacity: { value: 0 },
       uPixelRatio: { value: 1 },
-      uParsec: { value: PARSEC_UNITS },
+      uParsec: { value: STAR_PARSEC_UNITS },
       uLimitMagnitude: { value: NEAR_SKY.limitMagnitude },
       uFaintFalloff: { value: NEAR_SKY.faintFalloff },
       uBaseSize: { value: BASE_SIZE_PX },
@@ -190,7 +190,7 @@ const StarField = () => {
     <points
       ref={pointsRef}
       geometry={geometry}
-      scale={PARSEC_UNITS}
+      scale={STAR_PARSEC_UNITS}
       frustumCulled={false}
       renderOrder={STAR_FIELD_RENDER_ORDER}
       visible={false}

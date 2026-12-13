@@ -84,8 +84,16 @@ simulador.
 - **Capas** (debajo del buscador): mostrar u ocultar órbitas, nombres y
   marcadores, atmósferas, nubes, los cinturones de asteroides y de Kuiper,
   las estrellas y la Vía Láctea. Cada capa aparece y desaparece con el
-  mismo fundido (`store/layerFade.ts`). La elección se recuerda entre
-  visitas.
+  mismo fundido (`store/layerFade.ts`). Al final del panel, la opacidad de
+  la interfaz (20 % a 100 %): la parte que se señala o se usa vuelve a verse
+  entera. La elección se recuerda entre visitas.
+- **Ocultar la interfaz** (botón del ojo junto al buscador, o la tecla `H`):
+  todo el HUD se desvanece para mirar la escena; los nombres y marcadores
+  siguen, porque son una capa. Para volver, `H` otra vez o el ojo que aparece
+  en la esquina al mover el mouse o tocar la pantalla. En el celular eso
+  oculta también los sticks de la cámara libre: la vista se sigue girando
+  con el dedo. La opacidad va en cada pieza y no en un contenedor, porque
+  un ancestro con opacidad apaga el desenfoque del vidrio (ver `index.css`).
 - **Tiempo** (reloj inferior): pausa, más rápido o más lento (hasta ±1 año
   por segundo) y "En vivo" para volver a la fecha actual. Tocando la fecha
   se abre la **línea de tiempo**: un deslizador de 1800 a 2200, una fecha

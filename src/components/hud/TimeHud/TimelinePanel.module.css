@@ -11,6 +11,8 @@
   background: var(--surface-raised);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  /* Open means in use: never dimmed, only hidden with the rest. */
+  opacity: var(--hud-shown);
   transform: translateX(-50%);
   color: var(--text-primary);
   /* Out of the clock bar's uppercase, tracked, shadowed text. */

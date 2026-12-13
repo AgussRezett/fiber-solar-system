@@ -1,3 +1,18 @@
+/* Hidden: invisible once its pieces have faded (--hud-shown, 300 ms). */
+.shown {
+  visibility: visible;
+}
+
+.hidden {
+  visibility: hidden;
+  transition: visibility 0s 300ms;
+}
+
+/* The HUD's opacity for a piece with no glass of its own. */
+.fade {
+  opacity: var(--hud-alpha);
+}
+
 /* Search, language, fullscreen and layers, stacked on the right. */
 .side {
   position: fixed;
@@ -7,7 +22,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  width: 300px;
+  width: 340px;
 }
 
 .row {
@@ -46,6 +61,6 @@
     top: calc(8px + var(--safe-top));
     right: calc(12px + var(--safe-right));
     gap: 6px;
-    width: 260px;
+    width: 290px;
   }
 }

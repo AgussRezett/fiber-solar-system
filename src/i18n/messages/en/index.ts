@@ -132,6 +132,12 @@ export const en = {
       'This browser cannot show a page in fullscreen. Tap **Share** and **Add to Home Screen**: from that icon Kepelar opens without the browser bars.',
   },
 
+  hud: {
+    hide: 'Hide the interface (H)',
+    show: 'Show the interface (H)',
+    opacity: 'Interface opacity',
+  },
+
   time: {
     live: 'Live',
     showingNow: 'Showing the present moment',

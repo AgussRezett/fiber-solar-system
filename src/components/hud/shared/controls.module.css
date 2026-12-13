@@ -7,6 +7,13 @@
   background: var(--surface);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  /* The opacity chosen for the HUD; whole again while it is in use. */
+  opacity: var(--hud-alpha);
+}
+
+.glass:hover,
+.glass:focus-within {
+  opacity: var(--hud-shown);
 }
 
 /* A square button of the top row, as tall as the search box. Its content
@@ -47,6 +54,8 @@
   background: var(--surface-raised);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  /* Open means in use: never dimmed, only hidden with the rest. */
+  opacity: var(--hud-shown);
 }
 
 /* Uppercase label: titles, tags and buttons. */

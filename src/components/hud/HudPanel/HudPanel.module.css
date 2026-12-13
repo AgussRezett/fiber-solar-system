@@ -3,16 +3,26 @@
   /* A panel can set these through `className` to be wider. */
   composes: glass from '../shared/controls.module.css';
   width: var(--hud-panel-width, 220px);
-  opacity: 0;
   pointer-events: none;
   transition:
     opacity 250ms ease-out,
     background 250ms ease-out;
 }
 
-.visible {
-  opacity: 1;
+/* Doubled classes: over the glass's own opacity, whatever the order the
+   stylesheets load in. */
+.panel.visible {
+  opacity: var(--hud-alpha);
   pointer-events: auto;
+}
+
+.panel.visible:hover,
+.panel.visible:focus-within {
+  opacity: var(--hud-shown);
+}
+
+.panel:not(.visible) {
+  opacity: 0;
 }
 
 .topLeft,

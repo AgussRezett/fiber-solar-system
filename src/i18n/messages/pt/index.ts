@@ -123,6 +123,12 @@ export const pt: Messages = {
       'Este navegador não permite ver uma página em tela cheia. Toque em **Compartilhar** e **Adicionar à Tela de Início**: por esse ícone o Kepelar abre sem as barras do navegador.',
   },
 
+  hud: {
+    hide: 'Ocultar a interface (H)',
+    show: 'Mostrar a interface (H)',
+    opacity: 'Opacidade da interface',
+  },
+
   time: {
     live: 'Ao vivo',
     showingNow: 'Mostrando o momento atual',

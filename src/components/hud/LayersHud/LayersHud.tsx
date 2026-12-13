@@ -1,14 +1,20 @@
 import styles from './LayersHud.module.css';
 import HudPanel from '../HudPanel/HudPanel';
 import { LAYER_IDS, useLayersStore } from '../../../store/useLayersStore';
+import { MIN_HUD_OPACITY, useHudStore } from '../../../store/useHudStore';
 import { useI18n } from '../../../i18n';
 
-/** Switches for what the scene shows (remembered between visits). */
+/**
+ * Switches for what the scene shows, and how opaque the HUD is (remembered
+ * between visits).
+ */
 const LayersHud = () => {
   const { t } = useI18n();
   const visible = useLayersStore((state) => state.visible);
   const toggle = useLayersStore((state) => state.toggle);
   const hidden = LAYER_IDS.filter((id) => !visible[id]).length;
+  const opacity = useHudStore((state) => state.opacity);
+  const setOpacity = useHudStore((state) => state.setOpacity);
 
   return (
     <HudPanel
@@ -40,6 +46,23 @@ const LayersHud = () => {
           </li>
         ))}
       </ul>
+      <label className={styles.opacity}>
+        <span className={styles.opacityHeader}>
+          <span>{t.hud.opacity}</span>
+          <span className={styles.opacityValue}>
+            {Math.round(opacity * 100)}%
+          </span>
+        </span>
+        <input
+          type="range"
+          className={styles.slider}
+          min={MIN_HUD_OPACITY}
+          max={1}
+          step={0.05}
+          value={opacity}
+          onChange={(event) => setOpacity(Number(event.target.value))}
+        />
+      </label>
     </HudPanel>
   );
 };

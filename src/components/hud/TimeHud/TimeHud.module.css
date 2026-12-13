@@ -23,6 +23,24 @@
   display: none;
 }
 
+/* The HUD's opacity goes on the pieces of the bar and not on the bar: the
+   timeline panel hangs from it, and an ancestor with opacity would switch
+   off its blur. Whole again while the bar is pointed at. */
+.live,
+.clockButton,
+.rate {
+  opacity: var(--hud-alpha);
+}
+
+.bar:hover .live,
+.bar:hover .clockButton,
+.bar:hover .rate,
+.bar:focus-within .live,
+.bar:focus-within .clockButton,
+.bar:focus-within .rate {
+  opacity: var(--hud-shown);
+}
+
 .date,
 .time {
   font-size: var(--text-lg);

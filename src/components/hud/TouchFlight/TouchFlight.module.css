@@ -50,6 +50,7 @@
   );
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  opacity: var(--hud-alpha);
   touch-action: none;
   transition: border-color 150ms ease;
 }
@@ -86,6 +87,7 @@
   background: rgba(6, 10, 18, 0.45);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  opacity: var(--hud-alpha);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-caps);
@@ -99,6 +101,12 @@
 .holdButton.held {
   border-color: rgba(140, 180, 255, 0.6);
   background: rgba(110, 160, 255, 0.35);
+}
+
+/* In use: whole, whatever the HUD's opacity. */
+.stick.held,
+.holdButton.held {
+  opacity: var(--hud-shown);
 }
 
 .boost.held {
@@ -140,6 +148,7 @@
   background: rgba(6, 10, 18, 0.45);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  opacity: var(--hud-alpha);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-caps);
@@ -179,10 +188,11 @@
   text-align: center;
   transform: translateX(-50%);
   pointer-events: none;
+  opacity: var(--hud-alpha);
   transition: opacity 600ms ease;
 }
 
-.hidden {
+.hint.hidden {
   opacity: 0;
 }
 

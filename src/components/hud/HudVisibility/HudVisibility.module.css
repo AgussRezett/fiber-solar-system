@@ -1,0 +1,51 @@
+.button {
+  composes: squareButton from '../shared/controls.module.css';
+}
+
+/* The way back while the HUD is hidden: in the corner where the top row
+   ends, over everything. */
+.reveal {
+  position: fixed;
+  top: calc(20px + var(--safe-top));
+  right: calc(20px + var(--safe-right));
+  z-index: calc(var(--z-hud) + 3);
+}
+
+/* Doubled class: over the glass's own opacity, which is 0 while hidden. */
+.reveal .button.button {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 500ms ease,
+    visibility 0s 500ms,
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.reveal.awake .button.button {
+  visibility: visible;
+  opacity: 0.8;
+  transition:
+    opacity 200ms ease,
+    background 150ms ease,
+    color 150ms ease;
+}
+
+.reveal.awake .button.button:hover,
+.reveal.awake .button.button:focus-visible {
+  opacity: 1;
+}
+
+@media (max-width: 720px) {
+  .reveal {
+    top: calc(12px + var(--safe-top));
+    right: calc(12px + var(--safe-right));
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .reveal {
+    top: calc(8px + var(--safe-top));
+    right: calc(12px + var(--safe-right));
+  }
+}

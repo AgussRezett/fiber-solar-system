@@ -60,3 +60,20 @@ export const CheckIcon = (props: IconProps) => (
     <path d="m3.5 8.5 3 3 6-7" />
   </Icon>
 );
+
+/** An open eye: show the interface. */
+export const EyeIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M1.75 8S4.25 3.5 8 3.5 14.25 8 14.25 8 11.75 12.5 8 12.5 1.75 8 1.75 8Z" />
+    <circle cx="8" cy="8" r="2" />
+  </Icon>
+);
+
+/** The eye crossed out: hide the interface. */
+export const EyeOffIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M6.2 3.75A5.9 5.9 0 0 1 8 3.5c3.75 0 6.25 4.5 6.25 4.5a11 11 0 0 1-1.6 2.15M4.3 4.95C2.75 6.1 1.75 8 1.75 8S4.25 12.5 8 12.5a5.8 5.8 0 0 0 3.15-.95" />
+    <path d="M6.6 6.6a2 2 0 0 0 2.8 2.8" />
+    <path d="m2.5 2.5 11 11" />
+  </Icon>
+);

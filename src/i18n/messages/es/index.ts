@@ -125,6 +125,12 @@ export const es: Messages = {
       'Este navegador no deja ver una página en pantalla completa. Tocá **Compartir** y **Agregar a inicio**: desde ese ícono Kepelar se abre sin las barras del navegador.',
   },
 
+  hud: {
+    hide: 'Ocultar la interfaz (H)',
+    show: 'Mostrar la interfaz (H)',
+    opacity: 'Opacidad de la interfaz',
+  },
+
   time: {
     live: 'En vivo',
     showingNow: 'Mostrando el momento actual',

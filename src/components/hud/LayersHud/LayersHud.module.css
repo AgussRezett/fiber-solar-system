@@ -73,3 +73,33 @@
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
+
+/* Under the switches, past a divider: how opaque the HUD is. */
+.opacity {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--divider);
+  font-size: var(--text-md);
+}
+
+.opacityHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.opacityValue {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
